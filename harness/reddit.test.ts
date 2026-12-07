@@ -20,6 +20,8 @@ test("reads Reddit through the feed and everything else through the bridge", asy
     },
   };
   const feeds: string[] = [];
+  // Yesterday, so the entry stays inside the feed formatter's 7-day window whenever the suite runs.
+  const recent = new Date(Date.now() - 24 * 3600 * 1000).toISOString().slice(0, 10);
   const sampleAtom = `<?xml version="1.0" encoding="UTF-8"?>
     <feed xmlns="http://www.w3.org/2005/Atom">
       <title>top scoring links : homelab</title>
@@ -27,7 +29,7 @@ test("reads Reddit through the feed and everything else through the bridge", asy
         <category term="homelab" label="r/homelab"/>
         <title>New rack build</title>
         <link href="https://www.reddit.com/r/homelab/comments/abc/new_rack_build/"/>
-        <updated>2026-11-26T10:00:00+00:00</updated>
+        <updated>${recent}T10:00:00+00:00</updated>
         <content type="html">&lt;p&gt;Clean cable management.&lt;/p&gt;</content>
       </entry>
     </feed>`;
@@ -42,7 +44,7 @@ test("reads Reddit through the feed and everything else through the bridge", asy
   expect(fetched).toEqual(["https://news.ycombinator.com/"]);
   expect(feeds).toEqual(["https://www.reddit.com/r/homelab/top.rss?t=day", "https://www.reddit.com/r/broken/hot.rss"]);
   expect(result.pages.map((p) => p.url)).toEqual(["https://news.ycombinator.com/", "https://old.reddit.com/r/homelab/top/?t=day"]);
-  expect(result.pages[1].html).toContain("- **r/homelab** · [New rack build](https://www.reddit.com/r/homelab/comments/abc/new_rack_build/) (2026-11-26)");
+  expect(result.pages[1].html).toContain(`- **r/homelab** · [New rack build](https://www.reddit.com/r/homelab/comments/abc/new_rack_build/) (${recent})`);
   expect(result.failed).toEqual([{ url: "https://old.reddit.com/r/broken/", reason: "Reddit feed: HTTP 429" }]);
 });
 

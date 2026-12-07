@@ -1,7 +1,8 @@
 // The Context's service worker: keeps the latest edition so the page opens offline.
 // Same-origin pages and scripts are network-first (a fresh edition wins whenever
 // there's a connection); Google Fonts are cache-first. Archived editions aren't
-// stored, so the cache holds one edition and stays small.
+// stored, so the cache holds one edition and stays small. The podcast (podcast/)
+// is left to the network: audio is fetched in ranges, which a cache can't store.
 const CACHE = "the-context-v1";
 const SHELL = ["./", "icon.svg", "favicon-32.png", "apple-touch-icon.png", "icon-192.png", "manifest.webmanifest"];
 const FONT_HOSTS = new Set(["fonts.googleapis.com", "fonts.gstatic.com"]);
@@ -66,6 +67,7 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
+  if (url.origin === self.location.origin && url.pathname.startsWith(scope().pathname + "podcast/")) return;
   if (FONT_HOSTS.has(url.hostname)) event.respondWith(cacheFirst(request));
   else if (url.origin === self.location.origin && url.pathname.startsWith(scope().pathname)) event.respondWith(networkFirst(request));
 });
