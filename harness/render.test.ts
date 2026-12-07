@@ -1,4 +1,5 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
+import { parseHTML } from "linkedom";
 import { renderSite } from "./render";
 
 const COMPONENT = `import React from 'react';
@@ -23,6 +24,44 @@ test("server-renders the component and bundles a self-contained hydration script
   // Bundled, not imported from a CDN at view time.
   expect(script).not.toMatch(/from\s*["']react["']/);
   expect(script).toContain("Hacker News!");
+});
+
+describe("the podcast bar", () => {
+  async function run(latest: unknown, pathname = "/today/") {
+    const { html } = await renderSite(COMPONENT, new Date("2026-12-07T06:00:00Z"), {});
+    const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((s) => s.includes("podcast/latest.json"));
+    if (!script) throw new Error("no podcast script in the page");
+    const { document } = parseHTML(html);
+    const fetched: string[] = [];
+    const fakeFetch = async (url: string) => {
+      fetched.push(url);
+      return latest === 404 ? { ok: false, json: async () => null } : { ok: true, json: async () => latest };
+    };
+    new Function("document", "location", "fetch", "window", script)(document, { pathname }, fakeFetch, { fetch: fakeFetch });
+    await new Promise((r) => setTimeout(r, 0));
+    return { document, fetched };
+  }
+
+  test("shows a player and the feed link when latest.json names an episode", async () => {
+    const { document, fetched } = await run({ date: "2026-12-07", file: "2026-12-07.mp3", title: "The Context · Monday, December 7", durationSeconds: 400 });
+    expect(fetched).toEqual(["podcast/latest.json"]);
+    const bar = document.querySelector("[data-podcast]");
+    expect(bar?.nextElementSibling?.id).toBe("root");
+    expect(bar?.querySelector("span")?.textContent).toBe("Listen \u00b7 Monday, December 7");
+    expect(bar?.querySelector("audio")?.getAttribute("src")).toBe("podcast/2026-12-07.mp3");
+    expect(bar?.querySelector("audio")?.getAttribute("preload")).toBe("none");
+    expect(bar?.querySelector("audio")?.hasAttribute("controls")).toBe(true);
+    expect(bar?.querySelector("a")?.getAttribute("href")).toBe("podcast/feed.xml");
+  });
+
+  test("shows nothing with no episode, a missing file, an odd file name, or on an archived edition", async () => {
+    for (const latest of [null, 404, { date: "2026-12-07", file: "../../evil.mp3" }]) {
+      expect((await run(latest)).document.querySelector("[data-podcast]")).toBeNull();
+    }
+    const archived = await run({ date: "2026-12-07", file: "2026-12-07.mp3" }, "/today/archive/2026-12-07/");
+    expect(archived.fetched).toEqual([]);
+    expect(archived.document.querySelector("[data-podcast]")).toBeNull();
+  });
 });
 
 test("rejects components that import anything but React", async () => {

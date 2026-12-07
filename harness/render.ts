@@ -130,6 +130,22 @@ var t=box.querySelector("textarea");t.value=json;box.querySelector("[data-copy]"
 box.querySelector("[data-done]").onclick=done})}).catch(function(e){box.querySelector("span").textContent="Couldn't subscribe: "+e.message})};
 document.body.appendChild(box)})();`;
 
+/**
+ * The podcast bar: today's episode, when podcast/latest.json names one (see
+ * podcast/feed.ts), as a compact player above the page with a link to the feed.
+ * The publish step always writes latest.json (null with no episode), so the
+ * page never asks for a missing file; any other failure just shows nothing.
+ * Skipped on archived editions, whose podcast/ path doesn't exist.
+ */
+const PODCAST = `(function(){if(/\\/archive\\//.test(location.pathname)||!window.fetch)return;
+fetch("podcast/latest.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(e){if(!e||!/^\\d{4}-\\d{2}-\\d{2}\\.mp3$/.test(e.file)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(e.date))return;
+var day=new Date(e.date+"T12:00:00Z").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:"UTC"});
+var bar=document.createElement("div");bar.setAttribute("data-podcast","");bar.style.cssText="max-width:1200px;margin:0 auto;padding:8px clamp(16px,4vw,44px) 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font:500 .72rem/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--steel)";
+var label=document.createElement("span");label.textContent="Listen \\u00b7 "+day;
+var audio=document.createElement("audio");audio.setAttribute("controls","");audio.setAttribute("preload","none");audio.setAttribute("src","podcast/"+e.file);audio.style.cssText="height:32px;flex:1 1 220px;min-width:0;max-width:420px";audio.setAttribute("aria-label","The Context podcast, "+day);
+var feed=document.createElement("a");feed.href="podcast/feed.xml";feed.textContent="Podcast feed";feed.style.cssText="color:var(--accent);text-decoration:none";
+bar.appendChild(label);bar.appendChild(audio);bar.appendChild(feed);var root=document.getElementById("root");root.parentNode.insertBefore(bar,root)}).catch(function(){})})();`;
+
 /** index.html (server-rendered) plus homepage.js, which hydrates it. */
 export async function renderSite(
   tsx: string,
@@ -171,6 +187,7 @@ ${lead ? `<meta name="lead" content="${escapeHtml(lead)}">\n` : ""}${vapid ? `<m
 <script>${FRESHEN}</script>
 <script>${OFFLINE}</script>
 <script>${NEW_MARKS}</script>
+<script>${PODCAST}</script>
 ${vapid ? `<script>${PUSH}</script>\n` : ""}<!-- Cloudflare Web Analytics, the same beacon as the rest of cameronsjo.github.io. -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9db7302de886402680e0838d0f35f7db"}'></script>
 </body>

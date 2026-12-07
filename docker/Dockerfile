@@ -1,11 +1,12 @@
 # The hosted homepage builder: runs the daily build and publishes it to the
 # repo's gh-pages branch. Meant to run next to an RSSHub on a home server, so
 # the only connections it makes are outbound (Anthropic, the reading list,
-# GitHub over SSH).
+# GitHub over SSH, and Gemini TTS when GEMINI_API_KEY is set). ffmpeg encodes
+# the daily podcast episode.
 FROM node:22-bookworm-slim
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates git openssh-client tzdata \
+ && apt-get install -y --no-install-recommends ca-certificates ffmpeg git openssh-client tzdata \
  && rm -rf /var/lib/apt/lists/* \
  && npm install -g bun@1.4.4 pnpm@10.11.1
 
