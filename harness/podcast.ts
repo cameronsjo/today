@@ -73,6 +73,8 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
     throw new Error(`Grounding check skipped today's episode: ${grounded.reason}. Expected at most a few dropped lines and ${MIN_STORIES}+ stories covered; see the dropped lines above.`);
   }
   log(`Grounding check passed. Kept: ${grounded.kept.length}, dropped: ${grounded.dropped.length}`);
+  // The full script in the build log, so a check of the audio can be traced back to the text.
+  for (const l of grounded.kept) log(`Script: ${l.speaker} (story ${l.story ?? "none"}): ${l.text}`);
 
   const tts = ttsModel(env);
   log(`Attempting speech. Model: ${tts}`);

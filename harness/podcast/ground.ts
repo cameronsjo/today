@@ -37,7 +37,7 @@ const COMMON_OPENERS = new Set(
     "turning moving bottom big quick last done honestly basically worth meaning short long see stay talk catch tune keep take have " +
     "look think makes sounds agreed true fair interesting definitely absolutely indeed totally nice cool fun funny strange odd wild " +
     "anyway though although because since while until unless once every each any nothing everything something someone nobody " +
-    "everyone people folks researchers users developers engineers teams companies there's who's my our your their his her its " +
+    "everyone anyone anybody anything people folks researchers users developers engineers teams companies there's who's my our your their his her its " +
     "is are was were will would could should might may must do does did has had be been being get got go going come coming " +
     "remember imagine consider note notably importantly interestingly apparently reportedly unfortunately luckily hopefully " +
     "speaking until again almost already always never often sometimes usually maybe perhaps probably clearly certainly"

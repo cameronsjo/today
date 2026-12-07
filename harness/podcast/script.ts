@@ -57,7 +57,7 @@ Rules:
 - Write for listening: plain spoken sentences, no lists, tables, bullet points, URLs, markdown or stage directions.
 - For each story, one host leads it and the other asks the "so what" or "why it matters" question; alternate who leads. Say who reported each item, naming the source exactly as the story text names it.
 - Lead with the lead story and anything urgent (exploited bugs, security fixes), then the rest in page order, then the patch queue briefly at the end.
-- Keep version numbers and figures as digits exactly as written in the story (say 2.1.3, not "two point one point three"; 40%, not "forty percent").
+- Keep version numbers and figures as digits exactly as written in the story (say 2.1.3, not "two point one point three"; 40%, not "forty percent"), but spell out magnitude letters: "$48 billion", not "$48B"; "400 thousand", not "400K".
 - Every line about a story carries that story's number. The intro, transitions and outro carry story null and must not mention any names, products or numbers; they may say the weekday and date.
 - Total length ${TARGET_WORDS.min} to ${TARGET_WORDS.max} words. Keep each line to one to three sentences.
 - Submit the script with the ${TOOL_NAME} tool.`;
@@ -75,18 +75,34 @@ export function buildScriptPrompt(edition: Edition, dateLabel?: string): { syste
 
 const isHost = (v: unknown): v is Host => typeof v === "string" && (HOSTS as readonly string[]).includes(v);
 
-/** The tool input as script lines; throws naming the first entry that isn't one. */
+/** Refuse the script when more than this share of its lines are malformed. */
+export const MAX_MALFORMED_SHARE = 0.2;
+
+/**
+ * The tool input as script lines. A malformed line (no host, a fractional story,
+ * no text) is dropped and logged rather than failing the episode, since the model
+ * occasionally leaves a transition without a speaker; too many malformed lines
+ * means the reply is broken, and that throws. Pure apart from the log.
+ */
 export function parseScriptLines(input: unknown): ScriptLine[] {
   const raw = (input as { lines?: unknown } | null)?.lines;
   if (!Array.isArray(raw)) throw new Error(`Expected the script tool input to have a "lines" array; got ${JSON.stringify(input)?.slice(0, 200)}`);
-  return raw.map((entry: unknown, i): ScriptLine => {
+  const lines: ScriptLine[] = [];
+  const bad: string[] = [];
+  raw.forEach((entry: unknown, i) => {
     const e = (entry ?? {}) as { speaker?: unknown; story?: unknown; text?: unknown };
     const storyOk = e.story === null || (typeof e.story === "number" && Number.isInteger(e.story));
-    if (!isHost(e.speaker) || !storyOk || typeof e.text !== "string" || !e.text.trim()) {
-      throw new Error(`Expected script line ${i} to have speaker ${HOSTS.join(" or ")}, an integer or null story, and text; got ${JSON.stringify(entry)?.slice(0, 200)}`);
+    if (isHost(e.speaker) && storyOk && typeof e.text === "string" && e.text.trim()) {
+      lines.push({ speaker: e.speaker, story: e.story as number | null, text: e.text.trim() });
+      return;
     }
-    return { speaker: e.speaker, story: e.story as number | null, text: e.text.trim() };
+    bad.push(`line ${i}: ${JSON.stringify(entry)?.slice(0, 200)}`);
   });
+  for (const b of bad) console.log(`[podcast] Dropped a malformed script line; expected speaker ${HOSTS.join(" or ")}, an integer or null story, and text. Got ${b}`);
+  if (!lines.length || bad.length / raw.length > MAX_MALFORMED_SHARE) {
+    throw new Error(`Expected a script of well-formed lines; ${bad.length} of ${raw.length} are malformed (the limit is ${MAX_MALFORMED_SHARE * 100}%). First: ${bad[0] ?? "none"}`);
+  }
+  return lines;
 }
 
 /** The part of the Anthropic client writeScript uses, so tests can pass a fake. */

@@ -44,9 +44,14 @@ test("writeScript refuses a reply that was cut off or never called the tool", as
   await expect(writeScript(client(reply([], "max_tokens")), EDITION, "m")).rejects.toThrow("stopped at max_tokens");
 });
 
-test("parseScriptLines names the first bad entry", () => {
-  expect(() => parseScriptLines({ lines: [{ speaker: "Cy", story: null, text: "x" }] })).toThrow("Expected script line 0");
-  expect(() => parseScriptLines({ lines: [{ speaker: "Ada", story: 1.5, text: "x" }] })).toThrow("Expected script line 0");
+test("parseScriptLines drops a stray malformed line and refuses a broken reply", () => {
+  const good = (n: number) => Array.from({ length: n }, (_, i) => ({ speaker: i % 2 ? "Ben" : "Ada", story: 1, text: `line ${i}` }));
+  // One speakerless transition among nine good lines: dropped, the rest kept.
+  const oneBad = [...good(9), { speaker: null, story: null, text: "Now the rest." }];
+  expect(parseScriptLines({ lines: oneBad })).toHaveLength(9);
+  // Over the limit, or nothing usable: refused, naming the first bad line.
+  expect(() => parseScriptLines({ lines: [...good(3), { speaker: "Cy", story: null, text: "x" }] })).toThrow("1 of 4 are malformed");
+  expect(() => parseScriptLines({ lines: [{ speaker: "Ada", story: 1.5, text: "x" }] })).toThrow("First: line 0");
   expect(() => parseScriptLines({ nope: 1 })).toThrow('to have a "lines" array');
 });
 

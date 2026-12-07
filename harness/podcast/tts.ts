@@ -2,8 +2,12 @@
  * Read the script aloud with Gemini's multi-speaker TTS. Each request carries a
  * chunk of whole lines; the raw PCM from each is concatenated in order.
  *
- * Gemini returns 16-bit little-endian mono PCM at 24 kHz, base64 in
- * the inlineData parts of candidates[0].
+ * Each line goes as its own text part tagged with speechMetadata.speaker, which
+ * gemini-3.8-flash-tts requires for multi-speaker requests (a "Name: line"
+ * transcript in one part is refused with HTTP 400). Audio comes back base64 in
+ * the inlineData parts of candidates[0]: a WAV file (audio/wav) from 3.8, raw
+ * 16-bit little-endian PCM (audio/L16) from older models. Either way it must be
+ * mono 24 kHz 16-bit, and only the samples are kept.
  */
 import { fetchWithRetry } from "../fetch-retry";
 import { HOSTS, type Host, type ScriptLine } from "./script";
@@ -27,11 +31,66 @@ const TOKENS_PER_MILLION = 1_000_000;
 
 const API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 const VOICES: Record<Host, string> = { Ada: "Kore", Ben: "Puck" };
-const PREAMBLE = `TTS the following conversation between ${HOSTS.join(" and ")}, two friendly morning news hosts:`;
 
 export const ttsModel = (env: Record<string, string | undefined> = process.env): string => env.PODCAST_TTS_MODEL?.trim() || DEFAULT_TTS_MODEL;
 
 const speak = (line: ScriptLine) => `${line.speaker}: ${line.text}`;
+
+const MAGNITUDES: Record<string, string> = { K: "thousand", M: "million", B: "billion", T: "trillion" };
+const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+const SCALES = ["", "thousand", "million", "billion", "trillion"];
+const THOUSAND = 1000;
+const HUNDRED = 100;
+const TEN = 10;
+const TEENS_END = 20;
+
+function underThousand(n: number): string {
+  const hundreds = Math.floor(n / HUNDRED);
+  const rest = n % HUNDRED;
+  const restWords = rest < TEENS_END ? ONES[rest] : `${TENS[Math.floor(rest / TEN)]}${rest % TEN ? `-${ONES[rest % TEN]}` : ""}`;
+  if (!hundreds) return restWords;
+  return rest ? `${ONES[hundreds]} hundred ${restWords}` : `${ONES[hundreds]} hundred`;
+}
+
+/** "1,200" → "one thousand two hundred"; "4.8" → "four point eight". Digits only, at most trillions. Pure. */
+export function numberWords(figure: string): string {
+  const [whole = "0", fraction] = figure.replace(/,/g, "").split(".");
+  let n = Number(whole);
+  const groups: string[] = [];
+  for (let scale = 0; n > 0 && scale < SCALES.length; scale++, n = Math.floor(n / THOUSAND)) {
+    const g = n % THOUSAND;
+    if (g) groups.unshift(SCALES[scale] ? `${underThousand(g)} ${SCALES[scale]}` : underThousand(g));
+  }
+  const words = groups.length ? groups.join(" ") : "zero";
+  return fraction ? `${words} point ${[...fraction].map((d) => ONES[Number(d)]).join(" ")}` : words;
+}
+
+/** A figure: digits with thousands commas and an optional single decimal part. */
+const FIGURE = String.raw`\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?`;
+/** Not part of a version (2.1.3), an identifier (GPT-5, P-256, v2) or a longer number. */
+const ALONE_BEFORE = String.raw`(?<![\w.\-])`;
+const ALONE_AFTER = String.raw`(?![\w]|\.\d)`;
+const MONEY = new RegExp(`\\$(${FIGURE})(?:\\s?([KMBT])\\b|\\s(thousand|million|billion|trillion)\\b)?${ALONE_AFTER}`, "g");
+const SCALED = new RegExp(`${ALONE_BEFORE}(${FIGURE})\\s?([KMBT])\\b`, "g");
+const PERCENT = new RegExp(`${ALONE_BEFORE}(${FIGURE})%`, "g");
+
+/**
+ * Money, percentages and K/M/B/T figures as words before speech: "$78B" becomes
+ * "seventy-eight billion dollars". Gemini TTS misreads digit figures at random:
+ * in testing it voiced $78B as "7.8 billion" and $48B as "4.8" and "48.8 billion"
+ * (two transcribers agreed). Versions, identifiers and plain numbers are left as
+ * they are. Only the audio changes: the grounding check runs on the digits. Pure.
+ */
+export function speakable(text: string): string {
+  return text
+    .replace(MONEY, (_, figure: string, letter?: string, word?: string) => {
+      const scale = letter ? MAGNITUDES[letter] : word;
+      return `${numberWords(figure)}${scale ? ` ${scale}` : ""} dollars`;
+    })
+    .replace(SCALED, (_, figure: string, letter: string) => `${numberWords(figure)} ${MAGNITUDES[letter]}`)
+    .replace(PERCENT, (_, figure: string) => `${numberWords(figure)} percent`);
+}
 
 /** Group consecutive lines into chunks of at most maxChars of dialogue. A single longer line gets a chunk to itself. Pure. */
 export function chunkLines(lines: ScriptLine[], maxChars: number = CHUNK_CHARS): ScriptLine[][] {
@@ -56,7 +115,7 @@ export function chunkLines(lines: ScriptLine[], maxChars: number = CHUNK_CHARS):
 /** The generateContent body for one chunk. Pure. */
 export function ttsRequestBody(chunk: ScriptLine[]) {
   return {
-    contents: [{ parts: [{ text: `${PREAMBLE}\n${chunk.map(speak).join("\n")}` }] }],
+    contents: [{ parts: chunk.map((line) => ({ text: speakable(line.text), speechMetadata: { speaker: line.speaker } })) }],
     generationConfig: {
       responseModalities: ["AUDIO"],
       speechConfig: {
@@ -74,6 +133,39 @@ interface TtsResponse {
   error?: { message?: string; status?: string };
 }
 
+const WAV_PCM_FORMAT = 1;
+const WAV_CHANNELS = 1;
+const BITS_PER_SAMPLE = BYTES_PER_SAMPLE * 8;
+const WAV_HEADER_BYTES = 12;
+const WAV_CHUNK_HEADER_BYTES = 8;
+/** A streamed WAV leaves the data chunk's size unset. */
+const WAV_SIZE_UNKNOWN = 0xffffffff;
+
+/** The samples inside a WAV file, after checking it is mono 24 kHz 16-bit PCM. Pure. */
+export function pcmFromWav(wav: Buffer, chunkIndex: number): Buffer {
+  if (wav.length < WAV_HEADER_BYTES || wav.toString("ascii", 0, 4) !== "RIFF" || wav.toString("ascii", 8, 12) !== "WAVE") {
+    throw new Error(`Expected a RIFF/WAVE file from Gemini TTS for chunk ${chunkIndex}; got ${wav.length} bytes starting ${JSON.stringify(wav.toString("latin1", 0, 12))}`);
+  }
+  let format: { audioFormat: number; channels: number; rate: number; bits: number } | null = null;
+  for (let at = WAV_HEADER_BYTES; at + WAV_CHUNK_HEADER_BYTES <= wav.length; ) {
+    const id = wav.toString("ascii", at, at + 4);
+    const size = wav.readUInt32LE(at + 4);
+    const body = at + WAV_CHUNK_HEADER_BYTES;
+    if (id === "fmt ") {
+      format = { audioFormat: wav.readUInt16LE(body), channels: wav.readUInt16LE(body + 2), rate: wav.readUInt32LE(body + 4), bits: wav.readUInt16LE(body + 14) };
+    } else if (id === "data") {
+      const f = format;
+      if (!f || f.audioFormat !== WAV_PCM_FORMAT || f.channels !== WAV_CHANNELS || f.rate !== SAMPLE_RATE || f.bits !== BITS_PER_SAMPLE) {
+        throw new Error(`Expected mono ${SAMPLE_RATE} Hz ${BITS_PER_SAMPLE}-bit PCM WAV from Gemini TTS for chunk ${chunkIndex}; got ${f ? `format ${f.audioFormat}, ${f.channels} channels, ${f.rate} Hz, ${f.bits}-bit` : "no fmt chunk before the data"}`);
+      }
+      return wav.subarray(body, size === WAV_SIZE_UNKNOWN ? wav.length : Math.min(wav.length, body + size));
+    }
+    // Chunks are padded to an even length.
+    at = body + size + (size % 2);
+  }
+  throw new Error(`Expected a data chunk in the WAV from Gemini TTS for chunk ${chunkIndex}; found none in ${wav.length} bytes`);
+}
+
 /** The audio from one response, checked to be the PCM format the encoder expects. Pure. */
 export function audioFromResponse(body: TtsResponse, chunkIndex: number): Buffer {
   const candidate = body.candidates?.[0];
@@ -82,11 +174,17 @@ export function audioFromResponse(body: TtsResponse, chunkIndex: number): Buffer
   if (!inline?.data) {
     throw new Error(`Expected inline audio in Gemini TTS response for chunk ${chunkIndex}; got finishReason ${candidate?.finishReason ?? "none"} and ${body.candidates?.length ?? 0} candidates`);
   }
-  const rate = inline.mimeType?.match(/rate=(\d+)/)?.[1];
-  if (rate && Number(rate) !== SAMPLE_RATE) {
-    throw new Error(`Expected ${SAMPLE_RATE} Hz PCM from Gemini TTS for chunk ${chunkIndex}; got mimeType ${inline.mimeType}`);
-  }
-  const pcm = Buffer.concat(parts.map((p) => Buffer.from(p.data ?? "", "base64")));
+  const pcm = Buffer.concat(
+    parts.map((p) => {
+      const bytes = Buffer.from(p.data ?? "", "base64");
+      if (/^audio\/(x-)?wav/i.test(p.mimeType ?? "") || bytes.toString("ascii", 0, 4) === "RIFF") return pcmFromWav(bytes, chunkIndex);
+      const rate = p.mimeType?.match(/rate=(\d+)/)?.[1];
+      if (rate && Number(rate) !== SAMPLE_RATE) {
+        throw new Error(`Expected ${SAMPLE_RATE} Hz PCM from Gemini TTS for chunk ${chunkIndex}; got mimeType ${p.mimeType}`);
+      }
+      return bytes;
+    }),
+  );
   // One odd-length chunk would shift every later sample by a byte and turn the rest into noise.
   if (pcm.length % BYTES_PER_SAMPLE !== 0) {
     throw new Error(`Expected whole ${BYTES_PER_SAMPLE}-byte samples from Gemini TTS for chunk ${chunkIndex}; got ${pcm.length} bytes`);
