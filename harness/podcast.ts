@@ -91,7 +91,6 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
   let durationSeconds: number;
   try {
     ({ durationSeconds } = await encodeMp3(pcm, partial, spawn));
-    renameSync(partial, mp3);
   } catch (err) {
     rmSync(partial, { force: true });
     throw err;
@@ -106,7 +105,10 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
     publishedAt: now.toISOString(),
     stories: covered.flatMap((i) => edition.stories.filter((s) => s.index === i).map((s) => ({ headline: s.headline, link: s.link }))),
   };
+  // Sidecar first, MP3 last: a kill in between leaves a sidecar with no MP3, which the feed skips,
+  // never today's MP3 paired with an earlier run's sidecar.
   writeFileSync(join(dir, `${date}.json`), JSON.stringify(meta, null, 2));
+  renameSync(partial, mp3);
   log(`Successfully made today's episode. File: ${mp3}, duration: ${durationSeconds.toFixed(0)}s, stories: ${covered.length}`);
   return { status: "made", date, mp3, durationSeconds };
 }

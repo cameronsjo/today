@@ -114,7 +114,8 @@ test("refuses a WAV that isn't mono 24 kHz 16-bit, or isn't a WAV at all", () =>
 
 test("speaks money, percentages and scaled figures as words; leaves versions and identifiers", () => {
   expect(speakable("Cognition raised at $78B, three months after $48B.")).toBe("Cognition raised at seventy-eight billion dollars, three months after forty-eight billion dollars.");
-  expect(speakable("from $900M to $1.4B, up 83.7%, with a 400K context")).toBe("from nine hundred million dollars to one point four billion dollars, up eighty-three point seven percent, with a four hundred thousand context");
+  expect(speakable("from $900M to $1.4B, up 83.7%, with a 400K context")).toBe("from nine hundred million dollars to one point four billion dollars, up eighty-three point seven percent, with a 400K context");
+  expect(speakable("New 4K monitors at $5.99 and $1,299.50")).toBe("New 4K monitors at five dollars and ninety-nine cents and one thousand two hundred ninety-nine dollars and fifty cents");
   expect(speakable("more than $3 billion and $1,200 a year")).toBe("more than three billion dollars and one thousand two hundred dollars a year");
   expect(speakable("Claude Code 2.1.3, v2.1.337, P-256 keys, GPT-5, order 14412, 4 December")).toBe("Claude Code 2.1.3, v2.1.337, P-256 keys, GPT-5, order 14412, 4 December");
   expect(ttsRequestBody([line("A $48B round.")]).contents[0].parts[0].text).toBe("A forty-eight billion dollars round.");
@@ -128,4 +129,10 @@ test("numberWords covers the shapes a script uses", () => {
   expect(numberWords("1,200")).toBe("one thousand two hundred");
   expect(numberWords("2000005")).toBe("two million five");
   expect(numberWords("4.8")).toBe("four point eight");
+});
+
+test("refuses a chunk Gemini cut short, even with audio in it", () => {
+  const audio = { inlineData: { mimeType: "audio/L16;rate=24000", data: Buffer.from([1, 2]).toString("base64") } };
+  expect(() => audioFromResponse({ candidates: [{ finishReason: "MAX_TOKENS", content: { parts: [audio] } }] }, 2)).toThrow("got MAX_TOKENS");
+  expect(audioFromResponse({ candidates: [{ finishReason: "STOP", content: { parts: [audio] } }] }, 2)).toEqual(Buffer.from([1, 2]));
 });

@@ -18,11 +18,12 @@ export const CHUNK_CHARS = 3000;
 export const SAMPLE_RATE = 24_000;
 export const BYTES_PER_SAMPLE = 2;
 /**
- * A chunk of ~3000 characters is a few minutes of audio. Two tries of 150s for
- * each of ~3 chunks stays inside entrypoint.sh's 15-minute limit, and a retry
+ * A chunk of ~3000 characters is a few minutes of audio. Two tries of 120s for
+ * each of ~3 chunks (12 minutes at worst) leaves room for the script call and
+ * the encode inside entrypoint.sh's 15-minute limit, and a retry
  * after a timeout can bill the same audio twice, so one retry is enough.
  */
-const TTS_TIMEOUT_MS = 150_000;
+const TTS_TIMEOUT_MS = 120_000;
 const TTS_ATTEMPTS = 2;
 /** Gemini TTS output pricing: $9 per million audio tokens, at 25 tokens per second of audio. */
 export const USD_PER_MILLION_AUDIO_TOKENS = 9;
@@ -34,7 +35,6 @@ const VOICES: Record<Host, string> = { Ada: "Kore", Ben: "Puck" };
 
 export const ttsModel = (env: Record<string, string | undefined> = process.env): string => env.PODCAST_TTS_MODEL?.trim() || DEFAULT_TTS_MODEL;
 
-const speak = (line: ScriptLine) => `${line.speaker}: ${line.text}`;
 
 const MAGNITUDES: Record<string, string> = { K: "thousand", M: "million", B: "billion", T: "trillion" };
 const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
@@ -72,12 +72,12 @@ const FIGURE = String.raw`\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?`;
 const ALONE_BEFORE = String.raw`(?<![\w.\-])`;
 const ALONE_AFTER = String.raw`(?![\w]|\.\d)`;
 const MONEY = new RegExp(`\\$(${FIGURE})(?:\\s?([KMBT])\\b|\\s(thousand|million|billion|trillion)\\b)?${ALONE_AFTER}`, "g");
-const SCALED = new RegExp(`${ALONE_BEFORE}(${FIGURE})\\s?([KMBT])\\b`, "g");
 const PERCENT = new RegExp(`${ALONE_BEFORE}(${FIGURE})%`, "g");
 
 /**
- * Money, percentages and K/M/B/T figures as words before speech: "$78B" becomes
- * "seventy-eight billion dollars". Gemini TTS misreads digit figures at random:
+ * Money and percentages as words before speech: "$78B" becomes "seventy-eight
+ * billion dollars", "$5.99" "five dollars and ninety-nine cents". A bare K/M/B/T
+ * figure is left alone, since "4K monitors" is not four thousand of anything. Gemini TTS misreads digit figures at random:
  * in testing it voiced $78B as "7.8 billion" and $48B as "4.8" and "48.8 billion"
  * (two transcribers agreed). Versions, identifiers and plain numbers are left as
  * they are. Only the audio changes: the grounding check runs on the digits. Pure.
@@ -86,9 +86,10 @@ export function speakable(text: string): string {
   return text
     .replace(MONEY, (_, figure: string, letter?: string, word?: string) => {
       const scale = letter ? MAGNITUDES[letter] : word;
+      const cents = !scale && /\.\d{2}$/.test(figure) ? figure.slice(-2) : null;
+      if (cents) return `${numberWords(figure.slice(0, -3))} dollars and ${numberWords(String(Number(cents)))} cents`;
       return `${numberWords(figure)}${scale ? ` ${scale}` : ""} dollars`;
     })
-    .replace(SCALED, (_, figure: string, letter: string) => `${numberWords(figure)} ${MAGNITUDES[letter]}`)
     .replace(PERCENT, (_, figure: string) => `${numberWords(figure)} percent`);
 }
 
@@ -98,7 +99,8 @@ export function chunkLines(lines: ScriptLine[], maxChars: number = CHUNK_CHARS):
   let current: ScriptLine[] = [];
   let size = 0;
   for (const line of lines) {
-    const length = speak(line).length;
+    // Measured as sent: speakable() makes figures longer.
+    const length = `${line.speaker}: ${speakable(line.text)}`.length;
     // +1 for the newline that joins a line to the one before it.
     if (current.length && size + 1 + length > maxChars) {
       chunks.push(current);
@@ -173,6 +175,10 @@ export function audioFromResponse(body: TtsResponse, chunkIndex: number): Buffer
   const inline = parts[0];
   if (!inline?.data) {
     throw new Error(`Expected inline audio in Gemini TTS response for chunk ${chunkIndex}; got finishReason ${candidate?.finishReason ?? "none"} and ${body.candidates?.length ?? 0} candidates`);
+  }
+  // A chunk cut short still carries audio, so the missing lines would vanish from the episode unnoticed.
+  if (candidate?.finishReason && candidate.finishReason !== "STOP") {
+    throw new Error(`Expected Gemini TTS chunk ${chunkIndex} to finish with STOP; got ${candidate.finishReason}, so some of its lines may be missing`);
   }
   const pcm = Buffer.concat(
     parts.map((p) => {
