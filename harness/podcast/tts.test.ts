@@ -121,6 +121,13 @@ test("speaks money, percentages and scaled figures as words; leaves versions and
   expect(ttsRequestBody([line("A $48B round.")]).contents[0].parts[0].text).toBe("A forty-eight billion dollars round.");
 });
 
+test("reads dollars and cents the way a person would", () => {
+  expect(speakable("$1.50")).toBe("one dollar and fifty cents");
+  expect(speakable("$0.99")).toBe("ninety-nine cents");
+  expect(speakable("$5.00")).toBe("five dollars");
+  expect(speakable("$2.01")).toBe("two dollars and one cent");
+});
+
 test("numberWords covers the shapes a script uses", () => {
   expect(numberWords("0")).toBe("zero");
   expect(numberWords("15")).toBe("fifteen");

@@ -66,6 +66,14 @@ export function numberWords(figure: string): string {
   return fraction ? `${words} point ${[...fraction].map((d) => ONES[Number(d)]).join(" ")}` : words;
 }
 
+/** "$1.50" → "one dollar and fifty cents"; "$0.99" → "ninety-nine cents"; "$5.00" → "five dollars". Pure. */
+function dollarsAndCents(whole: string, cents: number): string {
+  const units = Number(whole.replace(/,/g, ""));
+  const dollars = units ? `${numberWords(whole)} ${units === 1 ? "dollar" : "dollars"}` : "";
+  const centWords = cents ? `${numberWords(String(cents))} ${cents === 1 ? "cent" : "cents"}` : "";
+  return [dollars, centWords].filter(Boolean).join(" and ") || "zero dollars";
+}
+
 /** A figure: digits with thousands commas and an optional single decimal part. */
 const FIGURE = String.raw`\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?`;
 /** Not part of a version (2.1.3), an identifier (GPT-5, P-256, v2) or a longer number. */
@@ -87,7 +95,7 @@ export function speakable(text: string): string {
     .replace(MONEY, (_, figure: string, letter?: string, word?: string) => {
       const scale = letter ? MAGNITUDES[letter] : word;
       const cents = !scale && /\.\d{2}$/.test(figure) ? figure.slice(-2) : null;
-      if (cents) return `${numberWords(figure.slice(0, -3))} dollars and ${numberWords(String(Number(cents)))} cents`;
+      if (cents) return dollarsAndCents(figure.slice(0, -3), Number(cents));
       return `${numberWords(figure)}${scale ? ` ${scale}` : ""} dollars`;
     })
     .replace(PERCENT, (_, figure: string) => `${numberWords(figure)} percent`);

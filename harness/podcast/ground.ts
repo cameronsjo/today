@@ -90,7 +90,7 @@ export function properNouns(text: string): string[] {
     const startsSentence = before === "" || SENTENCE_END.test(before);
     // A sentence-opening adverb set off by punctuation ("Partly.", "Notably,") is not a name;
     // "Kelly said" or "Italy fined" is, so those stay checked.
-    const setOff = /^[,.!?:;]/.test(cleaned.slice((match.index ?? 0) + match[0].replace(/\.+$/, "").length));
+    const setOff = /^\s*[,.!?:;—–…-]/.test(cleaned.slice((match.index ?? 0) + match[0].replace(/\.+$/, "").length));
     if (startsSentence && (COMMON_OPENERS.has(word.toLowerCase()) || (ADVERB.test(word) && setOff))) continue;
     // "Claude-powered" or "GPT-5": each capitalized part is a name to check.
     for (const part of word.split(/[-–]/)) if (part && isCapitalized(part)) found.push(part);

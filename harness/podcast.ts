@@ -106,7 +106,7 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
     stories: covered.flatMap((i) => edition.stories.filter((s) => s.index === i).map((s) => ({ headline: s.headline, link: s.link }))),
   };
   // Sidecar first, MP3 last: a kill in between leaves a sidecar with no MP3, which the feed skips,
-  // never today's MP3 paired with an earlier run's sidecar.
+  // rather than a finished MP3 described by an earlier run's sidecar.
   writeFileSync(join(dir, `${date}.json`), JSON.stringify(meta, null, 2));
   renameSync(partial, mp3);
   log(`Successfully made today's episode. File: ${mp3}, duration: ${durationSeconds.toFixed(0)}s, stories: ${covered.length}`);

@@ -28,6 +28,7 @@ describe("lineProblem", () => {
     ["unknown story index", line(9, "And finally, something else."), "story 9 is not on the page (it has 4)"],
     ["name in the intro", line(null, "Today, Anthropic leads."), 'intro/outro line names "Anthropic"; only the hosts, the show and the date are allowed there'],
     ["adverb opening a reply", line(4, "Partly. Plex shipped a server update."), null],
+    ["adverb set off by a dash", line(4, "Seriously — Plex shipped a server update."), null],
     ["-ly name opening a sentence", line(4, "Kelly said Plex shipped it."), 'name "Kelly" does not appear on the page'],
     ["-ly place opening a sentence", line(4, "Plex shipped it. Italy fined them."), 'name "Italy" does not appear on the page'],
     ["invented name opening a line", line(4, "Microsoft shipped the same update."), 'name "Microsoft" does not appear on the page'],
