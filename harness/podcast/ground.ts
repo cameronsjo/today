@@ -43,6 +43,8 @@ const COMMON_OPENERS = new Set(
     "speaking until again almost already always never often sometimes usually maybe perhaps probably clearly certainly"
   ).split(" "),
 );
+/** -ly words of five letters or more: sentence-opening adverbs the list can't enumerate. */
+const ADVERB = /^\p{L}{3,}ly$/u;
 /** The show's name may be said anywhere; it is removed before the name check. */
 const SHOW_NAME = /\bThe Context\b/g;
 
@@ -86,7 +88,8 @@ export function properNouns(text: string): string[] {
     const before = cleaned.slice(0, match.index).replace(OPENERS, "");
     const word = match[0].split(/['’]/)[0].replace(/[.\-&]+$/, "");
     const startsSentence = before === "" || SENTENCE_END.test(before);
-    if (startsSentence && COMMON_OPENERS.has(word.toLowerCase())) continue;
+    // A sentence-opening adverb ("Partly.", "Notably,") is not a name.
+    if (startsSentence && (COMMON_OPENERS.has(word.toLowerCase()) || ADVERB.test(word))) continue;
     // "Claude-powered" or "GPT-5": each capitalized part is a name to check.
     for (const part of word.split(/[-–]/)) if (part && isCapitalized(part)) found.push(part);
   }

@@ -27,6 +27,7 @@ describe("lineProblem", () => {
     ["invented proper noun", line(4, "Plex says it works with Synology boxes."), 'name "Synology" does not appear on the page'],
     ["unknown story index", line(9, "And finally, something else."), "story 9 is not on the page (it has 4)"],
     ["name in the intro", line(null, "Today, Anthropic leads."), 'intro/outro line names "Anthropic"; only the hosts, the show and the date are allowed there'],
+    ["adverb opening a reply", line(4, "Partly. Plex shipped a server update."), null],
     ["invented name opening a line", line(4, "Microsoft shipped the same update."), 'name "Microsoft" does not appear on the page'],
     ["invented name opening a later sentence", line(4, "Plex shipped it. Synology followed."), 'name "Synology" does not appear on the page'],
     ["name opening an intro sentence", line(null, "Welcome back. OpenAI is next."), 'intro/outro line names "OpenAI"; only the hosts, the show and the date are allowed there'],
