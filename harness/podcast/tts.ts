@@ -3,7 +3,7 @@
  * chunk of whole lines; the raw PCM from each is concatenated in order.
  *
  * Gemini returns 16-bit little-endian mono PCM at 24 kHz, base64 in
- * candidates[0].content.parts[0].inlineData.data.
+ * the inlineData parts of candidates[0].
  */
 import { fetchWithRetry } from "../fetch-retry";
 import { HOSTS, type Host, type ScriptLine } from "./script";
@@ -13,9 +13,13 @@ export const DEFAULT_TTS_MODEL = "gemini-3.8-flash-tts";
 export const CHUNK_CHARS = 3000;
 export const SAMPLE_RATE = 24_000;
 export const BYTES_PER_SAMPLE = 2;
-/** A chunk of ~3000 characters is a few minutes of audio, and TTS runs slower than real time. */
-const TTS_TIMEOUT_MS = 5 * 60_000;
-const TTS_ATTEMPTS = 3;
+/**
+ * A chunk of ~3000 characters is a few minutes of audio. Two tries of 150s for
+ * each of ~3 chunks stays inside entrypoint.sh's 15-minute limit, and a retry
+ * after a timeout can bill the same audio twice, so one retry is enough.
+ */
+const TTS_TIMEOUT_MS = 150_000;
+const TTS_ATTEMPTS = 2;
 /** Gemini TTS output pricing: $9 per million audio tokens, at 25 tokens per second of audio. */
 export const USD_PER_MILLION_AUDIO_TOKENS = 9;
 export const AUDIO_TOKENS_PER_SECOND = 25;
@@ -73,7 +77,8 @@ interface TtsResponse {
 /** The audio from one response, checked to be the PCM format the encoder expects. Pure. */
 export function audioFromResponse(body: TtsResponse, chunkIndex: number): Buffer {
   const candidate = body.candidates?.[0];
-  const inline = candidate?.content?.parts?.[0]?.inlineData;
+  const parts = (candidate?.content?.parts ?? []).flatMap((p) => (p.inlineData?.data ? [p.inlineData] : []));
+  const inline = parts[0];
   if (!inline?.data) {
     throw new Error(`Expected inline audio in Gemini TTS response for chunk ${chunkIndex}; got finishReason ${candidate?.finishReason ?? "none"} and ${body.candidates?.length ?? 0} candidates`);
   }
@@ -81,7 +86,12 @@ export function audioFromResponse(body: TtsResponse, chunkIndex: number): Buffer
   if (rate && Number(rate) !== SAMPLE_RATE) {
     throw new Error(`Expected ${SAMPLE_RATE} Hz PCM from Gemini TTS for chunk ${chunkIndex}; got mimeType ${inline.mimeType}`);
   }
-  return Buffer.from(inline.data, "base64");
+  const pcm = Buffer.concat(parts.map((p) => Buffer.from(p.data ?? "", "base64")));
+  // One odd-length chunk would shift every later sample by a byte and turn the rest into noise.
+  if (pcm.length % BYTES_PER_SAMPLE !== 0) {
+    throw new Error(`Expected whole ${BYTES_PER_SAMPLE}-byte samples from Gemini TTS for chunk ${chunkIndex}; got ${pcm.length} bytes`);
+  }
+  return pcm;
 }
 
 /** Estimated dollar cost of an episode's audio output. Pure. */

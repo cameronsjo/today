@@ -27,13 +27,16 @@ describe("lineProblem", () => {
     ["invented proper noun", line(4, "Plex says it works with Synology boxes."), 'name "Synology" does not appear on the page'],
     ["unknown story index", line(9, "And finally, something else."), "story 9 is not on the page (it has 4)"],
     ["name in the intro", line(null, "Today, Anthropic leads."), 'intro/outro line names "Anthropic"; only the hosts, the show and the date are allowed there'],
+    ["invented name opening a line", line(4, "Microsoft shipped the same update."), 'name "Microsoft" does not appear on the page'],
+    ["invented name opening a later sentence", line(4, "Plex shipped it. Synology followed."), 'name "Synology" does not appear on the page'],
+    ["name opening an intro sentence", line(null, "Welcome back. OpenAI is next."), 'intro/outro line names "OpenAI"; only the hosts, the show and the date are allowed there'],
     ["number in the outro", line(null, "That's 4 stories for today."), 'intro/outro line says the number "4", which is not the episode date'],
   ])("%s", (_name, l, expected) => {
     expect(lineProblem(l, EDITION, { date: "2026-12-07" })).toBe(expected);
   });
 });
 
-test("tokenizers: numbers keep version dots and drop thousands commas; names skip sentence starts and possessives", () => {
+test("tokenizers: numbers keep version dots and drop thousands commas; names skip common sentence openers and possessives", () => {
   expect(numberTokens("v2.1.3, 40%, $1,200 and 3.5M.")).toEqual(["2.1.3", "40", "1200", "3.5"]);
   expect(properNouns("Today OpenAI's GPT-5 met Claude-powered agents. Then \"Ben\" left: Done.")).toEqual(["OpenAI", "GPT", "Claude", "Ben"]);
 });

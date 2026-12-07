@@ -56,17 +56,17 @@ token: list them as `https://x.com/<handle>` and set `RSSHUB_URL`.
   to keep the agent's cached IDs between builds.
 - **The daily podcast (optional):** set `GEMINI_API_KEY` and each build also
   makes a 6–8 minute episode in which two hosts talk through the edition, and
-  publishes it with a private feed at `podcast/feed.xml`. To follow it in Apple
+  publishes it with an unlisted feed at `podcast/feed.xml`. To follow it in Apple
   Podcasts: Library > … > Follow a Show by URL >
   `https://cameronsjo.github.io/today/podcast/feed.xml`. The feed is blocked
-  from podcast directories (`itunes:block`), so only people with the URL find
-  it. Optional: `PODCAST_TTS_MODEL` (default `gemini-3.8-flash-tts`),
+  from podcast directories (`itunes:block`), but it is not private: the page
+  links it, so anyone who can open the page can find it. Optional: `PODCAST_TTS_MODEL` (default `gemini-3.8-flash-tts`),
   `PODCAST_SCRIPT_MODEL` (default: the page's default Claude model),
   `PODCAST_KEEP` (episodes kept, default 14), `PODCAST_SITE_URL` (defaults to
-  the Pages URL) and `PAGES_BUDGET_MB` (the publish refuses a bigger site;
+  the Pages URL) and `PAGES_BUDGET_MB` (over it, the oldest episodes are dropped first, and the publish refuses only a bigger page and archive;
   default 500). A failed episode sends a `NOTIFY_URL` ping and the page
-  publishes anyway. Add a square `podcast-cover.png` (1400–3000px) to
-  `hosted/static/` for the show's artwork. Details in
+  publishes anyway. The show's artwork is `hosted/static/podcast-cover.png`
+  (3000px square). Details in
   [docs/hosted-architecture.md](docs/hosted-architecture.md#daily-podcast).
 - **Serving it:** Settings > Pages > Deploy from a branch > `gh-pages`. A failed
   build leaves the previous page up.

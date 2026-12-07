@@ -12,7 +12,7 @@
  * Run: bun harness/podcast.ts <site-dir>     (entrypoint.sh does, after site:build)
  */
 import Anthropic from "@anthropic-ai/sdk";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { bunSpawner, encodeMp3, type Spawner } from "./podcast/audio";
 import { parseEdition } from "./podcast/edition";
@@ -82,12 +82,16 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
   mkdirSync(dir, { recursive: true });
   const file = `${date}.mp3`;
   const mp3 = join(dir, file);
+  // Encode beside the final name and rename on success, so a crash or a kill by
+  // entrypoint.sh's time limit never leaves a half-written <date>.mp3 for the feed.
+  // publish-pages.sh removes any leftover .part before it pushes.
+  const partial = `${mp3}.part`;
   let durationSeconds: number;
   try {
-    ({ durationSeconds } = await encodeMp3(pcm, mp3, spawn));
+    ({ durationSeconds } = await encodeMp3(pcm, partial, spawn));
+    renameSync(partial, mp3);
   } catch (err) {
-    // A half-written MP3 must not reach the feed.
-    rmSync(mp3, { force: true });
+    rmSync(partial, { force: true });
     throw err;
   }
 

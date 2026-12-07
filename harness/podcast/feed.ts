@@ -63,9 +63,12 @@ export function formatDuration(seconds: number): string {
 
 const pad = (s: string) => s.replace(/^/gm, "    ");
 
+/** Show-notes links come from page content; only plain web links become anchors. */
+const isWebLink = (link: string | null | undefined): link is string => !!link && /^https?:\/\//i.test(link);
+
 function renderItem(ep: Episode, siteUrl: string): string {
   const list = ep.stories
-    .map((s) => `<li>${s.link ? `<a href="${xmlEscape(s.link)}">${xmlEscape(s.headline)}</a>` : xmlEscape(s.headline)}</li>`)
+    .map((s) => `<li>${isWebLink(s.link) ? `<a href="${xmlEscape(s.link)}">${xmlEscape(s.headline)}</a>` : xmlEscape(s.headline)}</li>`)
     .join("");
   const description = `<p>Today's stories:</p><ul>${list}</ul>`;
   return `<item>

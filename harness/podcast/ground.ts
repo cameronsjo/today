@@ -6,7 +6,8 @@
  * an episode that loses too much is skipped.
  *
  * The check is deliberately mechanical: numbers must appear in that story's own
- * text, capitalized names anywhere on the page. It misses a wrong claim built
+ * text, capitalized names (a sentence's first word included, unless it is a
+ * common opener) anywhere on the page. It misses a wrong claim built
  * from right words, but it catches the invented specifics that do the damage.
  */
 import type { Edition } from "./edition";
@@ -21,6 +22,27 @@ const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Satur
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 /** Capitalized words any line may say: the hosts, the calendar, and "I". */
 const ALLOWED_NAMES = new Set([...HOSTS, ...WEEKDAYS, ...MONTHS, "I"].map((w) => w.toLowerCase()));
+/**
+ * Capitalized only because they start a sentence: everyday openers a host says.
+ * Any other sentence-initial capitalized word is checked like a name, since a
+ * line that opens "Google shipped…" is exactly where an invented name hides.
+ * Words are matched before an apostrophe ("Let's" is "let").
+ */
+const COMMON_OPENERS = new Set(
+  (
+    "a an the and but or so yet also plus then now next first second third finally meanwhile today tonight tomorrow yesterday " +
+    "this that these those it there here they we you he she what which who why how when where if yes yeah no okay ok right sure " +
+    "exactly well oh wow good great welcome thanks thank hello hi morning let don doesn isn won can one two another other both all " +
+    "some most many more still just even only in on at for from with by after before over under according as to of not speaking " +
+    "turning moving bottom big quick last done honestly basically worth meaning short long see stay talk catch tune keep take have " +
+    "look think makes sounds agreed true fair interesting definitely absolutely indeed totally nice cool fun funny strange odd wild " +
+    "anyway though although because since while until unless once every each any nothing everything something someone nobody " +
+    "everyone people folks researchers users developers engineers teams companies there's who's my our your their his her its " +
+    "is are was were will would could should might may must do does did has had be been being get got go going come coming " +
+    "remember imagine consider note notably importantly interestingly apparently reportedly unfortunately luckily hopefully " +
+    "speaking until again almost already always never often sometimes usually maybe perhaps probably clearly certainly"
+  ).split(" "),
+);
 /** The show's name may be said anywhere; it is removed before the name check. */
 const SHOW_NAME = /\bThe Context\b/g;
 
@@ -56,14 +78,15 @@ export function numberTokens(text: string): string[] {
 
 const isCapitalized = (w: string) => /^\p{Lu}/u.test(w);
 
-/** Capitalized words that don't start a sentence, possessives and trailing dots removed. */
+/** Capitalized words, possessives and trailing dots removed; a sentence's first word counts unless it is a common opener. */
 export function properNouns(text: string): string[] {
   const cleaned = text.replace(SHOW_NAME, " ");
   const found: string[] = [];
   for (const match of cleaned.matchAll(WORD)) {
     const before = cleaned.slice(0, match.index).replace(OPENERS, "");
-    if (before === "" || SENTENCE_END.test(before)) continue;
     const word = match[0].split(/['’]/)[0].replace(/[.\-&]+$/, "");
+    const startsSentence = before === "" || SENTENCE_END.test(before);
+    if (startsSentence && COMMON_OPENERS.has(word.toLowerCase())) continue;
     // "Claude-powered" or "GPT-5": each capitalized part is a name to check.
     for (const part of word.split(/[-–]/)) if (part && isCapitalized(part)) found.push(part);
   }

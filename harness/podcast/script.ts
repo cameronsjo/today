@@ -64,8 +64,10 @@ Rules:
 
 /** The system and user prompts for one episode. Pure, so the exact prompt is testable. */
 export function buildScriptPrompt(edition: Edition, dateLabel?: string): { system: string; user: string } {
+  // Page text is untrusted: escape angle brackets so a story can't close its block or open another.
+  const tagSafe = (t: string) => t.replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const stories = edition.stories
-    .map((s) => `<story number="${s.index}">\n<headline>${s.headline}</headline>\n<text>${s.text}</text>\n</story>`)
+    .map((s) => `<story number="${s.index}">\n<headline>${tagSafe(s.headline)}</headline>\n<text>${tagSafe(s.text)}</text>\n</story>`)
     .join("\n\n");
   const when = dateLabel ? `Today is ${dateLabel}.\n\n` : "";
   return { system: SYSTEM, user: `${when}Here is today's edition, one story per block:\n\n${stories}\n\nWrite the episode.` };
