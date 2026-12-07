@@ -1,0 +1,41 @@
+import { expect, test } from "bun:test";
+import { renderSite } from "../render";
+import { parseEdition } from "./edition";
+
+const TSX = `import React from 'react';
+export default function A() {
+  return <main>
+    <h1>The Context</h1>
+    <article data-story><h2 data-lead>Claude Code 2.1.3 ships</h2><p>Anthropic released it. <a href="https://example.com/inner">inner</a></p>
+      <details><summary>Full breakdown</summary><p>Fixes 12 bugs.</p></details></article>
+    <section>
+      <div data-story><a href="https://example.com/b">Source B</a><h3>Gemini CLI update</h3><p>Google shipped it.</p>
+        <div data-story><a href="https://example.com/nested">nested</a></div></div>
+      <div data-story><p>No heading, <a href="https://example.com/c">only a link</a></p></div>
+    </section>
+    <footer>Ops wire</footer>
+  </main>
+}`;
+
+test("reads each outer data-story with its headline, text and first link from a rendered page", async () => {
+  const { html } = await renderSite(TSX, new Date("2026-12-07T12:00:00Z"), {});
+  const edition = parseEdition(html);
+  expect(edition.stories.map((s) => s.index)).toEqual([1, 2, 3]);
+  expect(edition.stories[0]).toEqual({
+    index: 1,
+    headline: "Claude Code 2.1.3 ships",
+    text: "Claude Code 2.1.3 ships Anthropic released it. inner Full breakdown Fixes 12 bugs.",
+    link: "https://example.com/inner",
+  });
+  expect(edition.stories[1].headline).toBe("Gemini CLI update");
+  expect(edition.stories[1].link).toBe("https://example.com/b");
+  expect(edition.stories[1].text).toContain("nested");
+  expect(edition.stories[2].headline).toBe("only a link");
+  expect(edition.fullText).toContain("Ops wire");
+  // Inline scripts (theme, service worker) are not page text.
+  expect(edition.fullText).not.toContain("localStorage");
+});
+
+test("a page with no stories gives an empty list", () => {
+  expect(parseEdition("<html><body><div id='root'><p>hi</p></div></body></html>")).toEqual({ stories: [], fullText: "hi" });
+});

@@ -1,0 +1,56 @@
+import { expect, test } from "bun:test";
+import type { Message } from "@anthropic-ai/sdk/resources/messages/messages";
+import { DEFAULT_MODEL } from "@homepage/agent-core";
+import type { Edition } from "./edition";
+import { HOSTS, buildScriptPrompt, parseScriptLines, scriptModel, writeScript, type ScriptClient } from "./script";
+
+const EDITION: Edition = {
+  stories: [
+    { index: 1, headline: "Claude Code 2.1.3 ships", text: "Claude Code 2.1.3 ships. Anthropic fixed 12 bugs.", link: "https://a.example/1" },
+    { index: 2, headline: "Gemini CLI", text: "Google raised limits by 40%.", link: null },
+  ],
+  fullText: "",
+};
+
+const reply = (content: unknown[], stop_reason = "tool_use") =>
+  ({ id: "m", type: "message", role: "assistant", model: "x", content, stop_reason, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } }) as unknown as Message;
+
+function client(message: Message, seen: unknown[] = []): ScriptClient {
+  return { messages: { create: async (p) => (seen.push(p), message) } };
+}
+
+test("the prompt numbers every story and carries the rules", () => {
+  const { system, user } = buildScriptPrompt(EDITION, "Monday, December 7");
+  expect(HOSTS).toEqual(["Ada", "Ben"]);
+  expect(user).toStartWith("Today is Monday, December 7.");
+  expect(user).toContain('<story number="1">\n<headline>Claude Code 2.1.3 ships</headline>\n<text>Claude Code 2.1.3 ships. Anthropic fixed 12 bugs.</text>\n</story>');
+  expect(user).toContain('<story number="2">');
+  expect(system).toContain("900 to 1200 words");
+  expect(system).toContain("digits");
+  expect(system).toContain("Use only facts from the edition text");
+});
+
+test("writeScript forces the script tool and returns its lines", async () => {
+  const seen: Array<Record<string, unknown>> = [];
+  const lines = [{ speaker: "Ada", story: null, text: " Good morning. " }, { speaker: "Ben", story: 1, text: "Why does it matter?" }];
+  const out = await writeScript(client(reply([{ type: "tool_use", id: "t", name: "submit_script", input: { lines } }]), seen), EDITION, "claude-test");
+  expect(out).toEqual([{ speaker: "Ada", story: null, text: "Good morning." }, { speaker: "Ben", story: 1, text: "Why does it matter?" }]);
+  expect(seen[0].model).toBe("claude-test");
+  expect(seen[0].tool_choice).toEqual({ type: "tool", name: "submit_script" });
+});
+
+test("writeScript refuses a reply that was cut off or never called the tool", async () => {
+  await expect(writeScript(client(reply([{ type: "text", text: "hi" }], "end_turn")), EDITION, "m")).rejects.toThrow("Expected a submit_script tool call; got content blocks [text]");
+  await expect(writeScript(client(reply([], "max_tokens")), EDITION, "m")).rejects.toThrow("stopped at max_tokens");
+});
+
+test("parseScriptLines names the first bad entry", () => {
+  expect(() => parseScriptLines({ lines: [{ speaker: "Cy", story: null, text: "x" }] })).toThrow("Expected script line 0");
+  expect(() => parseScriptLines({ lines: [{ speaker: "Ada", story: 1.5, text: "x" }] })).toThrow("Expected script line 0");
+  expect(() => parseScriptLines({ nope: 1 })).toThrow('to have a "lines" array');
+});
+
+test("the script model comes from PODCAST_SCRIPT_MODEL, else the shared default", () => {
+  expect(scriptModel({})).toBe(DEFAULT_MODEL);
+  expect(scriptModel({ PODCAST_SCRIPT_MODEL: "claude-opus-5-5" })).toBe("claude-opus-5-5");
+});

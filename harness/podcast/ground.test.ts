@@ -1,0 +1,84 @@
+import { describe, expect, test } from "bun:test";
+import type { Edition } from "./edition";
+import { MAX_DROPPED_SHARE, MIN_STORIES, groundScript, lineProblem, numberTokens, properNouns } from "./ground";
+import type { ScriptLine } from "./script";
+
+const EDITION: Edition = {
+  stories: [
+    { index: 1, headline: "Claude Code 2.1.3 ships", text: "Claude Code 2.1.3 ships. Anthropic fixed 12 bugs, reported by TLDR AI.", link: "https://a.example/1" },
+    { index: 2, headline: "Gemini CLI raises limits", text: "Google raised Gemini CLI limits by 40% and cut the price to $1,200 a year.", link: "https://a.example/2" },
+    { index: 3, headline: "Traefik patch", text: "Traefik 3.5.1 fixes a header bug, per the GitHub advisory.", link: "https://a.example/3" },
+    { index: 4, headline: "Plex update", text: "Plex shipped a server update for NAS boxes.", link: "https://a.example/4" },
+  ],
+  fullText:
+    "The Context Claude Code 2.1.3 ships. Anthropic fixed 12 bugs, reported by TLDR AI. Google raised Gemini CLI limits by 40% and cut the price to $1,200 a year. Traefik 3.5.1 fixes a header bug, per the GitHub advisory. Plex shipped a server update for NAS boxes.",
+};
+
+const line = (story: number | null, text: string, speaker: ScriptLine["speaker"] = "Ada"): ScriptLine => ({ speaker, story, text });
+
+describe("lineProblem", () => {
+  test.each([
+    ["clean story line", line(1, "Anthropic shipped Claude Code 2.1.3, and TLDR AI says it fixes 12 bugs."), null],
+    ["percent and money from the story", line(2, "So Google gave Gemini CLI 40% more room, at $1,200 a year?"), null],
+    ["host name and sentence-start words are fine", line(3, "Right, Ada. The GitHub advisory covers Traefik 3.5.1."), null],
+    ["intro with the show, a weekday and the date", line(null, "Good morning, it's Monday, December 7, and this is The Context with Ada and Ben."), null],
+    ["planted version not on the page", line(1, "Anthropic shipped Claude Code 2.1.4 today."), 'number "2.1.4" is not in story 1\'s text'],
+    ["number from another story", line(1, "That's 40% better, says Anthropic."), 'number "40" is not in story 1\'s text'],
+    ["invented proper noun", line(4, "Plex says it works with Synology boxes."), 'name "Synology" does not appear on the page'],
+    ["unknown story index", line(9, "And finally, something else."), "story 9 is not on the page (it has 4)"],
+    ["name in the intro", line(null, "Today, Anthropic leads."), 'intro/outro line names "Anthropic"; only the hosts, the show and the date are allowed there'],
+    ["number in the outro", line(null, "That's 4 stories for today."), 'intro/outro line says the number "4", which is not the episode date'],
+  ])("%s", (_name, l, expected) => {
+    expect(lineProblem(l, EDITION, { date: "2026-12-07" })).toBe(expected);
+  });
+});
+
+test("tokenizers: numbers keep version dots and drop thousands commas; names skip sentence starts and possessives", () => {
+  expect(numberTokens("v2.1.3, 40%, $1,200 and 3.5M.")).toEqual(["2.1.3", "40", "1200", "3.5"]);
+  expect(properNouns("Today OpenAI's GPT-5 met Claude-powered agents. Then \"Ben\" left: Done.")).toEqual(["OpenAI", "GPT", "Claude", "Ben"]);
+});
+
+describe("groundScript", () => {
+  const clean = [
+    line(null, "Good morning, this is The Context."),
+    line(1, "Anthropic shipped Claude Code 2.1.3."),
+    line(1, "Why does it matter, Ada?", "Ben"),
+    line(2, "Google raised Gemini CLI limits by 40%."),
+    line(3, "Traefik 3.5.1 fixes a header bug."),
+    line(4, "Plex shipped a server update."),
+    line(null, "That's the show. See you tomorrow."),
+  ];
+
+  test("keeps a clean script and does not skip it", () => {
+    const result = groundScript(clean, EDITION);
+    expect(result).toEqual({ kept: clean, dropped: [], skip: false });
+  });
+
+  test("drops the planted line and still publishes when the share stays under the limit", () => {
+    const planted = line(1, "It also bumps Node to 24.1.");
+    const result = groundScript([...clean, planted], EDITION);
+    expect(result.skip).toBe(false);
+    expect(result.dropped).toEqual([{ line: planted, reason: 'number "24.1" is not in story 1\'s text' }]);
+    expect(result.kept).toEqual(clean);
+  });
+
+  test(`skips when more than ${MAX_DROPPED_SHARE * 100}% of lines drop`, () => {
+    const bad = [line(1, "Version 9.9.9 is out."), line(2, "And Synology too.")];
+    const result = groundScript([...clean, ...bad], EDITION);
+    expect(result.dropped).toHaveLength(2);
+    expect(result.skip).toBe(true);
+    expect(result.reason).toBe("2 of 9 lines (22%) failed the grounding check; the limit is 20%");
+  });
+
+  test(`skips when fewer than ${MIN_STORIES} stories stay covered`, () => {
+    const thin = [line(null, "Hello."), line(1, "Anthropic shipped Claude Code 2.1.3."), line(2, "Google raised limits."), line(2, "By 40%.", "Ben")];
+    const result = groundScript(thin, EDITION);
+    expect(result.dropped).toEqual([]);
+    expect(result.skip).toBe(true);
+    expect(result.reason).toBe(`only 2 stories are still covered after the grounding check; at least ${MIN_STORIES} are needed`);
+  });
+
+  test("an empty script is skipped", () => {
+    expect(groundScript([], EDITION)).toEqual({ kept: [], dropped: [], skip: true, reason: "the script has no lines" });
+  });
+});
