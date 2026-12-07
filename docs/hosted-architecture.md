@@ -13,7 +13,8 @@ flowchart LR
     Build["harness/publish-site.ts\n(pnpm site:build)"]
     Bridges["Bridge chain\nwithReddit -> withTldr ->\nwithRsshub -> nodeBridge"]
     Render["harness/render.ts\n(SSR + homepage.js + hosted/icon)"]
-    Publish["docker/publish-pages.sh\n(carry archive + force-push)"]
+    Podcast["harness/podcast.ts\n(script, grounding check, TTS, MP3;\nskipped without GEMINI_API_KEY)"]
+    Publish["docker/publish-pages.sh\n(carry archive + podcast,\nfeed, size budget, force-push)"]
     Push["harness/push.ts\n(Web Push after a publish;\nskipped without VAPID keys)"]
     Notify["harness/notify.ts\n(failure ping to NOTIFY_URL;\nskipped when unset)"]
     State[("/data/agent-state.json\n(cached agent + env IDs)")]
@@ -24,6 +25,8 @@ flowchart LR
   Reddit["reddit.com .rss\n(fetched by withReddit)"]
   Arctic["Arctic Shift API\n(third-party Reddit fallback)"]
   Anthropic["Anthropic Managed Agents\n(sessions, files, sandbox)"]
+  Messages["Anthropic Messages API\n(podcast script)"]
+  Gemini["Gemini TTS\n(two-voice audio)"]
   GHPages["GitHub Pages\n(gh-pages branch + archive/)"]
 
   Cron --> Build
@@ -35,7 +38,11 @@ flowchart LR
   Bridges --> RSSHub
   Build <--> Anthropic
   Build --> Render
-  Render --> Publish
+  Render --> Podcast
+  Podcast --> Messages
+  Podcast --> Gemini
+  Podcast -.->|"failed or timed out:\npage publishes anyway"| Notify
+  Podcast --> Publish
   Publish --> GHPages
   Publish --> Push
   Cron -.->|"build or publish failed"| Notify
@@ -46,6 +53,7 @@ flowchart LR
 - **Failed builds are non-destructive:** `docker/entrypoint.sh` only runs `publish-pages.sh` if `pnpm site:build` exits `0`. Any API or render error leaves yesterday's edition live on `gh-pages`. A failed build or publish also runs `harness/notify.ts`, which posts the end of the log to `NOTIFY_URL` when that is set. A successful publish runs `harness/push.ts` (Web Push), which skips itself unless the VAPID keys and `PUSH_SUBSCRIPTIONS` are set.
 - **Single-commit `gh-pages` with growing archive:** `publish-pages.sh` shallow-clones the existing `gh-pages` branch to carry forward `archive/`, archives the previous `index.html` + `homepage.js` under its `built-at` date, writes today's copy to `archive/YYYY-MM-DD/`, regenerates `archive/index.html`, and force-pushes a single fresh commit.
   - **Carry-forward only happens when the clone succeeds.** The clone runs as an `if` condition with stderr discarded, so the script cannot tell a missing `gh-pages` branch (first publish, which correctly starts an empty archive) from a failed clone (network or deploy-key error). In the failed-clone case it publishes only today's edition, and the force-push replaces `gh-pages` without the earlier `archive/` editions.
+- **The podcast never blocks the page:** after a successful build, `entrypoint.sh` runs `harness/podcast.ts` under a 15-minute `timeout`. A failure, a timeout, or a script that fails the grounding check sends "The Context: today's episode failed; the page still published" to `NOTIFY_URL`, and the page publishes without a new episode. The episode rides in the same single force-push as the page.
 - **No internal addresses leak to the model:** when `RSSHUB_URL` is set, `withRsshub` rewrites `https://x.com/<handle>` to `$RSSHUB_URL/twitter/user/<handle>` at fetch time and maps results and errors back to `https://x.com/<handle>` before returning to `agent-core`.
 
 ## Bridge Chain
@@ -140,6 +148,36 @@ An HTML page prefers its advertised `<link rel="alternate" type="application/rss
 
 Single articles skip feed replacement and go straight through `@mozilla/readability` + `turndown` with relative `<a href>` links resolved to absolute URLs.
 
+## Daily Podcast
+
+Each morning, after the page builds, `harness/podcast.ts` turns the edition into a 6–8 minute conversation between two hosts, Ada and Ben, and `publish-pages.sh` publishes it with a private RSS feed.
+
+```mermaid
+flowchart TD
+  Page["site/index.html"] --> Parse["podcast/edition.ts\nparseEdition: one story per data-story"]
+  Parse --> Script["podcast/script.ts\none Messages API call, forced tool output:\nlines of {speaker, story, text}"]
+  Script --> Ground["podcast/ground.ts\nnumbers must be in that story's text,\nnames must be on the page"]
+  Ground -->|"over 20% dropped or\nunder 3 stories covered"| Fail["exit 1: notify, no episode"]
+  Ground --> TTS["podcast/tts.ts\nGemini multi-speaker TTS,\n~3000-char chunks, 24 kHz PCM"]
+  TTS --> MP3["podcast/audio.ts\nffmpeg loudnorm -16 LUFS, 64 kbps mono"]
+  MP3 --> Files["site/podcast/YYYY-MM-DD.mp3 + .json"]
+  Files --> Feed["podcast/feed.ts (in publish-pages.sh)\ncarry earlier episodes forward, prune to PODCAST_KEEP,\nwrite feed.xml + latest.json"]
+```
+
+- **Grounding check.** The script may only use facts from the page. Every number in a story line (versions, percentages, money) must appear in that story's own text, and every capitalized name must appear somewhere on the page. Intro and outro lines may name only the hosts, the show and the date. Failing lines are dropped and logged; if more than 20% drop, or fewer than 3 stories are still covered, there is no episode that day. The check is mechanical: it catches invented specifics, not a wrong claim made of right words, and a name that starts a sentence is not checked.
+- **Feed.** `podcast/feed.xml` is RSS 2.0 with iTunes tags and `<itunes:block>Yes</itunes:block>`, so podcast directories don't list it. Episode guids are `the-context-YYYY-MM-DD` and never change. The cover is `podcast-cover.png` at the site root: add it to `hosted/static/`.
+- **Player.** The page fetches `podcast/latest.json` and, when it names an episode, shows a small player above the masthead with a "Podcast feed" link. `latest.json` is always written (`null` with no episodes), so the page never requests a missing file. The service worker leaves `podcast/` to the network.
+- **Size.** An episode is about 3.5 MB. `PODCAST_KEEP` (default 14) bounds the episodes kept, and `publish-pages.sh` refuses to push a site larger than `PAGES_BUDGET_MB` (default 500; GitHub Pages allows 1 GB).
+- **Cost.** One Messages API call for the script, and Gemini TTS at about $9 per million audio tokens (25 tokens a second), roughly 10 cents of audio for a 7-minute episode. `podcast.ts` logs token counts and the estimate.
+
+### Following the feed in Apple Podcasts
+
+1. Open Apple Podcasts and go to **Library**.
+2. Open the **…** menu and choose **Follow a Show by URL**.
+3. Enter `https://cameronsjo.github.io/today/podcast/feed.xml` (in general, `https://<owner>.github.io/<repo>/podcast/feed.xml`, or `PODCAST_SITE_URL` + `podcast/feed.xml`).
+
+New episodes then download each morning like any other show.
+
 ## Deployment & Configuration
 
 `.github/workflows/image.yml` builds `docker/Dockerfile` on every push to `main` and publishes `ghcr.io/<owner>/<repo>:main`.
@@ -161,6 +199,12 @@ Single articles skip feed replacement and go straight through `@mozilla/readabil
 | `NOTIFY_TOKEN` | No | — | Bearer token sent as `Authorization` to `NOTIFY_URL` |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | No | — | Web Push keys (`bun harness/push.ts --keys` generates a pair). `push.ts` skips itself unless both are set and `PUSH_SUBSCRIPTIONS` holds at least one subscription |
 | `PUSH_SUBSCRIPTIONS` | No | — | Push subscriptions to notify after a successful publish |
+| `GEMINI_API_KEY` | No | — | Turns on the daily podcast (Gemini TTS). Unset skips the episode quietly |
+| `PODCAST_TTS_MODEL` | No | `gemini-3.8-flash-tts` | Gemini model that reads the script |
+| `PODCAST_SCRIPT_MODEL` | No | `DEFAULT_MODEL` from `@homepage/agent-core` | Claude model that writes the script |
+| `PODCAST_KEEP` | No | `14` | Episodes kept on `gh-pages` and listed in the feed |
+| `PODCAST_SITE_URL` | No | `https://<owner>.github.io/<repo>/`, from `PAGES_REPO` | Base URL for the feed's episode and cover links |
+| `PAGES_BUDGET_MB` | No | `500` | `publish-pages.sh` refuses to push a site larger than this |
 | `VAPID_SUBJECT` | No | `https://<owner>.github.io/<repo>/`, from `PAGES_REPO` | Contact subject sent with Web Push |
 
 ## Local Verification
