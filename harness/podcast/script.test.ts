@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import type { Message } from "@anthropic-ai/sdk/resources/messages/messages";
 import { DEFAULT_MODEL } from "@homepage/agent-core";
 import type { Edition } from "./edition";
-import { HOSTS, buildScriptPrompt, parseScriptLines, scriptModel, writeScript, type ScriptClient } from "./script";
+import { HOSTS, SCRIPT_ATTEMPTS, buildScriptPrompt, parseScriptLines, scriptModel, writeScript, type ScriptClient } from "./script";
 
 const EDITION: Edition = {
   stories: [
@@ -39,6 +39,21 @@ test("writeScript asks for the script tool without forcing it, and returns its l
   expect(seen[0].model).toBe("claude-test");
   // Forced tool_choice ("tool" or "any") is a 400 on Claude Sonnet 5.5, the default model; it cost the 2026-12-08 episode.
   expect(seen[0].tool_choice).toEqual({ type: "auto", disable_parallel_tool_use: true });
+});
+
+test("writeScript takes the tool call from a reply that also has text", async () => {
+  const lines = [{ speaker: "Ada" as const, story: 1, text: "Claude Code 2.1.3 ships." }];
+  const out = await writeScript(client(reply([{ type: "text", text: "Here it is." }, { type: "tool_use", id: "t", name: "submit_script", input: { lines } }])), EDITION, "m");
+  expect(out).toEqual(lines);
+});
+
+test("writeScript asks once more after a reply with no tool call, then refuses", async () => {
+  const lines = [{ speaker: "Ada" as const, story: 1, text: "Claude Code 2.1.3 ships." }];
+  const replies = [reply([{ type: "text", text: "hi" }], "end_turn"), reply([{ type: "tool_use", id: "t", name: "submit_script", input: { lines } }])];
+  const seen: unknown[] = [];
+  const flaky: ScriptClient = { messages: { create: async (p) => (seen.push(p), replies.shift()!) } };
+  expect(await writeScript(flaky, EDITION, "m")).toEqual(lines);
+  expect(seen).toHaveLength(SCRIPT_ATTEMPTS);
 });
 
 test("writeScript refuses a reply that was cut off or never called the tool", async () => {

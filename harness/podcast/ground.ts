@@ -152,10 +152,12 @@ export function groundScript(lines: ScriptLine[], edition: Edition, options: Gro
   // A question whose answer was just dropped would be left hanging on air
   // ("Is that still live?" and then the next story), so it goes too. It is not
   // a grounding failure, so it does not count toward the share above.
+  // Walked from the end, so a question answered only by another dropped question goes too.
   const droppedSet = new Set(dropped.map((d) => d.line));
-  for (let i = 0; i < lines.length - 1; i++) {
+  for (let i = lines.length - 2; i >= 0; i--) {
     const q = lines[i];
-    if (!droppedSet.has(q) && q.text.trimEnd().endsWith("?") && droppedSet.has(lines[i + 1]) && lines[i + 1].speaker !== q.speaker) {
+    if (!droppedSet.has(q) && /\?["”’')]*$/.test(q.text.trimEnd()) && droppedSet.has(lines[i + 1]) && lines[i + 1].speaker !== q.speaker) {
+      droppedSet.add(q);
       kept.splice(kept.indexOf(q), 1);
       dropped.push({ line: q, reason: "the answer to this question failed the grounding check" });
     }

@@ -211,6 +211,7 @@ New episodes then download each morning like any other show.
 | `RUN_ON_START` | No | `false` | Run a build immediately on container startup before entering the daily loop |
 | `HOMEPAGE_MODEL` | No | Sonnet | Override the model ID from `MODEL_CHOICES` |
 | `AGENT_STATE_PATH` | No | `/data/agent-state.json` | Persists cached Anthropic agent and environment IDs across builds |
+| `LOG_DIR` | No | `/data/logs` | Each run's output is also appended to `<date>.log` here, kept 14 days, so the podcast script and a failure's cause survive a redeploy |
 | `SITE_DIR` | No | `/app/site` | Directory `publish-pages.sh` publishes and `push.ts` reads the built `index.html` from |
 | `PAGES_REMOTE` | No | `git@github.com:$PAGES_REPO.git` | Git remote `publish-pages.sh` clones the archive from and force-pushes to |
 | `PODCAST_STORE` | No | — | `azure` or `s3`: where episode MP3s go instead of the Pages site (see Daily Podcast) |

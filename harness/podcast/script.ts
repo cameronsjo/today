@@ -116,8 +116,24 @@ export interface ScriptClient {
   messages: { create(params: MessageCreateParamsNonStreaming): PromiseLike<Message> };
 }
 
-/** One Messages API call that must answer with the script tool. */
+/** Calls allowed for one script: a reply with no tool call (possible under tool_choice auto) gets one more try. */
+export const SCRIPT_ATTEMPTS = 2;
+
+/** One Messages API call that must answer with the script tool, retried once when the reply has no tool call. */
 export async function writeScript(client: ScriptClient, edition: Edition, model: string, dateLabel?: string): Promise<ScriptLine[]> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await requestScript(client, edition, model, dateLabel);
+    } catch (err) {
+      if (!(err instanceof NoToolCallError) || attempt >= SCRIPT_ATTEMPTS) throw err;
+      console.log(`[podcast] ${err.message}; asking again (attempt ${attempt + 1} of ${SCRIPT_ATTEMPTS})`);
+    }
+  }
+}
+
+class NoToolCallError extends Error {}
+
+async function requestScript(client: ScriptClient, edition: Edition, model: string, dateLabel?: string): Promise<ScriptLine[]> {
   const { system, user } = buildScriptPrompt(edition, dateLabel);
   const message: Message = await client.messages.create({
     model,
@@ -134,7 +150,7 @@ export async function writeScript(client: ScriptClient, edition: Edition, model:
   if (message.stop_reason === "max_tokens") throw new Error(`Expected a complete script; the model stopped at max_tokens (${MAX_OUTPUT_TOKENS}) mid-reply`);
   const call = message.content.find((b) => b.type === "tool_use" && b.name === TOOL_NAME);
   if (!call || call.type !== "tool_use") {
-    throw new Error(`Expected a ${TOOL_NAME} tool call; got content blocks [${message.content.map((b) => b.type).join(", ")}] with stop ${message.stop_reason}`);
+    throw new NoToolCallError(`Expected a ${TOOL_NAME} tool call; got content blocks [${message.content.map((b) => b.type).join(", ")}] with stop ${message.stop_reason}`);
   }
   return parseScriptLines(call.input);
 }
