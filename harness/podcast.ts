@@ -27,6 +27,11 @@ import { saveScript } from "./podcast/transcript";
 import { synthesize, ttsModel } from "./podcast/tts";
 
 /** The container's local date, the same day `date +%F` gives publish-pages.sh. Pure. */
+/** A new episode's audio makes any earlier transcript for its date wrong; the transcript step writes a new one. */
+function dropStaleTranscript(dir: string, date: string): void {
+  rmSync(join(dir, `${date}.vtt`), { force: true });
+}
+
 export function localDate(now: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
@@ -135,8 +140,6 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
     publishedAt: now.toISOString(),
     stories: covered.flatMap((i) => edition.stories.filter((s) => s.index === i).map((s) => ({ headline: s.headline, link: s.link, summary: storySummary(s) }))),
   };
-  // A new episode's audio makes any earlier transcript for today wrong; the transcript step writes a new one.
-  rmSync(join(dir, `${date}.vtt`), { force: true });
   const sidecar = join(dir, `${date}.json`);
   if (store) {
     // Upload and confirm it is public before the sidecar points the feed at it; nothing lands in the site.
@@ -156,6 +159,7 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
       rmSync(partial, { force: true });
     }
     writeFileSync(sidecar, JSON.stringify({ ...meta, url, bytes }, null, 2));
+    dropStaleTranscript(dir, date);
     log(`Successfully made and stored today's episode. URL: ${url}, duration: ${durationSeconds.toFixed(0)}s, stories: ${covered.length}`);
     await pruneStore(store, dir, keep);
     return { status: "made", date, mp3: url, durationSeconds };
@@ -163,6 +167,7 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
   // Sidecar first, MP3 last: a kill in between leaves a sidecar with no MP3, which the feed skips,
   // rather than a finished MP3 described by an earlier run's sidecar.
   writeFileSync(sidecar, JSON.stringify(meta, null, 2));
+  dropStaleTranscript(dir, date);
   renameSync(partial, mp3);
   log(`Successfully made today's episode. File: ${mp3}, duration: ${durationSeconds.toFixed(0)}s, stories: ${covered.length}`);
   return { status: "made", date, mp3, durationSeconds };

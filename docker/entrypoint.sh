@@ -42,7 +42,7 @@ podcast() {
 publish_episode() {
   local elog rc=0
   elog=$(mktemp)
-  if bash /app/docker/publish-pages.sh 2>&1 | tee "$elog"; then
+  if EPISODE_MADE="$(date +%F)" bash /app/docker/publish-pages.sh 2>&1 | tee "$elog"; then
     echo "[newtab] published today's episode $(date -Is)"
   else
     rc=1
