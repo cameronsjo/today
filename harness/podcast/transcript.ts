@@ -192,7 +192,7 @@ export function timeLines(lines: ScriptLine[], heardWords: HeardWord[], duration
     }
     let k = i;
     while (k < lines.length && !spans[k]) k++;
-    const gapEnd = k < lines.length ? Math.max(floor, (spans[k] as { start: number }).start) : durationSeconds;
+    const gapEnd = Math.max(floor, k < lines.length ? (spans[k] as { start: number }).start : durationSeconds);
     const slice = (gapEnd - floor) / (k - i);
     for (let j = i; j < k; j++) {
       const start = floor + slice * (j - i);

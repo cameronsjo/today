@@ -230,3 +230,13 @@ test("the spoken script is saved to PODCAST_WORK_DIR for the transcript step", a
   const saved = JSON.parse(readFileSync(join(workDir, "2026-12-07.script.json"), "utf-8"));
   expect(saved.map((l: ScriptLine) => l.text)).toEqual(SCRIPT.map((l) => l.text));
 });
+
+test("making today's episode removes a transcript left from an earlier run today", async () => {
+  const siteDir = await builtSite();
+  mkdirSync(join(siteDir, "podcast"), { recursive: true });
+  writeFileSync(join(siteDir, "podcast", "2026-12-07.vtt"), "WEBVTT\n\nold");
+  writeFileSync(join(siteDir, "podcast", "2026-12-06.vtt"), "WEBVTT\n\nyesterday");
+  await makeEpisode({ siteDir, env: { GEMINI_API_KEY: "k" }, now: NOW, makeClient: () => fakeClient(SCRIPT), fetchImpl: fakeGemini, spawn: fakeFfmpeg });
+  expect(existsSync(join(siteDir, "podcast", "2026-12-07.vtt"))).toBe(false);
+  expect(existsSync(join(siteDir, "podcast", "2026-12-06.vtt"))).toBe(true);
+});

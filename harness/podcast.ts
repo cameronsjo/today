@@ -135,6 +135,8 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
     publishedAt: now.toISOString(),
     stories: covered.flatMap((i) => edition.stories.filter((s) => s.index === i).map((s) => ({ headline: s.headline, link: s.link, summary: storySummary(s) }))),
   };
+  // A new episode's audio makes any earlier transcript for today wrong; the transcript step writes a new one.
+  rmSync(join(dir, `${date}.vtt`), { force: true });
   const sidecar = join(dir, `${date}.json`);
   if (store) {
     // Upload and confirm it is public before the sidecar points the feed at it; nothing lands in the site.

@@ -64,8 +64,10 @@ transcribe() {
   rc=$?
   # 124: timeout stopped it; 137: it ignored that and was killed after PODCAST_KILL_AFTER.
   if (( rc == 124 || rc == 137 )); then
-    echo "[transcribe] timed out after $TRANSCRIBE_TIME_LIMIT; today's episode is live without a transcript" >&2
-    echo "[transcribe] timed out after $TRANSCRIBE_TIME_LIMIT" | bun /app/harness/notify.ts "The Context: today's transcript timed out; the episode is live" || true
+    local why="timed out after $TRANSCRIBE_TIME_LIMIT"
+    (( rc == 137 )) && why="was killed (exit 137: past the time limit, or out of memory)"
+    echo "[transcribe] $why; today's episode is live without a transcript" >&2
+    echo "[transcribe] $why" | bun /app/harness/notify.ts "The Context: today's transcript stopped; the episode is live" || true
   fi
   return "$rc"
 }

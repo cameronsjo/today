@@ -21,7 +21,7 @@ rm -f "$flag"
 "$@" & pid=$!
 ( sleep "$s"; touch "$flag"; kill -TERM "$pid" ) >/dev/null 2>&1 & watcher=$!
 wait "$pid"; rc=$?
-kill "$watcher" 2>/dev/null
+pkill -P "$watcher" 2>/dev/null; kill "$watcher" 2>/dev/null
 if [ -e "$flag" ]; then rm -f "$flag"; exit 124; fi
 exit "$rc"
 EOF
