@@ -1,0 +1,10 @@
+{
+  "name": "the-context-listens",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker that redirects /e/<date>.mp3 to the episode audio and counts listens in Analytics Engine without storing IPs. Not part of the pnpm workspace.",
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "../../node_modules/.bin/tsc -p tsconfig.json"
+  }
+}
