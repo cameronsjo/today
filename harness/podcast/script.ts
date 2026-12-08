@@ -17,10 +17,13 @@ export interface ScriptLine {
   text: string;
 }
 
-/** About 6 to 8 minutes of conversation at a relaxed speaking pace. */
-export const TARGET_WORDS = { min: 900, max: 1200 } as const;
-/** Room for ~1200 words of script plus the JSON around each line. */
-const MAX_OUTPUT_TOKENS = 8000;
+/** About 6 to 7.5 minutes at the TTS voices' ~150 words a minute (1,258 words ran 8:25 on 2026-12-07). */
+export const TARGET_WORDS = { min: 850, max: 1100 } as const;
+/**
+ * Room for the script and its JSON, plus the adaptive thinking current models do
+ * by default, which counts against the same limit.
+ */
+const MAX_OUTPUT_TOKENS = 16000;
 const TOOL_NAME = "submit_script";
 
 export const scriptModel = (env: Record<string, string | undefined> = process.env): string => env.PODCAST_SCRIPT_MODEL?.trim() || DEFAULT_MODEL;
@@ -55,12 +58,15 @@ const SYSTEM = `You write the script for "The Context", a short daily morning ne
 Rules:
 - Use only facts from the edition text you are given. Do not add background, history, opinions presented as fact, or any name, number, version or date that is not in that story's text.
 - Write for listening: plain spoken sentences, no lists, tables, bullet points, URLs, markdown or stage directions.
+- Never read a command, flag, file name or code aloud; say what it does instead ("a new option to add an MCP server from the web", not "claude mcp add --web"). Product and model names are fine.
+- Talk about the news, not the newsletter: never mention a teaser, a summary, a cut-off or what a source did not say. If a story lacks a figure, leave the figure out.
+- If one host asks a question, the other answers it in the next line.
 - For each story, one host leads it and the other asks the "so what" or "why it matters" question; alternate who leads. Say who reported each item, naming the source exactly as the story text names it.
 - Lead with the lead story and anything urgent (exploited bugs, security fixes), then the rest in page order, then the patch queue briefly at the end.
 - Keep version numbers and figures as digits exactly as written in the story (say 2.1.3, not "two point one point three"; 40%, not "forty percent"), but spell out magnitude letters: "$48 billion", not "$48B"; "400 thousand", not "400K".
 - Every line about a story carries that story's number. The intro, transitions and outro carry story null and must not mention any names, products or numbers; they may say the weekday and date.
 - Total length ${TARGET_WORDS.min} to ${TARGET_WORDS.max} words. Keep each line to one to three sentences.
-- Submit the script with the ${TOOL_NAME} tool.`;
+- Submit the script by calling the ${TOOL_NAME} tool once; that call is your whole reply.`;
 
 /** The system and user prompts for one episode. Pure, so the exact prompt is testable. */
 export function buildScriptPrompt(edition: Edition, dateLabel?: string): { system: string; user: string } {
@@ -110,22 +116,41 @@ export interface ScriptClient {
   messages: { create(params: MessageCreateParamsNonStreaming): PromiseLike<Message> };
 }
 
-/** One Messages API call that must answer with the script tool. */
+/** Calls allowed for one script: a reply with no tool call (possible under tool_choice auto) gets one more try. */
+export const SCRIPT_ATTEMPTS = 2;
+
+/** One Messages API call that must answer with the script tool, retried once when the reply has no tool call. */
 export async function writeScript(client: ScriptClient, edition: Edition, model: string, dateLabel?: string): Promise<ScriptLine[]> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await requestScript(client, edition, model, dateLabel);
+    } catch (err) {
+      if (!(err instanceof NoToolCallError) || attempt >= SCRIPT_ATTEMPTS) throw err;
+      console.log(`[podcast] ${err.message}; asking again (attempt ${attempt + 1} of ${SCRIPT_ATTEMPTS})`);
+    }
+  }
+}
+
+class NoToolCallError extends Error {}
+
+async function requestScript(client: ScriptClient, edition: Edition, model: string, dateLabel?: string): Promise<ScriptLine[]> {
   const { system, user } = buildScriptPrompt(edition, dateLabel);
   const message: Message = await client.messages.create({
     model,
     max_tokens: MAX_OUTPUT_TOKENS,
     system,
     tools: [SCRIPT_TOOL],
-    tool_choice: { type: "tool", name: TOOL_NAME },
+    // "auto", not a forced tool. The 2026-12-08 run got 400 invalid_request_error from
+    // claude-sonnet-5-5: 'tool_choice: type "tool" and "any" are not supported for this
+    // model.' The system prompt names the tool, and a reply without the call is retried once.
+    tool_choice: { type: "auto", disable_parallel_tool_use: true },
     messages: [{ role: "user", content: user }],
   });
   console.log(`[podcast] script written. Model: ${model}, stop: ${message.stop_reason}, tokens in/out: ${message.usage.input_tokens}/${message.usage.output_tokens}`);
   if (message.stop_reason === "max_tokens") throw new Error(`Expected a complete script; the model stopped at max_tokens (${MAX_OUTPUT_TOKENS}) mid-reply`);
   const call = message.content.find((b) => b.type === "tool_use" && b.name === TOOL_NAME);
   if (!call || call.type !== "tool_use") {
-    throw new Error(`Expected a ${TOOL_NAME} tool call; got content blocks [${message.content.map((b) => b.type).join(", ")}] with stop ${message.stop_reason}`);
+    throw new NoToolCallError(`Expected a ${TOOL_NAME} tool call; got content blocks [${message.content.map((b) => b.type).join(", ")}] with stop ${message.stop_reason}`);
   }
   return parseScriptLines(call.input);
 }

@@ -139,14 +139,28 @@ export function groundScript(lines: ScriptLine[], edition: Edition, options: Gro
     else kept.push(line);
   }
   if (!lines.length) return { kept, dropped, skip: true, reason: "the script has no lines" };
-  const share = dropped.length / lines.length;
+  const failed = dropped.length;
+  const share = failed / lines.length;
   if (share > MAX_DROPPED_SHARE) {
     return {
       kept,
       dropped,
       skip: true,
-      reason: `${dropped.length} of ${lines.length} lines (${Math.round(share * 100)}%) failed the grounding check; the limit is ${MAX_DROPPED_SHARE * 100}%`,
+      reason: `${failed} of ${lines.length} lines (${Math.round(share * 100)}%) failed the grounding check; the limit is ${MAX_DROPPED_SHARE * 100}%`,
     };
+  }
+  // A question whose answer was just dropped would be left hanging on air
+  // ("Is that still live?" and then the next story), so it goes too. It is not
+  // a grounding failure, so it does not count toward the share above.
+  // Walked from the end, so a question answered only by another dropped question goes too.
+  const droppedSet = new Set(dropped.map((d) => d.line));
+  for (let i = lines.length - 2; i >= 0; i--) {
+    const q = lines[i];
+    if (!droppedSet.has(q) && /\?["”’')]*$/.test(q.text.trimEnd()) && droppedSet.has(lines[i + 1]) && lines[i + 1].speaker !== q.speaker && lines[i + 1].story === q.story) {
+      droppedSet.add(q);
+      kept.splice(kept.indexOf(q), 1);
+      dropped.push({ line: q, reason: "the answer to this question failed the grounding check" });
+    }
   }
   const covered = new Set(kept.flatMap((l) => (l.story === null ? [] : [l.story]))).size;
   if (covered < MIN_STORIES) {

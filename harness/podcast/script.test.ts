@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import type { Message } from "@anthropic-ai/sdk/resources/messages/messages";
 import { DEFAULT_MODEL } from "@homepage/agent-core";
 import type { Edition } from "./edition";
-import { HOSTS, buildScriptPrompt, parseScriptLines, scriptModel, writeScript, type ScriptClient } from "./script";
+import { HOSTS, SCRIPT_ATTEMPTS, buildScriptPrompt, parseScriptLines, scriptModel, writeScript, type ScriptClient } from "./script";
 
 const EDITION: Edition = {
   stories: [
@@ -25,23 +25,42 @@ test("the prompt numbers every story and carries the rules", () => {
   expect(user).toStartWith("Today is Monday, December 7.");
   expect(user).toContain('<story number="1">\n<headline>Claude Code 2.1.3 ships</headline>\n<text>Claude Code 2.1.3 ships. Anthropic fixed 12 bugs.</text>\n</story>');
   expect(user).toContain('<story number="2">');
-  expect(system).toContain("900 to 1200 words");
+  expect(system).toContain("850 to 1100 words");
+  expect(system).toContain("Never read a command, flag, file name or code aloud");
   expect(system).toContain("digits");
   expect(system).toContain("Use only facts from the edition text");
 });
 
-test("writeScript forces the script tool and returns its lines", async () => {
+test("writeScript asks for the script tool without forcing it, and returns its lines", async () => {
   const seen: Array<Record<string, unknown>> = [];
   const lines = [{ speaker: "Ada", story: null, text: " Good morning. " }, { speaker: "Ben", story: 1, text: "Why does it matter?" }];
   const out = await writeScript(client(reply([{ type: "tool_use", id: "t", name: "submit_script", input: { lines } }]), seen), EDITION, "claude-test");
   expect(out).toEqual([{ speaker: "Ada", story: null, text: "Good morning." }, { speaker: "Ben", story: 1, text: "Why does it matter?" }]);
   expect(seen[0].model).toBe("claude-test");
-  expect(seen[0].tool_choice).toEqual({ type: "tool", name: "submit_script" });
+  // Forced tool_choice ("tool" or "any") is a 400 on Claude Sonnet 5.5, the default model; it cost the 2026-12-08 episode.
+  expect(seen[0].tool_choice).toEqual({ type: "auto", disable_parallel_tool_use: true });
+});
+
+test("writeScript takes the tool call from a reply that also has text", async () => {
+  const lines = [{ speaker: "Ada" as const, story: 1, text: "Claude Code 2.1.3 ships." }];
+  const out = await writeScript(client(reply([{ type: "text", text: "Here it is." }, { type: "tool_use", id: "t", name: "submit_script", input: { lines } }])), EDITION, "m");
+  expect(out).toEqual(lines);
+});
+
+test("writeScript asks once more after a reply with no tool call, then refuses", async () => {
+  const lines = [{ speaker: "Ada" as const, story: 1, text: "Claude Code 2.1.3 ships." }];
+  const replies = [reply([{ type: "text", text: "hi" }], "end_turn"), reply([{ type: "tool_use", id: "t", name: "submit_script", input: { lines } }])];
+  const seen: unknown[] = [];
+  const flaky: ScriptClient = { messages: { create: async (p) => (seen.push(p), replies.shift()!) } };
+  expect(await writeScript(flaky, EDITION, "m")).toEqual(lines);
+  expect(seen).toHaveLength(SCRIPT_ATTEMPTS);
 });
 
 test("writeScript refuses a reply that was cut off or never called the tool", async () => {
   await expect(writeScript(client(reply([{ type: "text", text: "hi" }], "end_turn")), EDITION, "m")).rejects.toThrow("Expected a submit_script tool call; got content blocks [text]");
-  await expect(writeScript(client(reply([], "max_tokens")), EDITION, "m")).rejects.toThrow("stopped at max_tokens");
+  const cut: unknown[] = [];
+  await expect(writeScript(client(reply([], "max_tokens"), cut), EDITION, "m")).rejects.toThrow("stopped at max_tokens");
+  expect(cut).toHaveLength(1); // a cut-off reply is not retried
 });
 
 test("parseScriptLines drops a stray malformed line and refuses a broken reply", () => {

@@ -38,5 +38,5 @@ fi
 for rc in "${@:2}"; do
   rm -f "$T/publishes"
   printf 'podcast exit %s: ' "$rc"
-  PATH="$T/bin:$PATH" PODCAST_RC=$rc bash -c "source '$T/ep.sh'; publish" 2>&1 | grep -o 'STEP [a-z]*' | cut -d' ' -f2 | paste -sd' ' -
+  PATH="$T/bin:$PATH" PODCAST_RC=$rc bash -c "source '$T/ep.sh'; ${PROBE_WRAP:-} publish" 2>&1 | grep -o 'STEP [a-z]*' | cut -d' ' -f2 | paste -sd' ' -
 done

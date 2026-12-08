@@ -16,6 +16,15 @@ export function tailForNotification(log: string, maxLines = 15, maxChars = 3000)
   return tail.length > maxChars ? "…" + tail.slice(-maxChars) : tail;
 }
 
+/** The host only: an ntfy topic or webhook path works like a password, and these lines land in the run log. */
+const where = (url: string): string => {
+  try {
+    return new URL(url).host;
+  } catch {
+    return "NOTIFY_URL (not a valid URL)";
+  }
+};
+
 export async function notify(
   title: string,
   message: string,
@@ -23,15 +32,18 @@ export async function notify(
   fetchImpl: typeof fetch = fetch,
 ): Promise<boolean> {
   const url = env.NOTIFY_URL;
-  if (!url) return false;
+  if (!url) {
+    console.error(`[notify] NOTIFY_URL is not set; nobody was told: ${title}`);
+    return false;
+  }
   const headers: Record<string, string> = { Title: title, Tags: "warning", "Content-Type": "text/plain; charset=utf-8" };
   if (env.NOTIFY_TOKEN) headers.Authorization = `Bearer ${env.NOTIFY_TOKEN}`;
   try {
     const res = await fetchImpl(url, { method: "POST", headers, body: message, signal: AbortSignal.timeout(15_000) });
-    if (!res.ok) console.error(`[notify] ${url} answered HTTP ${res.status}`);
+    if (!res.ok) console.error(`[notify] ${where(url)} answered HTTP ${res.status}`);
     return res.ok;
   } catch (err) {
-    console.error(`[notify] could not reach ${url}: ${(err as Error).message}`);
+    console.error(`[notify] could not reach ${where(url)}: ${(err as Error).message}`);
     return false;
   }
 }

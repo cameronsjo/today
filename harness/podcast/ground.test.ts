@@ -89,3 +89,62 @@ describe("groundScript", () => {
     expect(groundScript([], EDITION)).toEqual({ kept: [], dropped: [], skip: true, reason: "the script has no lines" });
   });
 });
+
+test("a question whose answer fails the check is dropped with it, without counting toward the share", () => {
+  const lines = [
+    line(null, "Good morning, this is The Context."),
+    line(1, "Anthropic shipped Claude Code 2.1.3."),
+    line(1, "Is that still live?", "Ben"),
+    line(1, "Anthropic says 2.1.9 fixes it."),
+    line(2, "Google raised Gemini CLI limits by 40%."),
+    line(2, "Is it cheaper?", "Ben"),
+    line(2, "Yes, $1,200 a year."),
+    line(3, "Traefik 3.5.1 fixes a header bug."),
+    line(4, "Plex shipped a server update."),
+    line(null, "That's the show."),
+  ];
+  const result = groundScript(lines, EDITION);
+  expect(result.skip).toBe(false);
+  expect(result.kept.map((l) => l.text)).not.toContain("Is that still live?");
+  expect(result.kept.map((l) => l.text)).toContain("Is it cheaper?");
+  expect(result.dropped.map((d) => d.reason)).toEqual(['number "2.1.9" is not in story 1\'s text', "the answer to this question failed the grounding check"]);
+});
+
+test("a question answered only by another dropped question is dropped too", () => {
+  const lines = [
+    line(null, "Good morning."),
+    line(1, "Anthropic shipped Claude Code 2.1.3."),
+    line(1, "Is it out now?", "Ben"),
+    line(1, "You mean today?"),
+    line(1, "Anthropic says 2.1.9 fixes it.", "Ben"),
+    line(2, "Google raised Gemini CLI limits by 40%."),
+    line(3, "Traefik 3.5.1 fixes a header bug."),
+    line(3, "Traefik 3.5.1 fixes a header bug, per the GitHub advisory.", "Ben"),
+    line(4, "Plex shipped a server update."),
+    line(4, "Plex shipped a server update for NAS boxes.", "Ben"),
+    line(4, 'The NAS boxes, "really?"', "Ada"),
+    line(4, "Plex says it works with Synology boxes.", "Ben"),
+    line(null, "That's the show."),
+  ];
+  const result = groundScript(lines, EDITION);
+  expect(result.skip).toBe(false);
+  const kept = result.kept.map((l) => l.text);
+  expect(kept).not.toContain("Is it out now?");
+  expect(kept).not.toContain("You mean today?");
+  expect(kept).not.toContain('The NAS boxes, "really?"');
+});
+
+test("a question that ends its story stays when the next story's line is dropped", () => {
+  const lines = [
+    line(null, "Good morning."),
+    line(1, "Anthropic shipped Claude Code 2.1.3."),
+    line(1, "Worth updating?", "Ben"),
+    line(2, "Microsoft raised Gemini CLI limits by 40%."),
+    line(2, "Google raised Gemini CLI limits by 40%.", "Ben"),
+    line(3, "Traefik 3.5.1 fixes a header bug."),
+    line(4, "Plex shipped a server update."),
+    line(4, "Plex shipped a server update for NAS boxes.", "Ben"),
+    line(null, "That's the show."),
+  ];
+  expect(groundScript(lines, EDITION).kept.map((l) => l.text)).toContain("Worth updating?");
+});
