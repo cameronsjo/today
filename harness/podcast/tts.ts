@@ -125,7 +125,15 @@ export function chunkLines(lines: ScriptLine[], maxChars: number = CHUNK_CHARS):
 /** The generateContent body for one chunk. Pure. */
 export function ttsRequestBody(chunk: ScriptLine[]) {
   return {
-    contents: [{ parts: chunk.map((line) => ({ text: speakable(line.text), speechMetadata: { speaker: line.speaker } })) }],
+    contents: [
+      {
+        parts: chunk.map((line) => ({
+          text: speakable(line.text),
+          // gemini-3.8-flash-tts reads style as that turn's delivery; omitted, the voice uses its default.
+          speechMetadata: line.delivery ? { speaker: line.speaker, style: line.delivery } : { speaker: line.speaker },
+        })),
+      },
+    ],
     generationConfig: {
       responseModalities: ["AUDIO"],
       speechConfig: {

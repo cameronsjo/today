@@ -143,3 +143,14 @@ test("refuses a chunk Gemini cut short, even with audio in it", () => {
   expect(() => audioFromResponse({ candidates: [{ finishReason: "MAX_TOKENS", content: { parts: [audio] } }] }, 2)).toThrow("got MAX_TOKENS");
   expect(audioFromResponse({ candidates: [{ finishReason: "STOP", content: { parts: [audio] } }] }, 2)).toEqual(Buffer.from([1, 2]));
 });
+
+test("a delivery note goes to Gemini as that turn's style; a line without one sends none", () => {
+  const body = ttsRequestBody([
+    { speaker: "Ada", story: 1, text: "Well, that's one way to ship.", delivery: "amused" },
+    { speaker: "Ben", story: 1, text: "I'd hold off." },
+  ]);
+  expect(body.contents[0].parts).toEqual([
+    { text: "Well, that's one way to ship.", speechMetadata: { speaker: "Ada", style: "amused" } },
+    { text: "I'd hold off.", speechMetadata: { speaker: "Ben" } },
+  ]);
+});

@@ -17,7 +17,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { bunSpawner, encodeMp3, type Spawner } from "./podcast/audio";
+import { CLOSING_PAUSE_SECONDS, END_PAD_SECONDS, bunSpawner, encodeMp3, silencePcm, splitClosing, type Spawner } from "./podcast/audio";
 import { parseEdition, storySummary } from "./podcast/edition";
 import { datesToPrune, episodeTitle, keepFromEnv, readEpisodes, type EpisodeMeta } from "./podcast/feed";
 import { MIN_STORIES, groundScript } from "./podcast/ground";
@@ -89,7 +89,15 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
 
   const tts = ttsModel(env);
   log(`Attempting speech. Model: ${tts}`);
-  const pcm = await synthesize(grounded.kept, { apiKey, model: tts, fetchImpl });
+  // The close is voiced on its own so a pause can sit before it, and the episode
+  // ends on silence rather than stopping on the last syllable.
+  const { body, closing } = splitClosing(grounded.kept);
+  const speech = [await synthesize(body, { apiKey, model: tts, fetchImpl })];
+  if (closing.length) {
+    log(`Attempting speech for the close. Lines: ${closing.length}`);
+    speech.push(silencePcm(CLOSING_PAUSE_SECONDS), await synthesize(closing, { apiKey, model: tts, fetchImpl }));
+  }
+  const pcm = Buffer.concat([...speech, silencePcm(END_PAD_SECONDS)]);
 
   const dir = join(siteDir, "podcast");
   mkdirSync(dir, { recursive: true });

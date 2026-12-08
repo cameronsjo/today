@@ -2,6 +2,7 @@
  * Encode the TTS PCM as a podcast MP3 with ffmpeg: loudness-normalized to the
  * usual podcast target (-16 LUFS) and 64 kbps mono, about 0.5 MB a minute.
  */
+import type { ScriptLine } from "./script";
 import { BYTES_PER_SAMPLE, SAMPLE_RATE } from "./tts";
 
 const CHANNELS = 1;
@@ -9,6 +10,29 @@ const LOUDNORM = "loudnorm=I=-16:TP=-1.5:LRA=11";
 const BITRATE = "64k";
 /** How much of ffmpeg's stderr a failure message carries. */
 const STDERR_TAIL_CHARS = 1500;
+
+/** A breath before the close, so the last story doesn't run into the sign-off. */
+export const CLOSING_PAUSE_SECONDS = 0.8;
+/** Silence after the last word, so the episode ends instead of cutting off. */
+export const END_PAD_SECONDS = 1.5;
+
+/** Seconds of silence as s16le mono PCM at 24 kHz. Pure. */
+export function silencePcm(seconds: number): Buffer {
+  return Buffer.alloc(Math.round(seconds * SAMPLE_RATE) * BYTES_PER_SAMPLE * CHANNELS);
+}
+
+/**
+ * The script split before its close: the close starts at the last story-null line
+ * that comes before the last story line (the "before you go" turn, or failing that
+ * the last segment's transition). With no such line the whole script is the body.
+ * Voiced separately, the two halves get a pause between them. Pure.
+ */
+export function splitClosing(lines: ScriptLine[]): { body: ScriptLine[]; closing: ScriptLine[] } {
+  const lastStory = lines.findLastIndex((l) => l.story !== null);
+  const start = lines.slice(0, Math.max(lastStory, 0)).findLastIndex((l) => l.story === null);
+  if (lastStory < 0 || start <= 0) return { body: lines, closing: [] };
+  return { body: lines.slice(0, start), closing: lines.slice(start) };
+}
 
 /** Playing time of s16le mono PCM at 24 kHz. Pure. */
 export function pcmDurationSeconds(pcm: Uint8Array): number {

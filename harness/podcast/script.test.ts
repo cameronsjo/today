@@ -19,6 +19,8 @@ function client(message: Message, seen: unknown[] = []): ScriptClient {
   return { messages: { create: async (p) => (seen.push(p), message) } };
 }
 
+const EDITION_FOR_SHAPE = { stories: [], fullText: "" };
+
 test("the prompt numbers every story and carries the rules", () => {
   const { system, user } = buildScriptPrompt(EDITION, "Monday, December 7");
   expect(HOSTS).toEqual(["Ada", "Ben"]);
@@ -33,13 +35,14 @@ test("the prompt numbers every story and carries the rules", () => {
 test("the prompt asks for a script written for the ear (CAM-2683)", () => {
   const { system } = buildScriptPrompt(EDITION);
   expect(system).toContain("two hosts who play off each other");
-  expect(system).toContain("Group related stories into segments");
+  expect(system).toContain("grouped into segments");
   expect(system).toContain("a transition names no product, company, site or person");
   expect(system).toContain("Every line about a story carries the number of the one story whose facts it says");
   expect(system).toContain("with no quantization, parameter sizes or tags");
   expect(system).toContain("Do not read version numbers aloud");
   expect(system).toContain('"December 5th"');
-  expect(system).toContain("Name sources loosely and rarely");
+  expect(system).toContain("Name a source only when the source is the news");
+  expect(system).not.toContain("Name sources loosely and rarely");
   expect(system).toContain("the full details are in the show notes");
   // The rules these replaced: one host reading while the other asks, every source named, page order, versions as digits.
   expect(system).not.toContain("naming the source exactly as the story text names it");
@@ -93,4 +96,37 @@ test("parseScriptLines drops a stray malformed line and refuses a broken reply",
 test("the script model comes from PODCAST_SCRIPT_MODEL, else the shared default", () => {
   expect(scriptModel({})).toBe(DEFAULT_MODEL);
   expect(scriptModel({ PODCAST_SCRIPT_MODEL: "claude-opus-5-5" })).toBe("claude-opus-5-5");
+});
+
+test("the prompt shapes a show: cold open, deep dive, quick hits, a close with actions and a real sign-off", () => {
+  const { system } = buildScriptPrompt(EDITION_FOR_SHAPE);
+  expect(system).toContain("Ada is the builder");
+  expect(system).toContain("Ben is the security skeptic");
+  expect(system).toContain("1. Cold open:");
+  expect(system).toContain("one line teases the deep-dive story (tagged with that story's number)");
+  expect(system).toContain("2. Deep dive: the single most consequential story");
+  expect(system).toContain("They disagree at least once, as opinions said as opinions");
+  expect(system).toContain("3. Quick hits:");
+  expect(system).toContain("4. The close:");
+  expect(system).toContain("one concrete thing a listener could do today");
+  expect(system).toContain("both hosts sign off on separate story-null lines, Ben last");
+  expect(system).toContain("the full details and links are in the show notes");
+  expect(system).toContain("Set delivery only on the handful of lines where tone carries meaning");
+  // The greeting may carry the date; the teaser is a story line, so the old "intro is name-free" rule is gone.
+  expect(system).not.toContain("The intro, transitions and outro carry story null");
+});
+
+test("parseScriptLines keeps a known delivery note and drops an unknown one without dropping the line", () => {
+  const lines = parseScriptLines({
+    lines: [
+      { speaker: "Ada", story: 1, text: "Well, that's one way to ship.", delivery: "amused" },
+      { speaker: "Ben", story: 1, text: "I'd hold off.", delivery: "furious" },
+      { speaker: "Ben", story: null, text: "See you tomorrow." },
+    ],
+  });
+  expect(lines).toEqual([
+    { speaker: "Ada", story: 1, text: "Well, that's one way to ship.", delivery: "amused" },
+    { speaker: "Ben", story: 1, text: "I'd hold off." },
+    { speaker: "Ben", story: null, text: "See you tomorrow." },
+  ]);
 });

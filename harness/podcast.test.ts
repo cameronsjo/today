@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFil
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { localDate, makeEpisode, storeFilesToPrune } from "./podcast";
+import { END_PAD_SECONDS } from "./podcast/audio";
 import type { AudioStore } from "./podcast/store";
 import type { Spawner } from "./podcast/audio";
 import { parseEpisodeMeta } from "./podcast/feed";
@@ -72,7 +73,7 @@ test("makes the MP3 and its sidecar from the page, through every phase", async (
   const siteDir = await builtSite();
   const calls: unknown[] = [];
   const result = await makeEpisode({ siteDir, env: { GEMINI_API_KEY: "g" }, now: NOW, makeClient: () => fakeClient(SCRIPT, calls), fetchImpl: fakeGemini, spawn: fakeFfmpeg });
-  expect(result).toEqual({ status: "made", date: "2026-12-07", mp3: join(siteDir, "podcast", "2026-12-07.mp3"), durationSeconds: 1 });
+  expect(result).toEqual({ status: "made", date: "2026-12-07", mp3: join(siteDir, "podcast", "2026-12-07.mp3"), durationSeconds: 1 + END_PAD_SECONDS });
   expect(calls).toHaveLength(1);
   const sidecarPath = join(siteDir, "podcast", "2026-12-07.json");
   const meta = parseEpisodeMeta(readFileSync(sidecarPath, "utf-8"), sidecarPath);

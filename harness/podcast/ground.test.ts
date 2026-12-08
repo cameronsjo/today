@@ -171,3 +171,14 @@ describe("ear-style lines (CAM-2683)", () => {
     expect(lineProblem(l, MODEL, { date: "2026-12-08" })).toBe(expected);
   });
 });
+
+test("the new show's greeting, teaser, close and sign-off pass; an action with a figure from elsewhere does not", () => {
+  const opts = { date: "2026-12-08" };
+  expect(lineProblem(line(null, "Good morning, and welcome to The Context. It's Tuesday, December 8th."), EDITION, opts)).toBeNull();
+  expect(lineProblem(line(2, "Today, Google gives Gemini CLI a lot more room."), EDITION, opts)).toBeNull();
+  expect(lineProblem(line(null, "Before you go, a few things worth doing today."), EDITION, opts)).toBeNull();
+  expect(lineProblem(line(3, "If you run Traefik, take the header fix today."), EDITION, opts)).toBeNull();
+  expect(lineProblem(line(null, "The full details and links are in the show notes. Thanks for listening, Ben.", "Ada"), EDITION, opts)).toBeNull();
+  expect(lineProblem(line(null, "See you tomorrow.", "Ben"), EDITION, opts)).toBeNull();
+  expect(lineProblem(line(3, "If you run Traefik, patch the 12 servers today."), EDITION, opts)).toContain('number "12"');
+});
