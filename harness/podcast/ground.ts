@@ -100,7 +100,8 @@ export function properNouns(text: string): string[] {
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-const onPage = (name: string, fullText: string) => new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(name)}(?![\\p{L}\\p{N}])`, "iu").test(fullText);
+// A digit may follow the name, so "Qwen" said aloud matches "Qwen4-35B-A3B" on the page; a letter may not.
+const onPage = (name: string, fullText: string) => new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(name)}(?!\\p{L})`, "iu").test(fullText);
 
 /** The day's own numbers (2026, 12, 07, 7), which an intro may say. */
 function dateNumbers(date: string | undefined): Set<string> {
@@ -121,7 +122,8 @@ export function lineProblem(line: ScriptLine, edition: Edition, options: GroundO
   }
   const story = edition.stories.find((s) => s.index === line.story);
   if (!story) return `story ${line.story} is not on the page (it has ${edition.stories.length})`;
-  const storyNumbers = new Set(numberTokens(story.text));
+  // "05" on the page and "5th" said aloud are the same day.
+  const storyNumbers = new Set(numberTokens(story.text).flatMap((n) => (/^0\d+$/.test(n) ? [n, String(Number(n))] : [n])));
   const number = numberTokens(line.text).find((n) => !storyNumbers.has(n));
   if (number) return `number "${number}" is not in story ${story.index}'s text`;
   const name = names.find((n) => !onPage(n, edition.fullText));

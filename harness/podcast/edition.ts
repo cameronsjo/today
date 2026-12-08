@@ -50,14 +50,31 @@ const textOf = (node: TextTree | null | undefined): string => (node ? squash(spa
 
 /** Longest summary a show-notes entry carries. */
 const SUMMARY_MAX_CHARS = 280;
+/** A sentence end: . ! or ? before a space and a letter, digit or opening quote, or the end of the text. */
+const SENTENCE_END = /[.!?](?=\s+["“'‘(]?[\p{L}\p{N}]|\s*$)/gu;
+/** Words whose period is not a sentence end ("Amazon Ergo vs. GPT", "the U.S. Treasury"). */
+const ABBREVIATION = /(?:^|[\s(])(?:vs|e\.g|i\.e|etc|inc|ltd|mr|ms|dr|st|no|u\.s|u\.k|approx)$/i;
 
 /**
  * A story's first sentence after its headline, for the show notes: the place the
- * episode sends a listener for details, version numbers included. Pure.
+ * episode sends a listener for details, version numbers included. The page puts a
+ * label ("claude · cost") before the headline, so everything up to the headline is
+ * skipped, and so is a byline sentence after it. Pure.
  */
 export function storySummary(story: Pick<EditionStory, "headline" | "text">): string {
-  const body = story.text.startsWith(story.headline) ? story.text.slice(story.headline.length).trim() : story.text;
-  const sentence = body.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? body;
+  const at = story.headline ? story.text.indexOf(story.headline) : -1;
+  const body = (at >= 0 ? story.text.slice(at + story.headline.length) : story.text).trim();
+  // Sentences in order; a byline ("Anthropic · 5 Dec 2026 · …") is skipped for the first real one.
+  const sentences: string[] = [];
+  let from = 0;
+  for (const m of body.matchAll(SENTENCE_END)) {
+    const end = (m.index ?? 0) + 1;
+    if (ABBREVIATION.test(body.slice(from, m.index))) continue;
+    sentences.push(body.slice(from, end).trim());
+    from = end;
+  }
+  if (from < body.length) sentences.push(body.slice(from).trim());
+  const sentence = sentences.find((s) => s && !s.includes(" · ")) ?? sentences[0] ?? "";
   return sentence.length > SUMMARY_MAX_CHARS ? `${sentence.slice(0, SUMMARY_MAX_CHARS - 1).trimEnd()}…` : sentence;
 }
 

@@ -153,3 +153,19 @@ test("a spoken-style date passes when the story has the day's number (CAM-2683)"
   expect(lineProblem(line(1, "Anthropic fixed it back on December 12th."), EDITION)).toBeNull();
   expect(lineProblem(line(1, "Anthropic fixed it on December 13th."), EDITION)).toBe('number "13" is not in story 1\'s text');
 });
+
+describe("ear-style lines (CAM-2683)", () => {
+  const MODEL: Edition = {
+    stories: [{ index: 1, headline: "Qwen4-35B-A3B ships", text: "Qwen4-35B-A3B ships on 05 Dec, per Hugging Face.", link: null }],
+    fullText: "Qwen4-35B-A3B ships on 05 Dec, per Hugging Face. From Reddit",
+  };
+  test.each([
+    ["a plain model name for a tagged one", line(1, "Qwen 4 is out, per Hugging Face."), null],
+    ["a spoken day for a zero-padded one", line(1, "It shipped December 5th."), null],
+    ["a lowercase transition", line(null, "Okay, on to security."), null],
+    ["a transition naming a site is still refused", line(null, "Over to Reddit."), 'intro/outro line names "Reddit"; only the hosts, the show and the date are allowed there'],
+    ["a name with a letter suffix is still checked", line(1, "Qwenix is out."), 'name "Qwenix" does not appear on the page'],
+  ])("%s", (_name, l, expected) => {
+    expect(lineProblem(l, MODEL, { date: "2026-12-08" })).toBe(expected);
+  });
+});

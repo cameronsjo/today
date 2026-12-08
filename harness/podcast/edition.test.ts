@@ -45,3 +45,8 @@ test("storySummary is the first sentence after the headline, capped for the show
   expect(storySummary({ headline: "H", text: "No headline prefix here. Second." })).toBe("No headline prefix here.");
   expect(storySummary({ headline: "H", text: "H " + "x".repeat(400) })).toHaveLength(280);
 });
+
+test("storySummary skips the label before the headline, a byline after it, and abbreviations", () => {
+  expect(storySummary({ headline: "Amazon Ergo vs. GPT", text: "models · aws Amazon Ergo vs. GPT AWS launched Ergo vs. rivals at re:Invent. More here." })).toBe("AWS launched Ergo vs. rivals at re:Invent.");
+  expect(storySummary({ headline: "Labs warn", text: "the lead Labs warn Anthropic · 5 Dec 2026 · joint statement. The labs found weaknesses in the U.S. standard. Next." })).toBe("The labs found weaknesses in the U.S. standard.");
+});
