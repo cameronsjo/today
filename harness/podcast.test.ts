@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFil
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { localDate, makeEpisode, storeFilesToPrune } from "./podcast";
-import { END_PAD_SECONDS } from "./podcast/audio";
+import { CLOSING_PAUSE_SECONDS, END_PAD_SECONDS } from "./podcast/audio";
 import type { AudioStore } from "./podcast/store";
 import type { Spawner } from "./podcast/audio";
 import { parseEpisodeMeta } from "./podcast/feed";
@@ -197,4 +197,20 @@ test("a page with too few stories fails before any paid call", async () => {
     "Expected at least 3 stories marked data-story",
   );
   expect(made).toBe(0);
+});
+
+test("a script with a close voices it separately, with a pause before it and silence after", async () => {
+  const siteDir = await builtSite();
+  const withClose: ScriptLine[] = [
+    ...SCRIPT.slice(0, 4),
+    { speaker: "Ada", story: null, text: "Before you go, a few things worth doing today." },
+    { speaker: "Ada", story: 3, text: "If you run Traefik, take the header fix." },
+    { speaker: "Ben", story: null, text: "See you tomorrow." },
+  ];
+  const sent: string[] = [];
+  const countingGemini = (async (url: string, init: RequestInit) => (sent.push(String(init.body)), fakeGemini(url, init))) as unknown as typeof fetch;
+  const result = await makeEpisode({ siteDir, env: { GEMINI_API_KEY: "k" }, now: NOW, makeClient: () => fakeClient(withClose), fetchImpl: countingGemini, spawn: fakeFfmpeg });
+  expect(sent).toHaveLength(2);
+  expect(sent.some((b) => b.includes("Before you go") && !b.includes("Good morning"))).toBe(true);
+  expect(result).toMatchObject({ status: "made", durationSeconds: 1 + CLOSING_PAUSE_SECONDS + 1 + END_PAD_SECONDS });
 });

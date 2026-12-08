@@ -72,7 +72,7 @@ Rules:
 - Use only facts from the edition text you are given. Do not add background, history, opinions presented as fact, or any name, number, version or date that is not in that story's text.
 - Write for the ear: two hosts who play off each other. They react, agree, push back and pick up each other's points; they do not take turns reading.
 - Plain spoken sentences: no lists, tables, bullet points, URLs, markdown or stage directions.
-- Every line about a story carries the number of the one story whose facts it says. When a segment covers several stories, give each its own lines. The greeting, transitions and sign-offs carry story null and must not mention any names, products or numbers; the greeting may say the weekday and date.
+- Every line about a story carries the number of the one story whose facts it says. When a segment covers several stories, give each its own lines. The greeting, transitions and sign-offs carry story null and may name only the hosts and the show: no product, company, person or number, except that the greeting may say the weekday and date.
 - Say model and product names plainly, with no quantization, parameter sizes or tags ("Qwen 4", not "Qwen4-35B-A3B").
 - Do not read version numbers aloud. Say "the latest Claude Code update" and leave the number to the show notes. Other figures are fine; spell out magnitude letters: "$48 billion", not "$48B"; "400 thousand", not "400K".
 - Say dates the way people say them: "December 5th", "the end of October", "last Thursday".

@@ -19,9 +19,10 @@ export const SAMPLE_RATE = 24_000;
 export const BYTES_PER_SAMPLE = 2;
 /**
  * A chunk of ~3000 characters is a few minutes of audio. Two tries of 120s for
- * each of ~3 chunks (12 minutes at worst) leaves room for the script call and
- * the encode inside entrypoint.sh's 15-minute limit, and a retry
- * after a timeout can bill the same audio twice, so one retry is enough.
+ * each of ~3 body chunks (12 minutes at worst; the close is voiced at the same
+ * time, see podcast.ts) leaves room for the script call and the encode inside
+ * entrypoint.sh's 15-minute limit, and a retry after a timeout can bill the
+ * same audio twice, so one retry is enough.
  */
 const TTS_TIMEOUT_MS = 120_000;
 const TTS_ATTEMPTS = 2;
@@ -225,41 +226,52 @@ export interface SynthesizeOptions {
   fetchImpl?: typeof fetch;
   /** Only tests change this: the wait between retries. */
   sleep?: (ms: number) => Promise<void>;
+  /** Names this part of the episode in logs and errors ("body", "close"). */
+  label?: string;
 }
+
+const withoutDelivery = (chunk: ScriptLine[]): ScriptLine[] => chunk.map(({ delivery: _delivery, ...line }) => line);
 
 /** The whole script as one PCM buffer (s16le, 24 kHz, mono). Throws on the first failed chunk. */
 export async function synthesize(lines: ScriptLine[], options: SynthesizeOptions): Promise<Buffer> {
-  const { apiKey, model, fetchImpl = fetch, sleep } = options;
+  const { apiKey, model, fetchImpl = fetch, sleep, label = "script" } = options;
   const chunks = chunkLines(lines);
   const url = `${API_BASE}/${encodeURIComponent(model)}:generateContent`;
   const audio: Buffer[] = [];
   let outputTokens = 0;
-  for (const [i, chunk] of chunks.entries()) {
-    console.log(`[podcast] Attempting TTS chunk ${i + 1}/${chunks.length}. Model: ${model}, lines: ${chunk.length}`);
+  const request = async (chunk: ScriptLine[], i: number) => {
     const res = await fetchWithRetry(
       url,
       { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }, body: JSON.stringify(ttsRequestBody(chunk)) },
       { attempts: TTS_ATTEMPTS, timeoutMs: TTS_TIMEOUT_MS, fetchImpl, ...(sleep ? { sleep } : {}) },
     );
     const text = await res.text();
-    let body: TtsResponse;
     try {
-      body = JSON.parse(text) as TtsResponse;
+      return { res, text, body: JSON.parse(text) as TtsResponse };
     } catch {
-      throw new Error(`Expected JSON from Gemini TTS for chunk ${i + 1}; got HTTP ${res.status} with body ${text.slice(0, 200)}`);
+      throw new Error(`Expected JSON from Gemini TTS for ${label} chunk ${i + 1}; got HTTP ${res.status} with body ${text.slice(0, 200)}`);
+    }
+  };
+  for (const [i, chunk] of chunks.entries()) {
+    console.log(`[podcast] Attempting TTS ${label} chunk ${i + 1}/${chunks.length}. Model: ${model}, lines: ${chunk.length}`);
+    let { res, text, body } = await request(chunk, i);
+    // A delivery note is optional; if the model ever refuses the style field, say the lines plainly rather than lose the episode.
+    if (res.status === 400 && chunk.some((l) => l.delivery)) {
+      console.log(`[podcast] Gemini TTS refused ${label} chunk ${i + 1} with delivery notes (HTTP 400: ${body.error?.message ?? text.slice(0, 200)}); trying once without them`);
+      ({ res, text, body } = await request(withoutDelivery(chunk), i));
     }
     if (!res.ok) {
-      throw new Error(`Gemini TTS (${model}) answered HTTP ${res.status} for chunk ${i + 1}/${chunks.length}: ${body.error?.message ?? text.slice(0, 200)}`);
+      throw new Error(`Gemini TTS (${model}) answered HTTP ${res.status} for ${label} chunk ${i + 1}/${chunks.length}: ${body.error?.message ?? text.slice(0, 200)}`);
     }
     const pcm = audioFromResponse(body, i + 1);
     const usage = body.usageMetadata ?? {};
     const seconds = pcm.length / BYTES_PER_SAMPLE / SAMPLE_RATE;
     outputTokens += usage.candidatesTokenCount ?? Math.round(seconds * AUDIO_TOKENS_PER_SECOND);
     console.log(
-      `[podcast] TTS chunk ${i + 1} done. Audio: ${seconds.toFixed(1)}s, tokens prompt/output/total: ${usage.promptTokenCount ?? "?"}/${usage.candidatesTokenCount ?? "?"}/${usage.totalTokenCount ?? "?"}`,
+      `[podcast] TTS ${label} chunk ${i + 1} done. Audio: ${seconds.toFixed(1)}s, tokens prompt/output/total: ${usage.promptTokenCount ?? "?"}/${usage.candidatesTokenCount ?? "?"}/${usage.totalTokenCount ?? "?"}`,
     );
     audio.push(pcm);
   }
-  console.log(`[podcast] TTS finished. Output tokens: ${outputTokens}, estimated cost: $${estimateCostUsd(outputTokens).toFixed(4)}`);
+  console.log(`[podcast] TTS ${label} finished. Output tokens: ${outputTokens}, estimated cost: ${estimateCostUsd(outputTokens).toFixed(4)}`);
   return Buffer.concat(audio);
 }

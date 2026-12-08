@@ -59,7 +59,7 @@ test("synthesize posts each chunk with the key header and concatenates the audio
 test("a non-2xx answer throws with the status and the API's message", async () => {
   const fakeFetch = (async () => Response.json({ error: { code: 403, message: "Billing is not enabled", status: "PERMISSION_DENIED" } }, { status: 403 })) as unknown as typeof fetch;
   await expect(synthesize([line("Hi.")], { apiKey: "k", model: "m", fetchImpl: fakeFetch })).rejects.toThrow(
-    "Gemini TTS (m) answered HTTP 403 for chunk 1/1: Billing is not enabled",
+    "Gemini TTS (m) answered HTTP 403 for script chunk 1/1: Billing is not enabled",
   );
 });
 
@@ -153,4 +153,28 @@ test("a delivery note goes to Gemini as that turn's style; a line without one se
     { text: "Well, that's one way to ship.", speechMetadata: { speaker: "Ada", style: "amused" } },
     { text: "I'd hold off.", speechMetadata: { speaker: "Ben" } },
   ]);
+});
+
+test("a 400 on a chunk with delivery notes is retried once without them", async () => {
+  const bodies: unknown[] = [];
+  const pcm = Buffer.alloc(24_000 * 2).toString("base64");
+  const fakeFetch = (async (_url: string, init: RequestInit) => {
+    const sent = JSON.parse(String(init.body));
+    bodies.push(sent);
+    const styled = sent.contents[0].parts.some((p: { speechMetadata: { style?: string } }) => p.speechMetadata.style);
+    return styled
+      ? Response.json({ error: { message: "Unknown field style" } }, { status: 400 })
+      : Response.json({ candidates: [{ content: { parts: [{ inlineData: { mimeType: "audio/L16;codec=pcm;rate=24000", data: pcm } }] } }] });
+  }) as unknown as typeof fetch;
+  const out = await synthesize([{ speaker: "Ada", story: 1, text: "Well then.", delivery: "amused" }], { apiKey: "k", model: "m", fetchImpl: fakeFetch });
+  expect(out.length).toBe(24_000 * 2);
+  expect(bodies).toHaveLength(2);
+  expect(JSON.stringify(bodies[1])).not.toContain("style");
+});
+
+test("a 400 on a chunk without delivery notes is not retried", async () => {
+  let calls = 0;
+  const fakeFetch = (async () => (calls++, Response.json({ error: { message: "Bad request" } }, { status: 400 }))) as unknown as typeof fetch;
+  await expect(synthesize([line("Hi.")], { apiKey: "k", model: "m", fetchImpl: fakeFetch, label: "close" })).rejects.toThrow("HTTP 400 for close chunk 1/1: Bad request");
+  expect(calls).toBe(1);
 });

@@ -91,13 +91,14 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
   log(`Attempting speech. Model: ${tts}`);
   // The close is voiced on its own so a pause can sit before it, and the episode
   // ends on silence rather than stopping on the last syllable.
+  // Both halves are voiced at once, so the extra request adds no time to the step's budget.
   const { body, closing } = splitClosing(grounded.kept);
-  const speech = [await synthesize(body, { apiKey, model: tts, fetchImpl })];
-  if (closing.length) {
-    log(`Attempting speech for the close. Lines: ${closing.length}`);
-    speech.push(silencePcm(CLOSING_PAUSE_SECONDS), await synthesize(closing, { apiKey, model: tts, fetchImpl }));
-  }
-  const pcm = Buffer.concat([...speech, silencePcm(END_PAD_SECONDS)]);
+  if (closing.length) log(`Voicing the close separately. Lines: ${closing.length}, first: ${closing[0].speaker}: ${closing[0].text}`);
+  const [bodyPcm, closePcm] = await Promise.all([
+    synthesize(body, { apiKey, model: tts, fetchImpl, label: "body" }),
+    closing.length ? synthesize(closing, { apiKey, model: tts, fetchImpl, label: "close" }) : Promise.resolve(null),
+  ]);
+  const pcm = Buffer.concat([bodyPcm, ...(closePcm ? [silencePcm(CLOSING_PAUSE_SECONDS), closePcm] : []), silencePcm(END_PAD_SECONDS)]);
 
   const dir = join(siteDir, "podcast");
   mkdirSync(dir, { recursive: true });
