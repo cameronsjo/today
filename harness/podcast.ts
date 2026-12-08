@@ -18,7 +18,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { bunSpawner, encodeMp3, type Spawner } from "./podcast/audio";
-import { parseEdition } from "./podcast/edition";
+import { parseEdition, storySummary } from "./podcast/edition";
 import { datesToPrune, episodeTitle, keepFromEnv, readEpisodes, type EpisodeMeta } from "./podcast/feed";
 import { MIN_STORIES, groundScript } from "./podcast/ground";
 import { scriptModel, writeScript, type ScriptClient } from "./podcast/script";
@@ -114,7 +114,7 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
     title: episodeTitle(date),
     durationSeconds,
     publishedAt: now.toISOString(),
-    stories: covered.flatMap((i) => edition.stories.filter((s) => s.index === i).map((s) => ({ headline: s.headline, link: s.link }))),
+    stories: covered.flatMap((i) => edition.stories.filter((s) => s.index === i).map((s) => ({ headline: s.headline, link: s.link, summary: storySummary(s) }))),
   };
   const sidecar = join(dir, `${date}.json`);
   if (store) {

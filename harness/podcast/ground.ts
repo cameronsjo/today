@@ -40,7 +40,9 @@ const COMMON_OPENERS = new Set(
     "everyone anyone anybody anything people folks researchers users developers engineers teams companies there's who's my our your their his her its " +
     "is are was were will would could should might may must do does did has had be been being get got go going come coming " +
     "remember imagine consider note notably importantly interestingly apparently reportedly unfortunately luckily hopefully " +
-    "speaking until again almost already always never often sometimes usually maybe perhaps probably clearly certainly"
+    "speaking until again almost already always never often sometimes usually maybe perhaps probably clearly certainly " +
+    // Segment transitions ("Alright, on to security."), which carry no story.
+    "alright switching shifting onto up back lastly rounding wrapping quickly elsewhere"
   ).split(" "),
 );
 /** -ly words of five letters or more: with punctuation after them, sentence-opening adverbs the list can't enumerate. */
@@ -100,7 +102,16 @@ export function properNouns(text: string): string[] {
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-const onPage = (name: string, fullText: string) => new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(name)}(?![\\p{L}\\p{N}])`, "iu").test(fullText);
+/**
+ * Names this long may be followed by a digit on the page ("Qwen" said aloud, "Qwen4-35B-A3B" written);
+ * shorter ones ("Go", "V") may not. A short model name said bare ("Phi" for "Phi4") is dropped: the check
+ * fails closed there.
+ */
+const DIGIT_SUFFIX_MIN_CHARS = 4;
+const onPage = (name: string, fullText: string) => {
+  const after = name.length >= DIGIT_SUFFIX_MIN_CHARS ? "(?!\\p{L})" : "(?![\\p{L}\\p{N}])";
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(name)}${after}`, "iu").test(fullText);
+};
 
 /** The day's own numbers (2026, 12, 07, 7), which an intro may say. */
 function dateNumbers(date: string | undefined): Set<string> {
@@ -121,7 +132,8 @@ export function lineProblem(line: ScriptLine, edition: Edition, options: GroundO
   }
   const story = edition.stories.find((s) => s.index === line.story);
   if (!story) return `story ${line.story} is not on the page (it has ${edition.stories.length})`;
-  const storyNumbers = new Set(numberTokens(story.text));
+  // "05" on the page and "5th" said aloud are the same day.
+  const storyNumbers = new Set(numberTokens(story.text).flatMap((n) => (/^0\d+$/.test(n) ? [n, String(Number(n))] : [n])));
   const number = numberTokens(line.text).find((n) => !storyNumbers.has(n));
   if (number) return `number "${number}" is not in story ${story.index}'s text`;
   const name = names.find((n) => !onPage(n, edition.fullText));

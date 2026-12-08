@@ -78,9 +78,9 @@ test("makes the MP3 and its sidecar from the page, through every phase", async (
   const meta = parseEpisodeMeta(readFileSync(sidecarPath, "utf-8"), sidecarPath);
   expect(meta.title).toBe("The Context · Monday, December 7");
   expect(meta.stories).toEqual([
-    { headline: "Claude Code 2.1.3 ships", link: "https://example.com/a" },
-    { headline: "Gemini CLI raises limits", link: "https://example.com/b" },
-    { headline: "Traefik 3.5.1", link: "https://example.com/c" },
+    { headline: "Claude Code 2.1.3 ships", link: "https://example.com/a", summary: "Anthropic released Claude Code 2.1.3, per TLDR AI." },
+    { headline: "Gemini CLI raises limits", link: "https://example.com/b", summary: "Google raised Gemini CLI limits by 40%." },
+    { headline: "Traefik 3.5.1", link: "https://example.com/c", summary: "Traefik 3.5.1 fixes a header bug." },
   ]);
 });
 
