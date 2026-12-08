@@ -1,8 +1,9 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildFeed, datesToPrune, parseEpisodeMeta, episodeGuid, xmlEscape, formatDuration, keepFromEnv, pruneEpisodes, renderFeed, siteUrlFromEnv, type Episode, type EpisodeMeta } from "./feed";
+import { episodeDate } from "../../worker/listens/src/path";
+import { buildFeed, datesToPrune, parseEpisodeMeta, episodeGuid, xmlEscape, formatDuration, keepFromEnv, listenRouteFromEnv, probeListenRoute, PROBE_AGENT, pruneEpisodes, renderFeed, siteUrlFromEnv, type Episode, type EpisodeMeta, type ListenRoute } from "./feed";
 
 const meta = (date: string, overrides: Partial<EpisodeMeta> = {}): EpisodeMeta => ({
   date,
@@ -183,4 +184,120 @@ test("pruning removes an old episode's transcript with its MP3 and sidecar", () 
   writeFileSync(join(dir, "2026-12-05.vtt"), "WEBVTT\n");
   expect(pruneEpisodes(dir, 1)).toEqual(["2026-12-05", "2026-12-06"]);
   expect(readdirSync(dir).sort()).toEqual(["2026-12-07.json", "2026-12-07.vtt"]);
+});
+
+// Listen counter (plan § C2, C3).
+const AUDIO = "https://acct.blob.core.windows.net/episodes/";
+const PREFIX = "https://the-context-listens.example.workers.dev/e/";
+const ROUTE: ListenRoute = { prefix: PREFIX, audioBase: AUDIO };
+const stored = (date: string, overrides: Partial<Episode> = {}) => episode(date, { url: `${AUDIO}${date}.mp3`, bytes: 4_000_000, ...overrides });
+
+test("PODCAST_ENCLOSURE_PREFIX needs https, a trailing /e/ and an https PODCAST_AUDIO_BASE; anything else is ignored with a log line", () => {
+  const logs: string[] = [];
+  const log = (m: string) => void logs.push(m);
+  expect(listenRouteFromEnv({}, log)).toBeNull();
+  expect(listenRouteFromEnv({ PODCAST_ENCLOSURE_PREFIX: "" }, log)).toBeNull();
+  expect(logs).toEqual([]);
+  expect(listenRouteFromEnv({ PODCAST_ENCLOSURE_PREFIX: PREFIX, PODCAST_AUDIO_BASE: AUDIO }, log)).toEqual(ROUTE);
+  for (const bad of ["http://w.example/e/", "https://w.example/e", "https://w.example/x/", "https://w.example/e/?q=1", "javascript:alert(1)//e/", "https://w.example/a/../e/"]) {
+    logs.length = 0;
+    expect(listenRouteFromEnv({ PODCAST_ENCLOSURE_PREFIX: bad, PODCAST_AUDIO_BASE: AUDIO }, log)).toBeNull();
+    expect(logs[0]).toContain("ignoring PODCAST_ENCLOSURE_PREFIX");
+  }
+  for (const base of [undefined, "", "http://a.example/e/", "https://a.example/episodes"]) {
+    logs.length = 0;
+    expect(listenRouteFromEnv({ PODCAST_ENCLOSURE_PREFIX: PREFIX, PODCAST_AUDIO_BASE: base }, log)).toBeNull();
+    expect(logs[0]).toContain("PODCAST_AUDIO_BASE");
+  }
+});
+
+test("the prefix applies only to stored episodes at PODCAST_AUDIO_BASE, and never changes a guid", () => {
+  const eps = [stored("2026-12-08"), episode("2026-12-07"), episode("2026-12-06", { url: "https://elsewhere.example/2026-12-06.mp3" })];
+  const plain = renderFeed(eps, { siteUrl: SITE });
+  const xml = renderFeed(eps, { siteUrl: SITE, listen: ROUTE });
+  expect(xml).toContain(`<enclosure url="${PREFIX}2026-12-08.mp3"`);
+  expect(xml).toContain(`<enclosure url="${SITE}podcast/2026-12-07.mp3"`);
+  expect(xml).toContain('<enclosure url="https://elsewhere.example/2026-12-06.mp3"');
+  const guids = (s: string) => [...s.matchAll(/<guid[^>]*>([^<]+)</g)].map((m) => m[1]);
+  expect(guids(xml)).toEqual(guids(plain));
+  expect(guids(xml)).toEqual(["the-context-2026-12-08", "the-context-2026-12-07", "the-context-2026-12-06"]);
+});
+
+test("shared fixture: a feed-emitted counted URL passes the Worker's path allowlist", () => {
+  const dir = site();
+  writeFileSync(join(dir, "podcast", "2026-12-08.json"), JSON.stringify({ ...meta("2026-12-08"), url: `${AUDIO}2026-12-08.mp3`, bytes: 9 }));
+  buildFeed(dir, { siteUrl: SITE, keep: 14, listen: ROUTE });
+  const feedUrl = readFileSync(join(dir, "podcast", "feed.xml"), "utf-8").match(/<enclosure url="([^"]+)"/)?.[1] as string;
+  const latestUrl = JSON.parse(readFileSync(join(dir, "podcast", "latest.json"), "utf-8")).url as string;
+  for (const url of [feedUrl, latestUrl]) {
+    expect(url).toBe(`${PREFIX}2026-12-08.mp3`);
+    expect(episodeDate(new URL(url).pathname)).toBe("2026-12-08");
+  }
+});
+
+describe("fail-open probe", () => {
+  const eps = [stored("2026-12-08"), stored("2026-12-07")];
+  const answer = (status: number, location?: string) => async () => new Response(null, { status, headers: location ? { location } : {} });
+  const run = async (fetchImpl: (url: string, init?: RequestInit) => Promise<Response>, timeoutMs?: number) => {
+    const sent: Array<[string, string]> = [];
+    const logs: string[] = [];
+    const route = await probeListenRoute(ROUTE, eps, { fetchImpl, notifyImpl: async (t, m) => void sent.push([t, m]), log: (m) => void logs.push(m), timeoutMs });
+    return { route, sent, logs };
+  };
+
+  test("a 302 to the sidecar url keeps the prefix, and the probe sends HEAD with the probe agent", async () => {
+    const calls: Array<[string, RequestInit | undefined]> = [];
+    const { route, sent } = await run(async (url, init) => (calls.push([url, init]), new Response(null, { status: 302, headers: { location: `${AUDIO}2026-12-08.mp3` } })));
+    expect(route).toEqual(ROUTE);
+    expect(sent).toEqual([]);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.[0]).toBe(`${PREFIX}2026-12-08.mp3`);
+    expect(calls[0]?.[1]?.method).toBe("HEAD");
+    expect(calls[0]?.[1]?.redirect).toBe("manual");
+    expect(new Headers(calls[0]?.[1]?.headers).get("user-agent")).toBe(PROBE_AGENT);
+    expect(PROBE_AGENT).toBe("the-context-probe/1");
+  });
+
+  for (const [name, fetchImpl] of [
+    ["a 404", answer(404)],
+    ["a 200 (no redirect)", answer(200)],
+    ["a 301 to the right place", answer(301, `${AUDIO}2026-12-08.mp3`)],
+    ["a 302 elsewhere", answer(302, "https://evil.example/2026-12-08.mp3")],
+    ["a 302 to yesterday", answer(302, `${AUDIO}2026-12-07.mp3`)],
+    ["a network error", async () => { throw new TypeError("fetch failed"); }],
+  ] as const) {
+    test(`${name} drops the prefix for this publish, logs, and notifies`, async () => {
+      const { route, sent, logs } = await run(fetchImpl);
+      expect(route).toBeNull();
+      expect(logs[0]).toContain("listen counter check failed");
+      expect(sent).toHaveLength(1);
+      expect(sent[0]?.[0]).toContain("listen counter is down");
+    });
+  }
+
+  test("a hung counter times out and fails open", async () => {
+    const hang = (_: string, init?: RequestInit) =>
+      new Promise<Response>((_, reject) => init?.signal?.addEventListener("abort", () => reject(new Error("The operation timed out."))));
+    const started = Date.now();
+    const { route, sent } = await run(hang, 50);
+    expect(route).toBeNull();
+    expect(sent).toHaveLength(1);
+    expect(Date.now() - started).toBeLessThan(2_000);
+  });
+
+  test("a failed probe means plain store URLs in the feed and latest.json", async () => {
+    const dir = site();
+    writeFileSync(join(dir, "podcast", "2026-12-08.json"), JSON.stringify({ ...meta("2026-12-08"), url: `${AUDIO}2026-12-08.mp3`, bytes: 9 }));
+    const { route } = await run(answer(503));
+    buildFeed(dir, { siteUrl: SITE, keep: 14, listen: route });
+    expect(readFileSync(join(dir, "podcast", "feed.xml"), "utf-8")).toContain(`<enclosure url="${AUDIO}2026-12-08.mp3"`);
+    expect(JSON.parse(readFileSync(join(dir, "podcast", "latest.json"), "utf-8")).url).toBe(`${AUDIO}2026-12-08.mp3`);
+  });
+
+  test("with no eligible episode there is nothing to probe", async () => {
+    let called = false;
+    const route = await probeListenRoute(ROUTE, [episode("2026-12-08")], { fetchImpl: async () => ((called = true), new Response(null, { status: 500 })), notifyImpl: async () => {}, log: () => {} });
+    expect(called).toBe(false);
+    expect(route).toEqual(ROUTE);
+  });
 });
