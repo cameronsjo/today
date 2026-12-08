@@ -229,6 +229,8 @@ New episodes then download each morning like any other show.
 | `PODCAST_SCRIPT_MODEL` | No | `DEFAULT_MODEL` from `@homepage/agent-core` | Claude model that writes the script |
 | `PODCAST_KEEP` | No | `14` | Episodes kept on `gh-pages` and listed in the feed |
 | `PODCAST_SITE_URL` | No | `https://<owner>.github.io/<repo>/`, from `PAGES_REPO` | Base URL for the feed's episode and cover links |
+| `PODCAST_ENCLOSURE_PREFIX` | No | — (off) | The listen counter's `https://…/e/` URL (`worker/listens`). Stored episodes at `PODCAST_AUDIO_BASE` get `<prefix><date>.mp3` as their enclosure and player URL, after a `HEAD` check that falls back to plain URLs. Not `https` or not ending in `/e/`: ignored with a log line. See `docs/runbooks/podcast-listens.md` |
+| `PODCAST_AUDIO_BASE` | With `PODCAST_ENCLOSURE_PREFIX` | — | The store base the counter redirects to, ending in `/` (the Worker's `AUDIO_BASE`); only episodes whose url is this plus `<date>.mp3` go through the counter |
 | `TRANSCRIBE_BASE_URL` | No | — | OpenAI-style transcription service (`/v1/audio/transcriptions`, word timestamps). Turns on the transcript step; unset skips it quietly |
 | `TRANSCRIBE_MODEL` | No | `Systran/faster-whisper-small` | Model the transcription service runs |
 | `TRANSCRIBE_TIME_LIMIT` | No | `6m` | Longest the transcript step may take; it runs after the episode is live |
