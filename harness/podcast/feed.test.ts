@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFil
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { episodeDate } from "../../worker/listens/src/path";
-import { buildFeed, datesToPrune, parseEpisodeMeta, episodeGuid, xmlEscape, formatDuration, keepFromEnv, listenRouteFromEnv, probeListenRoute, PROBE_AGENT, pruneEpisodes, renderFeed, siteUrlFromEnv, type Episode, type EpisodeMeta, type ListenRoute } from "./feed";
+import { buildFeed, datesToPrune, parseEpisodeMeta, episodeGuid, xmlEscape, formatDuration, keepFromEnv, listenRouteFromEnv, probeListenRoute, PROBE_AGENT, pruneEpisodes, renderFeed, runFeed, siteUrlFromEnv, type Episode, type EpisodeMeta, type ListenRoute } from "./feed";
 
 const meta = (date: string, overrides: Partial<EpisodeMeta> = {}): EpisodeMeta => ({
   date,
@@ -294,10 +294,56 @@ describe("fail-open probe", () => {
     expect(JSON.parse(readFileSync(join(dir, "podcast", "latest.json"), "utf-8")).url).toBe(`${AUDIO}2026-12-08.mp3`);
   });
 
-  test("with no eligible episode there is nothing to probe", async () => {
+  test("with no eligible episode there is nothing to probe, and a log line says why", async () => {
     let called = false;
-    const route = await probeListenRoute(ROUTE, [episode("2026-12-08")], { fetchImpl: async () => ((called = true), new Response(null, { status: 500 })), notifyImpl: async () => {}, log: () => {} });
+    const logs: string[] = [];
+    const route = await probeListenRoute(ROUTE, [episode("2026-12-08")], { fetchImpl: async () => ((called = true), new Response(null, { status: 500 })), notifyImpl: async () => {}, log: (m) => void logs.push(m) });
     expect(called).toBe(false);
     expect(route).toEqual(ROUTE);
+    expect(logs[0]).toContain("no stored episode's url is PODCAST_AUDIO_BASE");
+  });
+});
+
+describe("runFeed: env, probe and feed together, as publish-pages.sh runs it", () => {
+  const ENV = { PAGES_REPO: "cameronsjo/today", PODCAST_ENCLOSURE_PREFIX: PREFIX, PODCAST_AUDIO_BASE: AUDIO };
+  function storedSite(): string {
+    const dir = site();
+    for (const d of ["2026-12-07", "2026-12-08"]) {
+      writeFileSync(join(dir, "podcast", `${d}.json`), JSON.stringify({ ...meta(d), url: `${AUDIO}${d}.mp3`, bytes: 9 }));
+    }
+    return dir;
+  }
+  const read = (dir: string) => ({
+    enclosures: [...readFileSync(join(dir, "podcast", "feed.xml"), "utf-8").matchAll(/<enclosure url="([^"]+)"/g)].map((m) => m[1]),
+    latest: JSON.parse(readFileSync(join(dir, "podcast", "latest.json"), "utf-8")).url,
+  });
+
+  test("a failing counter: plain blob URLs in feed.xml and latest.json, and a notification", async () => {
+    const dir = storedSite();
+    const sent: string[] = [];
+    const logs: string[] = [];
+    await runFeed(dir, ENV, { fetchImpl: async () => { throw new TypeError("fetch failed"); }, notifyImpl: async (t) => void sent.push(t), log: (m) => void logs.push(m) });
+    expect(read(dir)).toEqual({ enclosures: [`${AUDIO}2026-12-08.mp3`, `${AUDIO}2026-12-07.mp3`], latest: `${AUDIO}2026-12-08.mp3` });
+    expect(sent).toHaveLength(1);
+    expect(logs.join("\n")).not.toContain("counted through");
+  });
+
+  test("a good 302: prefix URLs in feed.xml and latest.json, no notification", async () => {
+    const dir = storedSite();
+    const sent: string[] = [];
+    const logs: string[] = [];
+    const ok = async () => new Response(null, { status: 302, headers: { location: `${AUDIO}2026-12-08.mp3` } });
+    await runFeed(dir, ENV, { fetchImpl: ok, notifyImpl: async (t) => void sent.push(t), log: (m) => void logs.push(m) });
+    expect(read(dir)).toEqual({ enclosures: [`${PREFIX}2026-12-08.mp3`, `${PREFIX}2026-12-07.mp3`], latest: `${PREFIX}2026-12-08.mp3` });
+    expect(sent).toEqual([]);
+    expect(logs.at(-1)).toContain(`2 counted through ${PREFIX}`);
+  });
+
+  test("no prefix: no probe, plain URLs", async () => {
+    const dir = storedSite();
+    let called = false;
+    await runFeed(dir, { PAGES_REPO: "cameronsjo/today" }, { fetchImpl: async () => ((called = true), new Response(null)), notifyImpl: async () => {}, log: () => {} });
+    expect(called).toBe(false);
+    expect(read(dir).latest).toBe(`${AUDIO}2026-12-08.mp3`);
   });
 });

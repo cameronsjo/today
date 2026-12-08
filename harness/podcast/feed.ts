@@ -151,10 +151,14 @@ export async function probeListenRoute(
   episodes: EpisodeMeta[],
   deps: { fetchImpl?: FetchLike; notifyImpl?: (title: string, message: string) => Promise<unknown>; log?: (msg: string) => void; timeoutMs?: number } = {},
 ): Promise<ListenRoute | null> {
-  const newest = episodes.find((ep) => listenUrl(ep, route));
-  if (!newest) return route; // nothing would go through the counter
-  const target = listenUrl(newest, route) as string;
   const { fetchImpl = fetch, notifyImpl = (t: string, m: string) => notify(t, m), log = console.log, timeoutMs = PROBE_TIMEOUT_MS } = deps;
+  const newest = episodes.find((ep) => listenUrl(ep, route));
+  if (!newest) {
+    // Nothing would go through the counter, so there is nothing to check.
+    log(`[podcast] PODCAST_ENCLOSURE_PREFIX is set, but no stored episode's url is PODCAST_AUDIO_BASE (${route.audioBase}) + its file; no listens are counted`);
+    return route;
+  }
+  const target = listenUrl(newest, route) as string;
   let why: string;
   try {
     const res = await fetchImpl(target, { method: "HEAD", redirect: "manual", headers: { "User-Agent": PROBE_AGENT }, signal: AbortSignal.timeout(timeoutMs) });
@@ -333,12 +337,27 @@ export function buildFeed(siteDir: string, options: { siteUrl: string; keep: num
   return episodes;
 }
 
+/**
+ * What publish-pages.sh runs: read the env, check the listen counter (fail
+ * open), then prune and write the feed. deps are for tests.
+ */
+export async function runFeed(
+  siteDir: string,
+  env: Record<string, string | undefined>,
+  deps: { fetchImpl?: FetchLike; notifyImpl?: (title: string, message: string) => Promise<unknown>; log?: (msg: string) => void; timeoutMs?: number } = {},
+): Promise<Episode[]> {
+  const log = deps.log ?? console.log;
+  const dir = join(siteDir, "podcast");
+  const route = listenRouteFromEnv(env, log);
+  const listen = route && existsSync(dir) ? await probeListenRoute(route, readEpisodes(dir, { quiet: true }), { ...deps, log }) : null;
+  const episodes = buildFeed(siteDir, { siteUrl: siteUrlFromEnv(env), keep: keepFromEnv(env), listen });
+  const counted = listen ? episodes.filter((ep) => listenUrl(ep, listen)).length : 0;
+  log(`[podcast] feed written with ${episodes.length} episodes${episodes[0] ? `; newest ${episodes[0].date}` : ""}${counted ? `; ${counted} counted through ${listen?.prefix}` : ""}`);
+  return episodes;
+}
+
 if (import.meta.main) {
   const site = process.argv[2];
   if (!site) throw new Error("usage: bun harness/podcast/feed.ts <site-dir>");
-  const dir = join(site, "podcast");
-  const route = listenRouteFromEnv(process.env);
-  const listen = route && existsSync(dir) ? await probeListenRoute(route, readEpisodes(dir, { quiet: true })) : null;
-  const episodes = buildFeed(site, { siteUrl: siteUrlFromEnv(process.env), keep: keepFromEnv(process.env), listen });
-  console.log(`[podcast] feed written with ${episodes.length} episodes${episodes[0] ? `; newest ${episodes[0].date}` : ""}${listen ? `; listens counted through ${listen.prefix}` : ""}`);
+  await runFeed(site, process.env);
 }
