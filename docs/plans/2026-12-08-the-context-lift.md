@@ -167,4 +167,5 @@ Panel: plan-reviewer ×2, security-posture-reviewer, operability-reviewer, red-t
 ## Deviations
 
 - A5: the close and the sign-off are each voiced as their own request, at the same time as the body, with a 0.8 s pause before each; the plan described one pause. Concurrency keeps the 15-minute step budget unchanged.
+- B: the day's script is saved to PODCAST_WORK_DIR on the state volume for the transcript step (the plan did not say where it comes from). A failure names the configured step limit (B8's "budget seconds"). B9's "0 numbers missed" on the real 12-08 script is 1: "Transcribe 2" was heard as "transcribed-to", a genuine mishearing.
 - B0 ran directly from this session on the home network rather than through Cameron's `!` (Cameron, 2026-12-08: "you do it"); the image digest it read matched the known deploy.
