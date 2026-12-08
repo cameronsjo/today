@@ -102,7 +102,11 @@ export function properNouns(text: string): string[] {
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Names this long may be followed by a digit on the page ("Qwen" said aloud, "Qwen4-35B-A3B" written); shorter ones ("Go", "V") may not. */
+/**
+ * Names this long may be followed by a digit on the page ("Qwen" said aloud, "Qwen4-35B-A3B" written);
+ * shorter ones ("Go", "V") may not. A short model name said bare ("Phi" for "Phi4") is dropped: the check
+ * fails closed there.
+ */
 const DIGIT_SUFFIX_MIN_CHARS = 4;
 const onPage = (name: string, fullText: string) => {
   const after = name.length >= DIGIT_SUFFIX_MIN_CHARS ? "(?!\\p{L})" : "(?![\\p{L}\\p{N}])";

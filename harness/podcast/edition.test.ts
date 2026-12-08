@@ -56,3 +56,9 @@ test("storySummary drops a byline with no closing period, and ends a sentence be
   expect(storySummary({ headline: "H", text: "H He said “ship it.” Then it shipped." })).toBe("He said “ship it.”");
   expect(storySummary({ headline: "H", text: "H It fixes bugs, adds tests, etc. and more. Next." })).toBe("It fixes bugs, adds tests, etc.");
 });
+
+test("storySummary keeps the lead sentence after an unpunctuated byline descriptor", () => {
+  expect(storySummary({ headline: "H", text: "H Anthropic · 5 Dec 2026 · 3 min read The labs found X. Next." })).toBe("The labs found X.");
+  expect(storySummary({ headline: "H", text: "H Anthropic · 5 Dec 2026 · joint statement The labs found X. Next." })).toBe("The labs found X.");
+  expect(storySummary({ headline: "H", text: "H Anthropic · 5 Dec 2026 · joint statement with OpenAI · also covered by The Verge. The labs found X. Next." })).toBe("The labs found X.");
+});
