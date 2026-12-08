@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { episodeDate } from "./podcast";
 import { StageError, accuracySummary, makeTranscript, parseTranscription } from "./transcribe";
 
 const FIXTURES = join(import.meta.dir, "podcast", "fixtures");
@@ -59,6 +60,8 @@ test("skips quietly with no transcriber, no work dir, or no episode today", asyn
   expect((await makeTranscript({ siteDir, env: { PODCAST_WORK_DIR: workDir }, now: NOW, fetchImpl })).status).toBe("skipped");
   expect((await makeTranscript({ siteDir, env: { TRANSCRIBE_BASE_URL: "http://s" }, now: NOW, fetchImpl })).status).toBe("skipped");
   expect((await makeTranscript({ siteDir, env: { TRANSCRIBE_BASE_URL: "http://s", PODCAST_WORK_DIR: workDir }, now: new Date(2026, 11, 9, 5), fetchImpl })).status).toBe("skipped");
+  // A run that crossed midnight keeps the date entrypoint.sh took before the podcast ran.
+  expect((await makeTranscript({ siteDir, env: { TRANSCRIBE_BASE_URL: "http://s", PODCAST_WORK_DIR: workDir, EPISODE_DATE: "2026-12-08" }, now: new Date(2026, 11, 9, 0, 5), fetchImpl })).status).toBe("made");
 });
 
 test("a failure names its stage and writes no transcript", async () => {
@@ -74,6 +77,13 @@ test("a failure names its stage and writes no transcript", async () => {
   writeFileSync(join(workDir, "2026-12-08.script.json"), "not json");
   const err2 = await makeTranscript({ siteDir, env, now: NOW, fetchImpl: fakes(whisper).fetchImpl }).catch((e) => e);
   expect((err2 as StageError).stage).toBe("script");
+});
+
+test("EPISODE_DATE wins over the clock only when it is a plain date", () => {
+  const now = new Date(2026, 11, 9, 0, 5);
+  expect(episodeDate({ EPISODE_DATE: "2026-12-08" }, now)).toBe("2026-12-08");
+  expect(episodeDate({ EPISODE_DATE: "../../etc" }, now)).toBe("2026-12-09");
+  expect(episodeDate({}, now)).toBe("2026-12-09");
 });
 
 test("a reply without word timestamps is refused", () => {

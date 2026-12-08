@@ -32,6 +32,16 @@ export function localDate(now: Date): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
+/**
+ * The episode's date: EPISODE_DATE when entrypoint.sh set it (taken once before the podcast
+ * runs, so a run that crosses midnight keeps one date across the podcast, its publish and its
+ * transcript), else the local date. Pure.
+ */
+export function episodeDate(env: Record<string, string | undefined>, now: Date): string {
+  const set = env.EPISODE_DATE?.trim();
+  return set && /^\d{4}-\d{2}-\d{2}$/.test(set) ? set : localDate(now);
+}
+
 /** A new episode's audio makes any earlier transcript for its date wrong; the transcript step writes a new one. */
 function dropStaleTranscript(dir: string, date: string): void {
   rmSync(join(dir, `${date}.vtt`), { force: true });
@@ -67,7 +77,7 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
   const keep = keepFromEnv(env);
   if (store) log(`Audio store: ${store.label}`);
 
-  const date = localDate(now);
+  const date = episodeDate(env, now);
   const indexPath = join(siteDir, "index.html");
   if (!existsSync(indexPath)) throw new Error(`Expected the built page at ${indexPath}; it is missing. Run pnpm site:build first.`);
   const edition = parseEdition(readFileSync(indexPath, "utf-8"));

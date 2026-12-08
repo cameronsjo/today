@@ -26,6 +26,9 @@ PODCAST_EXIT_SKIPPED=3
 podcast() {
   local plog rc
   plog=$(mktemp)
+  # One date for the episode, its publish and its transcript, even if the run crosses midnight.
+  EPISODE_DATE="$(date +%F)"
+  export EPISODE_DATE
   timeout --kill-after="$PODCAST_KILL_AFTER" "$PODCAST_TIME_LIMIT" bun /app/harness/podcast.ts "$SITE" 2>&1 | tee "$plog"
   rc=${PIPESTATUS[0]}
   if (( rc != 0 && rc != PODCAST_EXIT_SKIPPED )); then
@@ -42,8 +45,7 @@ podcast() {
 publish_episode() {
   local elog rc=0
   elog=$(mktemp)
-  # The episode's date is the day podcast.ts started; BUILD_AT is early morning, so a run never crosses midnight.
-  if EPISODE_MADE="$(date +%F)" bash /app/docker/publish-pages.sh 2>&1 | tee "$elog"; then
+  if EPISODE_MADE="$EPISODE_DATE" bash /app/docker/publish-pages.sh 2>&1 | tee "$elog"; then
     echo "[newtab] published today's episode $(date -Is)"
   else
     rc=1

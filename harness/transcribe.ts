@@ -16,7 +16,7 @@
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { notify } from "./notify";
-import { localDate } from "./podcast";
+import { episodeDate } from "./podcast";
 import { parseEpisodeMeta } from "./podcast/feed";
 import { parseScriptLines } from "./podcast/script";
 import { type AccuracyReport, type HeardWord, renderVtt, timeLines } from "./podcast/transcript";
@@ -84,7 +84,7 @@ export async function makeTranscript(deps: TranscribeDeps): Promise<TranscribeRe
   if (!base) return { status: "skipped", reason: "TRANSCRIBE_BASE_URL is not set" };
   const workDir = env.PODCAST_WORK_DIR?.trim();
   if (!workDir) return { status: "skipped", reason: "PODCAST_WORK_DIR is not set" };
-  const date = localDate(now);
+  const date = episodeDate(env, now);
   const dir = join(siteDir, "podcast");
   const sidecarPath = join(dir, `${date}.json`);
   if (!existsSync(sidecarPath)) return { status: "skipped", reason: `no episode today (${sidecarPath})` };
@@ -140,7 +140,7 @@ if (import.meta.main) {
     const limit = process.env.TRANSCRIBE_TIME_LIMIT ?? "unknown";
     const message = `failed at ${stage} after ${((Date.now() - started) / 1000).toFixed(0)}s (step limit ${limit}): ${(err as Error).message}`;
     console.error(`[transcribe] ${message}; today's episode is live without a transcript`);
-    rmSync(join(siteDir, "podcast", `${localDate(new Date())}.vtt.part`), { force: true });
+    rmSync(join(siteDir, "podcast", `${episodeDate(process.env, new Date())}.vtt.part`), { force: true });
     await notify("The Context: today's transcript failed; the episode is live", message);
     process.exit(1);
   }
