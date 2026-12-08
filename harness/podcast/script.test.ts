@@ -25,7 +25,8 @@ test("the prompt numbers every story and carries the rules", () => {
   expect(user).toStartWith("Today is Monday, December 7.");
   expect(user).toContain('<story number="1">\n<headline>Claude Code 2.1.3 ships</headline>\n<text>Claude Code 2.1.3 ships. Anthropic fixed 12 bugs.</text>\n</story>');
   expect(user).toContain('<story number="2">');
-  expect(system).toContain("900 to 1200 words");
+  expect(system).toContain("850 to 1100 words");
+  expect(system).toContain("Never read a command, flag, file name or code aloud");
   expect(system).toContain("digits");
   expect(system).toContain("Use only facts from the edition text");
 });

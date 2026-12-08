@@ -17,8 +17,8 @@ export interface ScriptLine {
   text: string;
 }
 
-/** About 6 to 8 minutes of conversation at a relaxed speaking pace. */
-export const TARGET_WORDS = { min: 900, max: 1200 } as const;
+/** About 6 to 7.5 minutes at the TTS voices' ~150 words a minute (1,258 words ran 8:25 on 2026-12-07). */
+export const TARGET_WORDS = { min: 850, max: 1100 } as const;
 /** Room for ~1200 words of script plus the JSON around each line. */
 const MAX_OUTPUT_TOKENS = 8000;
 const TOOL_NAME = "submit_script";
@@ -55,6 +55,9 @@ const SYSTEM = `You write the script for "The Context", a short daily morning ne
 Rules:
 - Use only facts from the edition text you are given. Do not add background, history, opinions presented as fact, or any name, number, version or date that is not in that story's text.
 - Write for listening: plain spoken sentences, no lists, tables, bullet points, URLs, markdown or stage directions.
+- Never read a command, flag, file name or code aloud; say what it does instead ("a new option to add an MCP server from the web", not "claude mcp add --web"). Product and model names are fine.
+- Talk about the news, not the newsletter: never mention a teaser, a summary, a cut-off or what a source did not say. If a story lacks a figure, leave the figure out.
+- If one host asks a question, the other answers it in the next line.
 - For each story, one host leads it and the other asks the "so what" or "why it matters" question; alternate who leads. Say who reported each item, naming the source exactly as the story text names it.
 - Lead with the lead story and anything urgent (exploited bugs, security fixes), then the rest in page order, then the patch queue briefly at the end.
 - Keep version numbers and figures as digits exactly as written in the story (say 2.1.3, not "two point one point three"; 40%, not "forty percent"), but spell out magnitude letters: "$48 billion", not "$48B"; "400 thousand", not "400K".
