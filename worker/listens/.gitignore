@@ -1,0 +1,3 @@
+.wrangler/
+# Written by scripts/deploy-listens.sh with the KV namespace id filled in.
+wrangler.deploy.toml

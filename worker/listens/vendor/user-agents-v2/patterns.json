@@ -1,0 +1,3964 @@
+{
+  "source": "https://github.com/opawg/user-agents-v2",
+  "commit": "00ca90a30a6ad8e8254db8a7d0c22dfdaa077b47",
+  "fields": [
+    "name",
+    "pattern"
+  ],
+  "bots": [
+    [
+      "1PodcastAppFetcher",
+      "^1PodcastApp(Fetcher/|/[\\d.]+ \\(server;)"
+    ],
+    [
+      "7Siters Crawler",
+      "^7Siters"
+    ],
+    [
+      "AAABot - unknown bot",
+      "AAABot"
+    ],
+    [
+      "Acast Tester",
+      "^acast-tester/"
+    ],
+    [
+      "AccountingPodcastDownloader",
+      "AccountingPodcastDownloader/"
+    ],
+    [
+      "Adswizz",
+      "^AIS VirtualListener"
+    ],
+    [
+      "ma Podcast (agma) Bot",
+      "^agma/"
+    ],
+    [
+      "AhrefsBot",
+      "AhrefsBot/"
+    ],
+    [
+      "AirableBot",
+      "AirableBot-Podcast/"
+    ],
+    [
+      "Alexa Flash Briefing cache",
+      "^AmazonNewsContentService"
+    ],
+    [
+      "AliyunSecBot",
+      "AliyunSecBot"
+    ],
+    [
+      "AlignaBot",
+      "^Alignabot"
+    ],
+    [
+      "All Ears",
+      "^AllEars/"
+    ],
+    [
+      "Amazon Music Podcasts Bot",
+      "^Amazon Music Podcast"
+    ],
+    [
+      "Amazon Quick",
+      "^amazon-Quick-on-behalf"
+    ],
+    [
+      "Anchor Importer",
+      "AnchorImport"
+    ],
+    [
+      "Apple Notes share extension",
+      "^com.apple.(mobilenotes.SharingExtension|Notes.SharingExtension)/"
+    ],
+    [
+      "Apple Podcasts (Watch)",
+      "^atc/|\\(null\\) watchOS/"
+    ],
+    [
+      "Apple Podcasts automated checks",
+      "(iTMS|itunesstored|itms)"
+    ],
+    [
+      "Apple Podcasts Scout",
+      "CFNetwork/.* Scout/"
+    ],
+    [
+      "Applebot",
+      "^Applebot/"
+    ],
+    [
+      "Archive.org",
+      "archive\\.org_bot"
+    ],
+    [
+      "ART19 Transcoder",
+      "^ART19-Transcoder-"
+    ],
+    [
+      "atheerfm",
+      "^atheerfm/"
+    ],
+    [
+      "Atlas Podcast Indexer (Podcast Discovery)",
+      "^Atlas Podcast Indexer/"
+    ],
+    [
+      "atlas-transcribe",
+      "^atlas-transcribe/"
+    ],
+    [
+      "Audacy Creator Lab Hosting",
+      "^Audacy Creator Lab Hosting/"
+    ],
+    [
+      "Audioboom bot",
+      "^audioBoomBot/\\d"
+    ],
+    [
+      "AudioFetcher",
+      "AudioFetcher/\\d.*\\+http"
+    ],
+    [
+      "Audiomack",
+      "^Audiomack Podcast Processor/"
+    ],
+    [
+      "audio-sanity-check",
+      "^audio-sanity-check/"
+    ],
+    [
+      "Audioscrape",
+      " Audioscrape/"
+    ],
+    [
+      "AudioWave feed parser",
+      "^AudioWaveBot/1\\.0"
+    ],
+    [
+      "AutoHotkey",
+      "^AutoHotkey"
+    ],
+    [
+      "AwarioSmartBot",
+      "^AwarioSmartBot/"
+    ],
+    [
+      "Babbar",
+      "Barkrowler/"
+    ],
+    [
+      "Baidu",
+      "\\(ce\\.baidu\\.com"
+    ],
+    [
+      "bbot",
+      "^bbot/"
+    ],
+    [
+      "Beacon Podcast Sync",
+      "^Beacon/\\d"
+    ],
+    [
+      "Beehiiv podcast importer",
+      "^beehiiv-podcast-importer/"
+    ],
+    [
+      "British Library",
+      "^bl\\.uk_ldfc_bot"
+    ],
+    [
+      "Blubrry Migration Service",
+      "^Blubrry Migration Service"
+    ],
+    [
+      "Blubrry Crawler",
+      "^Blubrry (Podcasting|PowerPress)/\\d"
+    ],
+    [
+      "BNE Crawler",
+      "bne\\.es_bot; https://www\\.bne\\.es"
+    ],
+    [
+      "Boilpoints Pointcast",
+      "^Pointcast/"
+    ],
+    [
+      "Buck Media Monitoring",
+      "^Buck/\\d"
+    ],
+    [
+      "Bullhorn Crawler",
+      "^BullhornCrawler/"
+    ],
+    [
+      "Buzzsprout Importer",
+      "^Buzzsprout Importer"
+    ],
+    [
+      "Bytespider.*bytedance",
+      "Bytespider"
+    ],
+    [
+      "Captivate bot",
+      "^CaptivateBot/"
+    ],
+    [
+      "Cartesia.ai bot",
+      "^Cartesia\\.ai"
+    ],
+    [
+      "CastFeedValidator",
+      "^CastFeedValidator/"
+    ],
+    [
+      "castget",
+      "^castget |^castget$"
+    ],
+    [
+      "Castnews",
+      "^Castnews-Topiker/"
+    ],
+    [
+      "Castopod",
+      "Castopod/\\d"
+    ],
+    [
+      "Castro automated actions",
+      "^Tentacles, Like iTunes$"
+    ],
+    [
+      "Ceramic Terracotta Crawler",
+      "CeramicTerracotta"
+    ],
+    [
+      "Chartable",
+      "^Trackable/"
+    ],
+    [
+      "ChilloFetcher",
+      "^ChilloFetcher/"
+    ],
+    [
+      "Christianity at Scale Bot",
+      "^ChristianityAtScaleBot/"
+    ],
+    [
+      "Clark-Crawler, unknown",
+      "^clark-crawler2"
+    ],
+    [
+      "Claudebot",
+      "ClaudeBot/"
+    ],
+    [
+      "clipgenie-service-worker",
+      "^clipgenie-service-worker$"
+    ],
+    [
+      "CloudConvert",
+      "^CloudConvert"
+    ],
+    [
+      "Cloudflare SSL detector",
+      "^Cloudflare-SSLDetector"
+    ],
+    [
+      "Comscore Crawler",
+      "https://www\\.comscore\\.com"
+    ],
+    [
+      "ContentFlow",
+      "^ContentFlow/"
+    ],
+    [
+      "ConduitMCP",
+      "^ConduitMCP/"
+    ],
+    [
+      "Critical Mention",
+      "^Podcast-CriticalMention/"
+    ],
+    [
+      "Crowli",
+      " Crowli/"
+    ],
+    [
+      "curl",
+      "^curl|^libcurl/|^PycURL/| curl/"
+    ],
+    [
+      "DataforSEO",
+      "DataForSeoBot/"
+    ],
+    [
+      "Datagnion Bot",
+      "^datagnionbot"
+    ],
+    [
+      "dataprovider.com",
+      "Dataprovider\\.com"
+    ],
+    [
+      "data-pipeline-downloader",
+      "data-pipeline-downloader/"
+    ],
+    [
+      "Daum",
+      "http://cs\\.daum\\.net"
+    ],
+    [
+      "Deepcast Podcast Sync",
+      "^DeepCast/\\d.*Sync"
+    ],
+    [
+      "Deepgram",
+      "^Deepgram$"
+    ],
+    [
+      "Deezer Podcasters",
+      "^Deezer Podcasters/1\\.0"
+    ],
+    [
+      "DIFTCL-AnchorAudit",
+      "^DIFTCL-AnchorAudit/"
+    ],
+    [
+      "Digg",
+      "^Digg "
+    ],
+    [
+      "DistillPod",
+      "^DistillPod/"
+    ],
+    [
+      "dorada",
+      "support@dorada\\.co\\.uk"
+    ],
+    [
+      "DotBot",
+      "DotBot"
+    ],
+    [
+      "Downcast Bot",
+      "downcast feed consumer/"
+    ],
+    [
+      "DreamerieBot",
+      "^DreamerieBot/"
+    ],
+    [
+      "DuckDuckBot",
+      "DuckDuckBot"
+    ],
+    [
+      "DutchPodcastScraper",
+      "^DutchPodcastScraper/"
+    ],
+    [
+      "DYORfunds",
+      "^DYORfunds/"
+    ],
+    [
+      "Écrisode",
+      "^Ecrisode/"
+    ],
+    [
+      "F-Secure Riddler",
+      "^Riddler "
+    ],
+    [
+      "Facebook Bot",
+      "FacebookBot|f?acebookexternalhit/?|^podcastbot$|Facebot|facebookexternalua|^facebookplatform/|meta-external(agent|fetcher)/\\d|meta-webindexer/\\d"
+    ],
+    [
+      "Feedly",
+      "^Feedly/"
+    ],
+    [
+      "Feedspot Fetcher",
+      "https://www\\.feedspot\\.com/fs/fetcher"
+    ],
+    [
+      "Fetch Container",
+      "^fetch-container/\\d"
+    ],
+    [
+      "FlexGet",
+      "^FlexGet/"
+    ],
+    [
+      "Flipboard Proxy",
+      "FlipboardProxy/"
+    ],
+    [
+      "Freewheel Audio Processor",
+      "^Freewheel/"
+    ],
+    [
+      "Fyyd",
+      "^fyyd-poll"
+    ],
+    [
+      "Go Storage Gateway V1",
+      "^storagegw-v1-go$"
+    ],
+    [
+      "Goodpods Bot",
+      "Goodpods/\\d+\\.\\d+"
+    ],
+    [
+      "Google Adsense Bot",
+      "Mediapartners-Google"
+    ],
+    [
+      "Google AdsBot",
+      "AdsBot-Google|Google-AdWords-Express"
+    ],
+    [
+      "Google Gemini",
+      "^GoogleAgent-URLContext"
+    ],
+    [
+      "Google Lens",
+      "^Google-Lens$"
+    ],
+    [
+      "Google Podcasts Manager",
+      "Google-Podcast"
+    ],
+    [
+      "Googlebot",
+      "Googlebot/|Googlebot-Video/|Googlebot-Image/|^Feed[fF]etcher-Google|google-xrawler|^Googlebot-News|^Google-Safety$|^GoogleOther-Video/\\d"
+    ],
+    [
+      "gpt-in-mind-podcasts",
+      "^gpt-in-mind-podcasts"
+    ],
+    [
+      "GuestPrimer",
+      "^GuestPrimer/"
+    ],
+    [
+      "Gumball",
+      "^Gumball"
+    ],
+    [
+      "Headline Crawler",
+      "https://headline\\.com"
+    ],
+    [
+      "Headliner",
+      "^Headliner/.*[+ ]https://headliner\\.app$"
+    ],
+    [
+      "HTTrack website copier",
+      " HTTrack "
+    ],
+    [
+      "HubSpot Crawler",
+      "HubSpot Crawler"
+    ],
+    [
+      "Internet Archive",
+      "Archive-It;|web\\.archive\\.org"
+    ],
+    [
+      "InvisibleNetwork PodcastCheck",
+      "InvisibleNetwork-PodcastCheck/"
+    ],
+    [
+      "iono.fm feed importer",
+      "^iono/feed_importer"
+    ],
+    [
+      "iOS share menu",
+      "^SharingUIService/"
+    ],
+    [
+      "IPFS Podcasting Node",
+      "^IPFS Podcasting Node/"
+    ],
+    [
+      "Jaunt",
+      "^Jaunt/"
+    ],
+    [
+      "Jamit bot",
+      "^Jamit/1\\.0$"
+    ],
+    [
+      "kidou-downloader",
+      " kidou-downloader/"
+    ],
+    [
+      "KutPod Importer",
+      "^KutPod-Importer/"
+    ],
+    [
+      "l'Institut national de l'audiovisuel",
+      "INA dlweb"
+    ],
+    [
+      "Library and Archives Canada",
+      "LAC_IAHarvester/"
+    ],
+    [
+      "Libsyn",
+      "^Libsyn4"
+    ],
+    [
+      "libwww-perl",
+      "^libwww-perl| libwww-perl"
+    ],
+    [
+      "Lightpanda",
+      "^Lightpanda/"
+    ],
+    [
+      "LinkPreview",
+      "^LinkPreview/\\d"
+    ],
+    [
+      "LinuxGetUrl",
+      "^LinuxGetUrl/\\d"
+    ],
+    [
+      "Livelap Crawler",
+      "LivelapBot"
+    ],
+    [
+      "ListenNotes",
+      "^ListenNotes/3\\.0 \\("
+    ],
+    [
+      "llmfeed",
+      "^llmfeed/"
+    ],
+    [
+      "LTX71",
+      "^ltx71 "
+    ],
+    [
+      "lychee",
+      "^lychee/\\d"
+    ],
+    [
+      "MacOS share menu",
+      "^ShareSheetUI/"
+    ],
+    [
+      "MagellanAI",
+      "^MagellanAI/"
+    ],
+    [
+      "magic-podcast-downloader",
+      "^magic-podcast-downloader/"
+    ],
+    [
+      "MauiBot",
+      "^MauiBot"
+    ],
+    [
+      "Mastodon Bot",
+      "rb/.*Mastodon/|Mastodon/.*http\\.rb"
+    ],
+    [
+      "Fediverse Bot",
+      "^Misskey/|^CherryPick/|^Iceshrimp/|^gotosocial/"
+    ],
+    [
+      "Meow Podcast transcription bot",
+      "^MeowPodcastBot/"
+    ],
+    [
+      "Metacast Crawler",
+      "^Metacast/.* Crawler"
+    ],
+    [
+      "Metapodcast",
+      "^MetapodcastV2/"
+    ],
+    [
+      "Microsoft Bingbot",
+      "(BingPreview/|adidxbot/|[bB]ingbot/)"
+    ],
+    [
+      "Microsoft Office",
+      "ms-office; MSOffice"
+    ],
+    [
+      "Mixcloud Podcast Importer",
+      "^MixcloudPodcastImporter/"
+    ],
+    [
+      "MJ12bot",
+      ".*MJ12bot"
+    ],
+    [
+      "Mozilla Bot",
+      "^'?Mozilla(/5\\.0(\\.\\.\\.)?)?$|^\\(Mozilla/5\\.0\\)$"
+    ],
+    [
+      "MSN Bot",
+      "^msnbot/"
+    ],
+    [
+      "n8n",
+      "^n8n"
+    ],
+    [
+      "Neevabot",
+      ".*Neevabot"
+    ],
+    [
+      "Netcraft Survey Agent",
+      " NetcraftSurveyAgent/"
+    ],
+    [
+      "Newspaper",
+      "^newspaper/\\d"
+    ],
+    [
+      "NL Israel Internet Archiver",
+      "NL-Israel_IA"
+    ],
+    [
+      "Google NotebookLM",
+      "Google-NotebookLM"
+    ],
+    [
+      "NovaStream Live Importer",
+      "^NovaStreamLive/.*Import"
+    ],
+    [
+      "od·tune",
+      "^odtune/"
+    ],
+    [
+      "OgScrper",
+      "OgScrper"
+    ],
+    [
+      "OkDownload",
+      "^OkDownload/"
+    ],
+    [
+      "OmniStudio",
+      "^OmnyStudio/\\d"
+    ],
+    [
+      "Once Upon a Pod feed fetcher",
+      "^OnceUponAPod/[\\d.]+ Feed Fetcher"
+    ],
+    [
+      "OP3 Fetcher",
+      "^op3-fetcher/"
+    ],
+    [
+      "OpenAI GPTBot",
+      "GPTBot/"
+    ],
+    [
+      "OppnabolagBot",
+      "^OppnabolagBot"
+    ],
+    [
+      "Overcast feed parser",
+      "^Overcast/1\\.0 Podcast Sync"
+    ],
+    [
+      "Overcast Transcriber",
+      "^Overcast%20Transcriber/"
+    ],
+    [
+      "Owler Open Web Crawler",
+      "^Owler \\("
+    ],
+    [
+      "Pandora RSS crawler",
+      "^PandoraRSSCrawler"
+    ],
+    [
+      "PaperLi",
+      "PaperLiBot/"
+    ],
+    [
+      "parc",
+      "^parc/\\d"
+    ],
+    [
+      "PetalBot",
+      "PetalBot"
+    ],
+    [
+      "Pinecast Importer",
+      "^Pinecast/Importer"
+    ],
+    [
+      "Pingdom",
+      "^Pingdom"
+    ],
+    [
+      "PlayerFM Podcast Sync",
+      "PlayerFM/.* Podcast Sync"
+    ],
+    [
+      "PlayNext",
+      " PlayNext/|^playnext-"
+    ],
+    [
+      "PodBean Feed Reader",
+      "^PodbeanFeedReader"
+    ],
+    [
+      "Podbean Importer",
+      "^Podbean Importer"
+    ],
+    [
+      "Podbean Podcast Service",
+      "^Podbean Podcast Service"
+    ],
+    [
+      "Podcastindex.org",
+      "^Podcastindex\\.org/|\\(PodcastIndex\\.org\\)|PodcastIndexManager/|^PodcastIndex Classifier/"
+    ],
+    [
+      "Podcast de facto Standard",
+      "^PodcastStandard/"
+    ],
+    [
+      "Podcast Archiver",
+      "^Podcast%20Archiver/"
+    ],
+    [
+      "Podcast Archiver (janw)",
+      "^podcast-archiver/v\\d"
+    ],
+    [
+      "PodcastArchiver",
+      "^PodcastArchiver/"
+    ],
+    [
+      "Podcast Buzz Transcriber",
+      "^PodcastBuzzBot-Transcriber/"
+    ],
+    [
+      "Podcast Downloader",
+      "^podcast-downloader$| podcast-downloader/"
+    ],
+    [
+      "PodcastFeedAnalyzer",
+      "^PodcastFeedAnalyzer/"
+    ],
+    [
+      "PodcastFetcher",
+      "^Mozilla.* PodcastFetcher/"
+    ],
+    [
+      "Podcast Go Audio Downloader",
+      "^podcast-go-audio-downloader/"
+    ],
+    [
+      "PodcastIndexer",
+      " PodcastIndexer/\\d"
+    ],
+    [
+      "PodcastTranslator",
+      " PodcastTranslator/\\d"
+    ],
+    [
+      "Podcast Transcriber",
+      "^Podcast Transcriber \\d"
+    ],
+    [
+      "Podcastics",
+      "^Podcastics$"
+    ],
+    [
+      "Podcatcher Bot",
+      "^Podcatcher Bot 1.0"
+    ],
+    [
+      "PodcastDL",
+      "^(PodcastDL|podcastdl)/"
+    ],
+    [
+      "Podchaser Parser",
+      "^PodchaserParser/"
+    ],
+    [
+      "PodcastBulkDownloader",
+      "^PodcastBulkDownloader/"
+    ],
+    [
+      "PodcastDownloader",
+      " PodcastDownloader/"
+    ],
+    [
+      "podcast-download-worker",
+      "^podcast-download-worker/"
+    ],
+    [
+      "podcast-grabber",
+      "^podcast-grabber/"
+    ],
+    [
+      "PodcastPipeline",
+      "^PodcastPipeline/"
+    ],
+    [
+      "podcast-preflight",
+      "^podcast-preflight/"
+    ],
+    [
+      "podcast-renamer",
+      " podcast-renamer/"
+    ],
+    [
+      "podcast-shard-downloader",
+      "^podcast-shard-downloader/"
+    ],
+    [
+      "podcast-stt",
+      "^podcast-stt/"
+    ],
+    [
+      "PodcastTranscriber",
+      "PodcastTranscriber/"
+    ],
+    [
+      "PodcastWorker",
+      "^PodcastWorker/"
+    ],
+    [
+      "podcasts ai local transcribe",
+      "^podcasts-ai-local-transcribe/"
+    ],
+    [
+      "PodCloud",
+      "podCloud"
+    ],
+    [
+      "Podcorn",
+      "Podcorn/"
+    ],
+    [
+      "Podcst",
+      "^Podcst/"
+    ],
+    [
+      "PodderBot",
+      "PodderBot/"
+    ],
+    [
+      "poddl - podcast downloader",
+      "poddl - (podcast downloader|https://github.com/freshe/poddl)"
+    ],
+    [
+      "Podfollow",
+      "podfollowbot/"
+    ],
+    [
+      "Podget",
+      "^Podget$"
+    ],
+    [
+      "Podgrab",
+      "^Podgrab$"
+    ],
+    [
+      "Podhound",
+      "PodhoundBeta"
+    ],
+    [
+      "Podio Bot",
+      "^Podio/"
+    ],
+    [
+      "Podlexicon Downloader",
+      "^PodlexiconDownloader"
+    ],
+    [
+      "PodmixBot",
+      "^PodmixBot/"
+    ],
+    [
+      "Podmon Bot",
+      "^Podmonbot/"
+    ],
+    [
+      "Podnado",
+      "^Podnado/\\d+\\.\\d+"
+    ],
+    [
+      "Podnews",
+      "PodnewsBot"
+    ],
+    [
+      "Podnods Bot",
+      "(podnods-crawler|podnods)"
+    ],
+    [
+      "PodOracle",
+      "^PodOracle/"
+    ],
+    [
+      "Podplay Podcast Sync",
+      "^Podplay-Podcast-Sync/"
+    ],
+    [
+      "PodRank Downloader",
+      "^pod-rank-downloader/"
+    ],
+    [
+      "PodRecast",
+      "^PodRecast/"
+    ],
+    [
+      "Podroll Analyzer",
+      "^pdrl\\.fm "
+    ],
+    [
+      "pods3-backfill",
+      "pods3-backfill"
+    ],
+    [
+      "Podscan Bot",
+      "^PodscanBot/"
+    ],
+    [
+      "Podscribe",
+      "(^Adswizz-podscribe/|^Podscribe/)"
+    ],
+    [
+      "PodSearcher",
+      "^PodSearcher/| PodSearcher/"
+    ],
+    [
+      "PodUptime",
+      "(PodUptime|PodUptimeBot)/\\d"
+    ],
+    [
+      "Podtail RSS Crawler",
+      "/podtail\\.com"
+    ],
+    [
+      "Podtrac Feed Scanner",
+      "^Podtrac Feed Scanner|^Podtrac Network Client"
+    ],
+    [
+      "Podverse Feed Parser",
+      "^Podverse/Feed Parser"
+    ],
+    [
+      "PodvineBot",
+      "^PodvineBot/"
+    ],
+    [
+      "PostRank Bot",
+      "^PostRank/"
+    ],
+    [
+      "PodwatchPro",
+      "Podwatch-Pro Crawler"
+    ],
+    [
+      "Podzone",
+      "^Podzone/"
+    ],
+    [
+      "private-podcast-puller",
+      "private-podcast-puller"
+    ],
+    [
+      "public-episode-downloader",
+      "public-episode-downloader"
+    ],
+    [
+      "Puppeteer",
+      " HeadlessChrome/\\d"
+    ],
+    [
+      "Pyannote",
+      "^pyannoteAI"
+    ],
+    [
+      "python-requests",
+      "python-requests"
+    ],
+    [
+      "Qiniu spider",
+      "qiniu.*spider"
+    ],
+    [
+      "Radioline Stream Monitoring",
+      "^Radioline Stream Monitoring"
+    ],
+    [
+      "RadyoImporter",
+      "^RadyoImporter/"
+    ],
+    [
+      "RedCircle",
+      "RedCircle"
+    ],
+    [
+      "Reference Finder Podcast Downloader",
+      "Reference Finder Podcast Downloader"
+    ],
+    [
+      "Rephonic",
+      "^Rephonic/\\d"
+    ],
+    [
+      "Req",
+      "^req/\\d"
+    ],
+    [
+      "Ridder Bot",
+      " RidderBot/"
+    ],
+    [
+      "RSS Audio Downloader",
+      "^rss-audio-downloader/"
+    ],
+    [
+      "RSS to Telegram",
+      "^RSStT"
+    ],
+    [
+      "rssfeedfetcher",
+      "^rssfeedfetcher "
+    ],
+    [
+      "RSSRadio",
+      "^RSSRadio \\("
+    ],
+    [
+      "Rstudio",
+      "^RStudio Desktop"
+    ],
+    [
+      "Ruby Mechanize",
+      "^Mechanize|[ -]Mechanize/"
+    ],
+    [
+      "RunPod",
+      "^runpod-python/"
+    ],
+    [
+      "SB Intuitions Crawler",
+      "https://sbintuitions\\.co\\.jp"
+    ],
+    [
+      "Sciis media fetch",
+      "^sciis-media-fetch/"
+    ],
+    [
+      "Screaming Frog SEO Spider",
+      "^Screaming Frog "
+    ],
+    [
+      "SearchAtlas.com SEO Crawler",
+      "^SearchAtlas.*Crawler"
+    ],
+    [
+      "Sedgem",
+      "^Sedgem/"
+    ],
+    [
+      "SEMrushBot",
+      "SemrushBot/|^SEMrushBot$"
+    ],
+    [
+      "Serendeputy",
+      "SerendeputyBot/"
+    ],
+    [
+      "Simplecast",
+      "^Simplecast$"
+    ],
+    [
+      "SiriusXM Bot",
+      "^SiriusXM/(RSS|STT)"
+    ],
+    [
+      "Slack Bot",
+      "^Slackbot 1\\.0"
+    ],
+    [
+      "slopsearch",
+      "^slopsearch/"
+    ],
+    [
+      "Snapchat Bot",
+      "://developers\\.snap\\.com/robots"
+    ],
+    [
+      "Soundcast",
+      "^Soundcast/"
+    ],
+    [
+      "SoundMadeSeen",
+      "^SoundMadeSeen/\\d"
+    ],
+    [
+      "SoundOn Bot",
+      "^SoundOn/[\\d.]+\\s+\\(bot"
+    ],
+    [
+      "Speechmatics ASR",
+      "^Speechmatics-API/"
+    ],
+    [
+      "Speech is Cheap",
+      "speechischeap\\.com"
+    ],
+    [
+      "Spool feed poller",
+      "^PodCatcher/\\d.*Spool feed poller"
+    ],
+    [
+      "SPoRC Research Downloader",
+      "^SPoRC-Research-Downloader/"
+    ],
+    [
+      "Spotify cache service",
+      "^Spotify/1\\.0$"
+    ],
+    [
+      "spotify-rss-whisper-pipeline",
+      "^spotify-rss-whisper-pipeline/"
+    ],
+    [
+      "Static Radio Audio Analysis",
+      "^StaticRadioBot/"
+    ],
+    [
+      "SputnikTranscribe",
+      "SputnikTranscribe/"
+    ],
+    [
+      "Stitcher Bot",
+      "^StitcherBot"
+    ],
+    [
+      "Substack Content Fetcher",
+      "^SubstackContentFetch/"
+    ],
+    [
+      "SummarizeCasts",
+      "SummarizeCasts-Worker/"
+    ],
+    [
+      "SUN (sunapp.ai)",
+      "^SUN/[0-9]"
+    ],
+    [
+      "SupportingCast",
+      "^SupportingCast(/.*)?$"
+    ],
+    [
+      "swiperight-pipeline",
+      "^swiperight-pipeline/"
+    ],
+    [
+      "Taddy Podcast API",
+      "^Taddy Podcast API "
+    ],
+    [
+      "The Podcast App (Magnolia Apps) server",
+      "TPA-Server/\\d"
+    ],
+    [
+      "Timpi search crawler",
+      "Timpibot/"
+    ],
+    [
+      "Tiny Tiny RSS",
+      "^Tiny Tiny RSS/"
+    ],
+    [
+      "TrackPodcasts",
+      "TrackPodcasts/"
+    ],
+    [
+      "TranscribeServer",
+      "^TranscribeServer/\\d"
+    ],
+    [
+      "Transistor",
+      "^Transistor\\.fm/"
+    ],
+    [
+      "Trendsmap Resolver",
+      "TrendsmapResolver/"
+    ],
+    [
+      "Triton Digital Podcast Sync",
+      "^Triton Digital Podcast Sync$"
+    ],
+    [
+      "truename podcast transcriber",
+      "^truename-podcast-transcriber/"
+    ],
+    [
+      "TurnitinBot",
+      "^Turnitin \\("
+    ],
+    [
+      "Twingly Bot",
+      "Twingly Recon;"
+    ],
+    [
+      "Twitterbot",
+      "^Twitterbot"
+    ],
+    [
+      "Typhoeus",
+      "^Typhoeus"
+    ],
+    [
+      "UCast",
+      "^UCast/"
+    ],
+    [
+      "UniversalFeedParser",
+      "^UniversalFeedParser/"
+    ],
+    [
+      "Uoink",
+      "^Uoink/"
+    ],
+    [
+      "UptimeRobot",
+      "UptimeRobot/\\d"
+    ],
+    [
+      "Teeming modal podcast transcriber",
+      "^teeming-modal-podcast-transcriber/"
+    ],
+    [
+      "TelegramBot",
+      "^TelegramBot "
+    ],
+    [
+      "Transmission",
+      "^Transmission/\\d"
+    ],
+    [
+      "theTradeDesk Content Web Scraper",
+      "TTD-Content"
+    ],
+    [
+      "Vercel image optimization",
+      "^vercel-image-optimization/"
+    ],
+    [
+      "Vercel screenshot",
+      "^vercel-screenshot/"
+    ],
+    [
+      "Veritone Engine Toolkit",
+      "^veritone/engine-toolkit"
+    ],
+    [
+      "Vurbl",
+      "VurblBot"
+    ],
+    [
+      "Wget",
+      "Wget"
+    ],
+    [
+      "weborama",
+      "^weborama-fetcher"
+    ],
+    [
+      "WhisperProxy",
+      " WhisperProxy/"
+    ],
+    [
+      "Windows Crawler",
+      "^ZDM/.*Windows"
+    ],
+    [
+      "Windows PowerShell",
+      "(Windows| )PowerShell/"
+    ],
+    [
+      "WordPress",
+      "^WordPress"
+    ],
+    [
+      "wsrv.nl",
+      "https?://wsrv.nl/"
+    ],
+    [
+      "YaCy",
+      "^yacybot"
+    ],
+    [
+      "Yahoo Crawler",
+      "Yahoo! Slurp"
+    ],
+    [
+      "YandexBot",
+      "YandexBot/"
+    ],
+    [
+      "yushi-podcast-catalog",
+      "^yushi-podcast-catalog/"
+    ],
+    [
+      "Zapier",
+      "^Zapier$"
+    ],
+    [
+      "Zencast",
+      "^Zencastr/"
+    ],
+    [
+      "podwords",
+      "^podwordsbot/"
+    ],
+    [
+      "Spider",
+      "Spider/\\d.*spider\\.cloud"
+    ]
+  ],
+  "apps": [
+    [
+      "1PodcastApp",
+      "^1PodcastApp/\\d"
+    ],
+    [
+      "Abandon",
+      "Abandon/"
+    ],
+    [
+      "Acast",
+      "^Acast.+([Aa]ndroid|iOS|Darwin)"
+    ],
+    [
+      "Accompany",
+      "Accompany/"
+    ],
+    [
+      "ActiasLuna",
+      "ActiasLuna/"
+    ],
+    [
+      "ActionExtension",
+      "ActionExtension/"
+    ],
+    [
+      "Adori",
+      "^Adori(-Dev)?/"
+    ],
+    [
+      "Adori-Listen",
+      "^Adori-Listen/"
+    ],
+    [
+      "AdventureChurch",
+      "^AdventureChurch/"
+    ],
+    [
+      "Aftenposten Android app",
+      "Android AP Hermes/"
+    ],
+    [
+      "Aftenposten iOS app",
+      "iOS AP Hermes/"
+    ],
+    [
+      "Aftonbladet Android app",
+      "Android Aftonbladet Hermes/"
+    ],
+    [
+      "Aftonbladet iOS app",
+      "iOS Aftonbladet Hermes/"
+    ],
+    [
+      "Agora",
+      "^Agora/"
+    ],
+    [
+      "AhaRadio",
+      "^AhaRadio2/"
+    ],
+    [
+      "Airr",
+      "^Airr(%20Beta)?/|^Airr \\("
+    ],
+    [
+      "Airsonic",
+      "^Airsonic/"
+    ],
+    [
+      "Aisten - Podcast Transcription",
+      "^Aisten/\\d"
+    ],
+    [
+      "Alarmcast",
+      "^Alarmcast/\\d"
+    ],
+    [
+      "Alexa-enabled device",
+      "^AlexaMediaPlayer/[\\dv]|^Echo/|^AlexaService/|^Alexa Mobile Voice/|^Amazon;Echo|^AmazonAVS/|^AvsDeviceSdk/"
+    ],
+    [
+      "AlienBlue",
+      "^AlienBlue/"
+    ],
+    [
+      "All Daf",
+      "^AllDaf/\\d"
+    ],
+    [
+      "All You Can Books",
+      "AllYouCanBooks"
+    ],
+    [
+      "AllHitMusicRadio",
+      "^AllHitMusicRadio/"
+    ],
+    [
+      "All Mishnah",
+      "^AllMishna/\\d"
+    ],
+    [
+      "Aloha",
+      "^Aloha/"
+    ],
+    [
+      "Amazon Fire",
+      "^Amazon;AF"
+    ],
+    [
+      "Amazon Music",
+      "^AmazonMusic|^Harley/\\d"
+    ],
+    [
+      "Ampache",
+      "^Ampache/\\d"
+    ],
+    [
+      "AMPApp",
+      "^AMPApp/"
+    ],
+    [
+      "Anchor",
+      "^Anchor/"
+    ],
+    [
+      "AnchorFM",
+      "^AnchorFM/"
+    ],
+    [
+      "Android Browser",
+      "\\(Linux; Android \\d*; MHA-AL00 Build/HUAWEIMHA-AL00\\)"
+    ],
+    [
+      "Anghami",
+      "Anghami/|^Anghami Android|^%D8%A3%D9%86%D8%BA%D8%A7%D9%85%D9%8A/"
+    ],
+    [
+      "AntennaPod",
+      "(^AntennaPod/|^de\\.danoeh\\.antennapod/|antenna/.*CFNetwork)"
+    ],
+    [
+      "Anybox",
+      "^Anybox/"
+    ],
+    [
+      "Anytime Podcast Player",
+      "^Anytime/.*amugofjava"
+    ],
+    [
+      "APK Downloader",
+      "^APKXDL"
+    ],
+    [
+      "Apollo",
+      "^Apollo/|Apollo Podcasts \\(android\\)"
+    ],
+    [
+      "Apple AirPlay",
+      "^AirPlay/\\d.*MFi_AirPlay_Device"
+    ],
+    [
+      "Apple HomePod",
+      "^AirPodcasts/\\d"
+    ],
+    [
+      "Apple iMessage",
+      "^MessagesViewService/|^Messages/|^Messages Share Extension/|^MessagesNotificationExtension/"
+    ],
+    [
+      "Apple Mail",
+      "^Mail/"
+    ],
+    [
+      "Apple News",
+      "AppleNews/"
+    ],
+    [
+      "Apple Podcasts",
+      "^Podcasts/.*|^Balados/|^Podcasti/|^Podcastit/|^Podcasturi/|^Podcasty/|^Podcast’ler/|^Podcast%E2%80%99ler/|^Podkaster/|^Podcaster/.*\\(.*\\)|^Podcastok/|^Подкасти/|^Подкасты/|^פודקאסטים/|^البودكاست/|^पॉडकास्ट/|^พ็อดคาสท์/|^播客/|^팟캐스트/|ポッドキャスト/|^%D8%A7%D9%84%D8%A8%D9%88%D8%AF%D9%83%D8%A7%D8%B3%D8%AA/|^%D0%9F%D0%BE%D0%B4%D0%BA%D0%B0%D1%81%D1%82%D1%8B/|^%D0%9F%D0%BE%D0%B4%D0%BA%D0%B0%D1%81%D1%82%D0%B8/|^Podcastok/|^%D7%A4%D7%95%D7%93%D7%A7%D7%90%D7%A1%D7%98%D7%99%D7%9D/|^%ED%8C%9F%EC%BA%90%EC%8A%A4%ED%8A%B8/|^%D8%A7%D9%95%D8%B3%D9%85%D8%B9%D9%84%D9%8A/|^Podcaster/\\d|^%E6%92%AD%E5%AE%A2/|^%E3%83%9D%E3%83%83%E3%83%89%E3%82%AD%E3%83%A3%E3%82%B9%E3%83%88/|^Podcast/|^%E0%B8%9E%E0%B9%87%E0%B8%AD%E0%B8%94%E0%B8%84%E0%B8%B2%E0%B8%AA%E0%B8%97%E0%B9%8C/\\d|%D0%9F%D0%BE%D0%B4%D0%BA%D0%B0%D1%81%D1%82%D1%82%D0%B0%D1%80/\\d|^%E0%A4%AA%E0%A5%89%E0%A4%A1%E0%A4%95%E0%A4%BE%E0%A4%B8%E0%A5%8D%E0%A4%9F/\\d"
+    ],
+    [
+      "Apple Reminders",
+      "^Recordatorios/"
+    ],
+    [
+      "Apple TV",
+      "^(TV|com.apple.tv|TVWatchList)/\\d.*AMS/"
+    ],
+    [
+      "Arabian Business",
+      "^Arabian%20Business/\\d"
+    ],
+    [
+      "ARD Audiothek",
+      "^ARD Audiothek|^ARD%20Audiothek/|^ARD-Audiothek"
+    ],
+    [
+      "ARD Sounds",
+      "^ARD Sounds|^ARD%20Sounds|^ARD-Sounds"
+    ],
+    [
+      "Arte Radio",
+      "^arteradio/"
+    ],
+    [
+      "Arvocast",
+      "^Arvocast/"
+    ],
+    [
+      "Askoyvaringen iOS app",
+      "iOS Askoyvaringen Hermes/"
+    ],
+    [
+      "Audacious",
+      "^Audacious"
+    ],
+    [
+      "Audacy",
+      "^Radio\\.com/|^Audacy \\d"
+    ],
+    [
+      "Audials",
+      "^com\\.audials(\\.paid)?/"
+    ],
+    [
+      "Audible",
+      "(^com\\.audible\\.playersdk\\.player|^Audible,|^Audible.*Darwin)"
+    ],
+    [
+      "Audio",
+      "^Audio/"
+    ],
+    [
+      "Audio Now",
+      "^Android_AudioNow"
+    ],
+    [
+      "audiobookshelf",
+      "^audiobookshelf"
+    ],
+    [
+      "AudioWave",
+      "(^AudioWave/1|^AudioWave iOS)"
+    ],
+    [
+      "Audirvāna Studio",
+      "Audirv%C4%81na%20Studio/\\d"
+    ],
+    [
+      "Aural",
+      "^Aural/"
+    ],
+    [
+      "Aurio",
+      "^Aurio/\\d"
+    ],
+    [
+      "Aurora",
+      "^Aurora/"
+    ],
+    [
+      "Autopod",
+      "^Autopod/"
+    ],
+    [
+      "avassetReader",
+      "^avassetReader/"
+    ],
+    [
+      "avopodo",
+      "^avopodo/"
+    ],
+    [
+      "AVPlay",
+      "^AVPlay/"
+    ],
+    [
+      "Awasu",
+      "^Awasu/"
+    ],
+    [
+      "Azul",
+      "^Azul/"
+    ],
+    [
+      "Babbel",
+      "^Babbel/\\d"
+    ],
+    [
+      "BaladoQuebec",
+      "^BaladoQuebec/"
+    ],
+    [
+      "Banter",
+      "^Banter/|^banter-beta/"
+    ],
+    [
+      "Barabbas Road Church",
+      "^Barabbas Road Church/"
+    ],
+    [
+      "BashPodder",
+      "^BashPodder"
+    ],
+    [
+      "BBC iPlayer",
+      "^BBCiPlayer/"
+    ],
+    [
+      "BBC iPlayer Radio",
+      "BBCiPlayerRadio/"
+    ],
+    [
+      "BBC Sounds",
+      "BBC%20Sounds/"
+    ],
+    [
+      "Bear",
+      "^Bear/"
+    ],
+    [
+      "Behind the Knife",
+      "^BehindTheKnife/\\d"
+    ],
+    [
+      "Bergens Tidende Android app",
+      "Android BT Hermes/"
+    ],
+    [
+      "Bergens Tidende iOS app",
+      "iOS BT Hermes/"
+    ],
+    [
+      "BetterCast",
+      "^BetterCast/"
+    ],
+    [
+      "BeyondPod",
+      "; BeyondPod"
+    ],
+    [
+      "bgwnr",
+      "^bgwnr/"
+    ],
+    [
+      "Bible",
+      "^Bible/"
+    ],
+    [
+      "Bitcast",
+      "^Bitcast(\\.fm)?/|^bitcast 4 reel/|^bitcastbitcast/"
+    ],
+    [
+      "Bitly",
+      "^Bitly/"
+    ],
+    [
+      "BizCoachPal",
+      "^BizCoachPal/"
+    ],
+    [
+      "BMR",
+      "^BMR/"
+    ],
+    [
+      "Bolt",
+      "^Bolt/"
+    ],
+    [
+      "Bookmobile",
+      "^Bookmobile/"
+    ],
+    [
+      "Bookself",
+      "^Bookself/"
+    ],
+    [
+      "Boom",
+      "^Boom/"
+    ],
+    [
+      "Boomplay",
+      "^Boomplay( Lite)?/\\d"
+    ],
+    [
+      "Bose SoundTouch",
+      "^Bose/"
+    ],
+    [
+      "bPod",
+      "^bPod$"
+    ],
+    [
+      "Breaker",
+      "^Breaker/"
+    ],
+    [
+      "Breez",
+      "^breez/"
+    ],
+    [
+      "BrewApp",
+      "^BrewApp/"
+    ],
+    [
+      "Brink",
+      "^Brink/"
+    ],
+    [
+      "Broadcast",
+      "^Broadcast/"
+    ],
+    [
+      "Broadway Podcast Network",
+      "BroadwayPodcastNetwork/iOS"
+    ],
+    [
+      "Browser",
+      "^Browser/"
+    ],
+    [
+      "Browser iOS",
+      "^browser_ios/"
+    ],
+    [
+      "BrowserPlus",
+      "^BrowserPlus/"
+    ],
+    [
+      "Bullhorn",
+      "^Bullhorn(/.*)?$|^Bullhorn \\("
+    ],
+    [
+      "Bygdanytt iOS app",
+      "iOS Bygdanytt Hermes/"
+    ],
+    [
+      "Cadence",
+      "^Cadence/"
+    ],
+    [
+      "CampfireFM",
+      "^Campfire(FM)?/"
+    ],
+    [
+      "Canvas",
+      "^Canvas/"
+    ],
+    [
+      "Capital",
+      "^Capital/"
+    ],
+    [
+      "capsule.fm",
+      "^capsule\\.fm/|^capsule-android"
+    ],
+    [
+      "Car Curious",
+      "^CarCurious/"
+    ],
+    [
+      "Cast",
+      "^Cast/"
+    ],
+    [
+      "Castamatic",
+      "^Castamatic/"
+    ],
+    [
+      "Castaway",
+      "^Castaway/"
+    ],
+    [
+      "CastBox",
+      "^Cast[Bb]ox|^fm\\.castbox\\."
+    ],
+    [
+      "Casterbate",
+      "^Casterbate/"
+    ],
+    [
+      "castero",
+      "^castero \\d"
+    ],
+    [
+      "Castria",
+      "^Castria/\\d"
+    ],
+    [
+      "Castro",
+      "^Castro[/ ]"
+    ],
+    [
+      "Casts",
+      "^Casts/"
+    ],
+    [
+      "CCGF",
+      "^CCGF/"
+    ],
+    [
+      "CEBrowser",
+      "^CEBrowser/"
+    ],
+    [
+      "Static Radio",
+      "^StaticRadio/"
+    ],
+    [
+      "České Podcasty",
+      "^cz\\.ceskeappky\\.podcasty"
+    ],
+    [
+      "CFC",
+      "^CFC/"
+    ],
+    [
+      "CHCLeaders",
+      "^CHCLeaders/"
+    ],
+    [
+      "Childress",
+      "^Childress/"
+    ],
+    [
+      "Chillo",
+      "^Chillo/\\d"
+    ],
+    [
+      "chorus",
+      "^chorus/"
+    ],
+    [
+      "Christian Life Austin",
+      "^Christian Life Austin/"
+    ],
+    [
+      "Chromecast device",
+      "CrKey/|\\(CrKey |^Google;Chromecast"
+    ],
+    [
+      "ChurchLink",
+      "^ChurchLink/"
+    ],
+    [
+      "Cinemo Infotainment System",
+      "^Cinemo/\\d| Cinemo/\\d"
+    ],
+    [
+      "Clammr",
+      "^Clammr/"
+    ],
+    [
+      "Claro música radio",
+      "^Claro Musica iOS/\\d"
+    ],
+    [
+      "Cliamp",
+      "^cliamp/"
+    ],
+    [
+      "Client",
+      "^Client/"
+    ],
+    [
+      "Clementine Music Player",
+      "^Clementine "
+    ],
+    [
+      "Club",
+      "^Club/"
+    ],
+    [
+      "CoGS (Apple II card)",
+      "^CoGS/"
+    ],
+    [
+      "Commotion",
+      "^Commotion/"
+    ],
+    [
+      "Cooler",
+      "^CoolerFM/"
+    ],
+    [
+      "Copied",
+      "^Copied/"
+    ],
+    [
+      "CoreDataPlayerSample",
+      "^CoreDataPlayerSample/"
+    ],
+    [
+      "Corefeed",
+      "^Corefeed/"
+    ],
+    [
+      "Corriere della Sera",
+      "^Corriere della Sera/\\d"
+    ],
+    [
+      "Cosmicast",
+      "^Cosmicast/"
+    ],
+    [
+      "CPod",
+      "CPod/"
+    ],
+    [
+      "Crosspoint City Church",
+      "^Crosspoint City Church/"
+    ],
+    [
+      "Crosspointe",
+      "^Crosspointe/"
+    ],
+    [
+      "CrossPreach",
+      "^CrossPreach/"
+    ],
+    [
+      "Damus",
+      "^damus|%D8%AF%D8%A7%D9%85%D9%8F%D8%B3|%E8%BE%BE%E6%91%A9/"
+    ],
+    [
+      "DAN Podcast App",
+      "^DAN Podcast/\\d"
+    ],
+    [
+      "DataDogApp",
+      "^DataDogApp/"
+    ],
+    [
+      "DaumWebtoon",
+      "^DaumWebtoon/"
+    ],
+    [
+      "De Standaard",
+      "be\\.standaard\\.audio|^DS%20Podcast/"
+    ],
+    [
+      "Deezer",
+      "(^Deezer/|^DeezerJukebox/|^Deezer.*Electron)"
+    ],
+    [
+      "Delve",
+      "^Delve/"
+    ],
+    [
+      "DevCasts",
+      "^devcasts/.*CFNetwork"
+    ],
+    [
+      "Dlf Audiothek",
+      "^DlfAudiothek/|^Dlf Audiothek"
+    ],
+    [
+      "DManager",
+      "^DManager/"
+    ],
+    [
+      "Documents",
+      "^Documents/"
+    ],
+    [
+      "DoggCatcher",
+      "DoggCatcher"
+    ],
+    [
+      "DolphiniPad",
+      "^Dolphini(Pad|Phone)/"
+    ],
+    [
+      "Dosis Diaria",
+      "^Dosis Diaria/\\d"
+    ],
+    [
+      "doubleTwist CloudPlayer",
+      "^doubleTwist CloudPlayer"
+    ],
+    [
+      "Doughnut",
+      "^Doughnut/"
+    ],
+    [
+      "Downcast",
+      "Downcast/"
+    ],
+    [
+      "Downie",
+      "^Downie/"
+    ],
+    [
+      "DownloadAll",
+      "^DownloadAll/"
+    ],
+    [
+      "Downloader",
+      "^Downloader/"
+    ],
+    [
+      "DownloaderLite",
+      "^DownloaderLite/"
+    ],
+    [
+      "DownloaderSound",
+      "^DownloaderSound/"
+    ],
+    [
+      "Download Shuttle",
+      "^Download Shuttle/"
+    ],
+    [
+      "DownloadPro",
+      "^DownloadPro/"
+    ],
+    [
+      "Downloads",
+      "^Downloads/"
+    ],
+    [
+      "DownMan",
+      "^DownMan/"
+    ],
+    [
+      "DowntonAppy",
+      "^DowntonAppy/"
+    ],
+    [
+      "Dreamerie",
+      "^Dreamerie/"
+    ],
+    [
+      "DriveCast",
+      "^DriveCast/"
+    ],
+    [
+      "DRN1",
+      "^DRN1;"
+    ],
+    [
+      "DroolRadio",
+      "^DroolRadio/"
+    ],
+    [
+      "Dynamo",
+      "^Dynamo/"
+    ],
+    [
+      "E24 Android app",
+      "Android E24 Hermes/"
+    ],
+    [
+      "E24 iOS app",
+      "iOS E24 Hermes/"
+    ],
+    [
+      "Earbud",
+      "^Earbud/"
+    ],
+    [
+      "Earmark",
+      "^Earmark/"
+    ],
+    [
+      "Earsay",
+      "^[Ee]arsay/"
+    ],
+    [
+      "Earshot",
+      "^Earshot/"
+    ],
+    [
+      "EasyGet",
+      "^EasyGet/"
+    ],
+    [
+      "Economist Espresso",
+      "^TheEconomist-Darwin-"
+    ],
+    [
+      "Elevation Health",
+      "^Elevation_Health/"
+    ],
+    [
+      "ELLE écoute",
+      "^ELLE-Ecoute/"
+    ],
+    [
+      "EMAudioPlayer",
+      "^EMAudioPlayer "
+    ],
+    [
+      "Emacs",
+      "^URL/Emacs "
+    ],
+    [
+      "Encounter",
+      "^Encounter/"
+    ],
+    [
+      "EpisodeFever",
+      "^EpisodeFever/"
+    ],
+    [
+      "EQu",
+      "^EQu/"
+    ],
+    [
+      "Escapepod",
+      "^Escapepod/"
+    ],
+    [
+      "EvanApp",
+      "^EvanApp/"
+    ],
+    [
+      "Everand",
+      "^Everand/\\d|^everand-android/"
+    ],
+    [
+      "Expo",
+      "^Expo/"
+    ],
+    [
+      "ExtDownloader",
+      "^ExtDownloader/"
+    ],
+    [
+      "ExtraCloud",
+      "^ExtraCloud/"
+    ],
+    [
+      "Facebook",
+      "(iPhone|iPad).* \\[FBAN|iOS/Facebook|^FB4A/Facebook|^facebook-mobile/|^Facebook/|^\\[FBAN/|  MetaIAB| IABMV/"
+    ],
+    [
+      "faidr",
+      "^CFR%20Plus/"
+    ],
+    [
+      "FaithPlay",
+      "^FaithPlay FaithPlay/"
+    ],
+    [
+      "Fallound",
+      "^Fallound/"
+    ],
+    [
+      "FancyMusic",
+      "^FancyMusic/"
+    ],
+    [
+      "Fathom",
+      "^Fathom/"
+    ],
+    [
+      "Feeder",
+      "^Feeder/"
+    ],
+    [
+      "FeedFlow",
+      "^FeedFlow/"
+    ],
+    [
+      "Feedly",
+      "^feedly/"
+    ],
+    [
+      "FeedStation",
+      "^FeedStation/\\d"
+    ],
+    [
+      "Fellowship Bible Church Topeka",
+      "^Fellowship Bible Church Topeka/"
+    ],
+    [
+      "Filebox",
+      "^Filebox/"
+    ],
+    [
+      "FileBrowser",
+      "^FileBrowser/"
+    ],
+    [
+      "Filer",
+      "^Filer/"
+    ],
+    [
+      "Files",
+      "^Files/"
+    ],
+    [
+      "FilesPro",
+      "^FilesPro/"
+    ],
+    [
+      "Fili",
+      "^Fili/"
+    ],
+    [
+      "Flash",
+      "(^MAC |^WIN )"
+    ],
+    [
+      "Flipboard",
+      " Flipboard/"
+    ],
+    [
+      "Flux Entertainment Center",
+      "^Flux Entertainment Center/"
+    ],
+    [
+      "folkebladet.no",
+      "^folkebladet\\.no/"
+    ],
+    [
+      "FocusPodcast",
+      "^FocusPodcast_"
+    ],
+    [
+      "foobar2000",
+      "^foobar2000/"
+    ],
+    [
+      "Fountain",
+      "^Fountain|^fountainapp/\\d"
+    ],
+    [
+      "Free Download Manager",
+      "^FDM/|^FDM \\d"
+    ],
+    [
+      "FreeMP3MusicDownload",
+      "^FreeMP3MusicDownload/"
+    ],
+    [
+      "freemusic",
+      "^freemusic/"
+    ],
+    [
+      "FreeMusicDownloadPro",
+      "^FreeMusicDownloadPro/"
+    ],
+    [
+      "FreeMusicPlusFree",
+      "^FreeMusicPlusFree/"
+    ],
+    [
+      "Fréquence Plus",
+      "^FrequencePlus/"
+    ],
+    [
+      "Gaana",
+      "^GaanaAndroid-|^Gaana-iOS|^Gaana/"
+    ],
+    [
+      "Garmin fenix",
+      "^Garmin fenix "
+    ],
+    [
+      "Garmin Forerunner",
+      "^Garmin Forerunner"
+    ],
+    [
+      "Garmin tactix",
+      "^Garmin tactix"
+    ],
+    [
+      "Garmin Venu",
+      "^Garmin Venu "
+    ],
+    [
+      "Garmin Vivoactive",
+      "^Garmin v"
+    ],
+    [
+      "GBEngine",
+      "^GBEngine/"
+    ],
+    [
+      "Gertrude Podcasts",
+      "^Gertrude%20Podcasts/"
+    ],
+    [
+      "GMB Show",
+      "^GMB Show/"
+    ],
+    [
+      "Godcaster",
+      "^Godcaster"
+    ],
+    [
+      "Godster",
+      "^Godster/"
+    ],
+    [
+      "GoldenPod",
+      "^GoldenPod/"
+    ],
+    [
+      "GoLoud",
+      "^GoLoud/"
+    ],
+    [
+      "Goodpods",
+      "Goodpods\\.|^[Gg]oodpods/"
+    ],
+    [
+      "GoodReader",
+      "^GoodReader(4|IPad)?/"
+    ],
+    [
+      "Google Assistant",
+      "^Google-Speech-Actions"
+    ],
+    [
+      "Google Nest Hub",
+      "(Fuchsia).* CrKey/"
+    ],
+    [
+      "Google Podcasts",
+      "(GoogleChirp|^GooglePodcasts/|^Podcasts$|GSA/)"
+    ],
+    [
+      "gPodder",
+      "^gPodder/|^gpodder\\.net|gpodder"
+    ],
+    [
+      "Grace Community Church - Texas",
+      "^Grace%20Community%20Church%20-%20Texas/"
+    ],
+    [
+      "Grace Evangelical Covenant Church",
+      "^Grace%20Evangelical%20Covenant%20Church/"
+    ],
+    [
+      "Gretale",
+      "^Gretale/"
+    ],
+    [
+      "GroupMe",
+      "^GroupMe/"
+    ],
+    [
+      "Guardian",
+      "^Guardian-iOSLive/|GuardianAndroidApp/|^Guardian Podcast"
+    ],
+    [
+      "Guacamole",
+      "^Guacamole/"
+    ],
+    [
+      "GrabRadioWorld",
+      "^GrabRadioWorld/"
+    ],
+    [
+      "HalfTunes",
+      "^HalfTunes/"
+    ],
+    [
+      "Hammel",
+      "^Hammel/"
+    ],
+    [
+      "HardCast",
+      "^HardCast/"
+    ],
+    [
+      "Hark Audio",
+      "^Hark/"
+    ],
+    [
+      "Headliner",
+      "^Headliner/.*\\(Headliner-.*\\+https://www\\.headliner\\.app\\)$"
+    ],
+    [
+      "Heard.FM",
+      "^Heard\\.FM\\s*/"
+    ],
+    [
+      "Herd",
+      "^Herd/"
+    ],
+    [
+      "HermesPod",
+      "hermespod\\.com/"
+    ],
+    [
+      "HiCast",
+      "^HiCast/"
+    ],
+    [
+      "Highly",
+      "^Highly/"
+    ],
+    [
+      "Himalaya",
+      "^Himalaya(_test)?/"
+    ],
+    [
+      "HopeChurchCleburne",
+      "^HopeChurchCleburne/"
+    ],
+    [
+      "Horse Radio Network",
+      "^HRN/"
+    ],
+    [
+      "Hubbard Radio",
+      "HubbardApp/"
+    ],
+    [
+      "Hubhopper",
+      "^Hubhopper$"
+    ],
+    [
+      "Hyper",
+      "^Hyper/"
+    ],
+    [
+      "HyperCatcher",
+      "^HyperCatcher"
+    ],
+    [
+      "iBuilder",
+      "^iBuilder/"
+    ],
+    [
+      "iCatcher",
+      "^i[Cc]atcher|\\(iCatcher"
+    ],
+    [
+      "IDEngineering",
+      "^com\\.IDEngineering\\.[A-Za-z0-9.]+"
+    ],
+    [
+      "iDL",
+      "^iDL/"
+    ],
+    [
+      "iDownloader",
+      "IDownloaderApps4StarsFree/|^IDownloaderFree_Apps4Stars/|^iDownloader"
+    ],
+    [
+      "iDownloadsAppPlus",
+      "^iDownloadsAppPlus/"
+    ],
+    [
+      "iFeedTouch",
+      "^iFeedTouch/"
+    ],
+    [
+      "Iframely",
+      "Iframely/"
+    ],
+    [
+      "IFTTT",
+      "^IFTTT/"
+    ],
+    [
+      "iHeartRadio",
+      "^iHeartRadio/|^iHeartPodcasts/|^iHeart/"
+    ],
+    [
+      "iHorror",
+      "^iHorror/"
+    ],
+    [
+      "InCast",
+      "^InCast/"
+    ],
+    [
+      "Insomniac Radio",
+      "^Insomniac-Radio/"
+    ],
+    [
+      "Instacast",
+      "^Instacast Instacast/|^Instacast/"
+    ],
+    [
+      "InstacastPlus",
+      "^InstacastPlus/\\d"
+    ],
+    [
+      "Instagram",
+      "^Instagram/|Mobile/.* Instagram"
+    ],
+    [
+      "Internazionale",
+      "^Internazionale App for (Android|iOS)/"
+    ],
+    [
+      "iOnGreenville",
+      "^iOnGreenville/"
+    ],
+    [
+      "IOSAudiobooks",
+      "^IOSAudiobooks/"
+    ],
+    [
+      "IPF",
+      "^IPF/"
+    ],
+    [
+      "iPlay",
+      "^iPlay/"
+    ],
+    [
+      "isitgood",
+      "^isitgood/"
+    ],
+    [
+      "iTunes",
+      "^iTunesU?[/-]"
+    ],
+    [
+      "ITV News",
+      "^com\\.itv\\.itvnewsapp/\\d"
+    ],
+    [
+      "iVoox",
+      "^[iI][Vv]oox"
+    ],
+    [
+      "iWeb",
+      "^iWeb/"
+    ],
+    [
+      "Jabbercast",
+      "^Jabbercast/"
+    ],
+    [
+      "Jam",
+      "^Jam/\\d.*listentojam"
+    ],
+    [
+      "Jamit",
+      "^Jamit$"
+    ],
+    [
+      "JamxFeeds",
+      "^JamxFeeds/"
+    ],
+    [
+      "Jimcast",
+      "^Jimcast/"
+    ],
+    [
+      "JioSaavn",
+      "(^com\\.jio\\.media\\.jiobeats|^com\\.saavn\\.android|^[sS]aavn)"
+    ],
+    [
+      "JRiver Media Center",
+      "J\\. River Internet Reader"
+    ],
+    [
+      "Juice",
+      "^Juice/"
+    ],
+    [
+      "Kajabi",
+      " Kajabi|KajabiPodcast"
+    ],
+    [
+      "KakaoTalk",
+      "^KakaoTalk/"
+    ],
+    [
+      "KaoticRadio.com",
+      "^KaoticRadio\\.com/"
+    ],
+    [
+      "Kasts",
+      "^Kasts/|^kasts "
+    ],
+    [
+      "KERA Public Media App",
+      "^KERAPublicRadioApp/\\d"
+    ],
+    [
+      "Kids Listen",
+      "^Kids(%20| )Listen/"
+    ],
+    [
+      "KidsPod",
+      "^KidspodMobileClient/|^KidsPod/"
+    ],
+    [
+      "KKBOX",
+      "^KKBOX/"
+    ],
+    [
+      "Kloudie",
+      "^Kloudie/"
+    ],
+    [
+      "Knomad",
+      "^Knomad/"
+    ],
+    [
+      "Kodi",
+      "^Kodi/"
+    ],
+    [
+      "KREAFUNK",
+      "^KREAFUNK/"
+    ],
+    [
+      "labs",
+      "^labs/"
+    ],
+    [
+      "Lattercast",
+      "^Lattercast(/|%20Watch%20App/)\\d"
+    ],
+    [
+      "Laughable",
+      "^Laughable.+iOS|^Laughable/"
+    ],
+    [
+      "LesEchos",
+      "^lesechos/"
+    ],
+    [
+      "Le Monde",
+      "^AEC/"
+    ],
+    [
+      "LeParisien",
+      "^leparisien/"
+    ],
+    [
+      "Leaf",
+      "^Leaf/"
+    ],
+    [
+      "Les Indés Radios",
+      "(^lesindesradios$|^lesindesradios/)"
+    ],
+    [
+      "LG Player",
+      "LG Player"
+    ],
+    [
+      "LG webOS TV",
+      "Web0S; Linux/SmartTV.*WebAppManager"
+    ],
+    [
+      "LifeEssentials",
+      "^Life(%20)?Essentials(App)?/"
+    ],
+    [
+      "lifegateburleson",
+      "^lifegateburleson/"
+    ],
+    [
+      "Life Radio",
+      "^life-radio-konsole-app-android"
+    ],
+    [
+      "LinkedIn",
+      "AppleWebKit.+\\[LinkedInApp\\]|^LinkedIn/"
+    ],
+    [
+      "Lisny",
+      "Lisny"
+    ],
+    [
+      "Listen",
+      "^Listen(( |%20)App)?/"
+    ],
+    [
+      "Liulo",
+      "^Liulo/"
+    ],
+    [
+      "Listen5",
+      "Listen5"
+    ],
+    [
+      "Livio Radio",
+      "^Livio Radio/"
+    ],
+    [
+      "Luminary",
+      "^Luminary(Preprod)?/|^luminary\\.next/"
+    ],
+    [
+      "Lysten",
+      "^Lysten/\\d"
+    ],
+    [
+      "MacJournal",
+      "^MacJournal/"
+    ],
+    [
+      "Majelan",
+      "^MajelanApp"
+    ],
+    [
+      "Mame Cast",
+      "^Mame%20Cast/"
+    ],
+    [
+      "MaxTubePro",
+      "^MaxTubePro/"
+    ],
+    [
+      "Meadowbrook Church",
+      "^Meadowbrook Church/"
+    ],
+    [
+      "MediaMonkey",
+      "^MediaMonkey"
+    ],
+    [
+      "Mediatap",
+      "^Mediatap/"
+    ],
+    [
+      "Megaphone",
+      "^Megaphone\\.fm"
+    ],
+    [
+      "MegaSeg",
+      "^MegaSeg/\\d"
+    ],
+    [
+      "Melo",
+      "^Melo/"
+    ],
+    [
+      "Menucast",
+      "^Menucast/"
+    ],
+    [
+      "Message+",
+      "^Message\\+/"
+    ],
+    [
+      "Messenger",
+      "^Messenger/"
+    ],
+    [
+      "Metacast",
+      "^Metacast/| \\+metacast\\.app"
+    ],
+    [
+      "Micropod",
+      "^Micropod/"
+    ],
+    [
+      "Microsoft Outlook",
+      "^Outlook-Android/|^Microsoft Office/.*?Microsoft Outlook"
+    ],
+    [
+      "Microsoft Xbox",
+      "^microsoft;xbox_"
+    ],
+    [
+      "Mimir",
+      "^Mimir(-macOS|-iOS)?/"
+    ],
+    [
+      "Miro",
+      "^Miro/.+Windows"
+    ],
+    [
+      "Mixcloud",
+      "^Mixcloud/"
+    ],
+    [
+      "MixerBox",
+      "^MixerBox((%20| )Pro)?/"
+    ],
+    [
+      "MobileApp",
+      "^MobileApp/"
+    ],
+    [
+      "MobileSMS",
+      "^MobileSMS/"
+    ],
+    [
+      "MoonFM",
+      "^Moon ?FM/"
+    ],
+    [
+      "mowPod",
+      "^mowPod/"
+    ],
+    [
+      "MPlayer",
+      "^MPlayer \\d"
+    ],
+    [
+      "mpv",
+      "^mpv 0\\.|^libmpv$"
+    ],
+    [
+      "MusicBee",
+      "^MusicBee"
+    ],
+    [
+      "Music Download App",
+      "^Music%20Download/"
+    ],
+    [
+      "MusiPro",
+      "^MusiPro/\\d"
+    ],
+    [
+      "MyTuner",
+      "^myTuner Radio app/|^myTuner%20Radio%20app/|^mytuner_podcasts_androidplayer/|^MyTuner-|^my[tT]uner$|^myTuneriOS%20Free/|^myTuner( |%20)Podcasts/\\d|^myTuneriOS Free/\\d|^myTuneriOS/\\d"
+    ],
+    [
+      "Nabd Pulse",
+      "^(com.waveline.nabd|Nabd)/\\d"
+    ],
+    [
+      "NetNewsWire",
+      "^NetNewsWire"
+    ],
+    [
+      "Neuecast",
+      "^Neuecast/"
+    ],
+    [
+      "Newsboat",
+      "^Newsboat/"
+    ],
+    [
+      "Newsly",
+      "^Newsly"
+    ],
+    [
+      "Noice",
+      "^Noice/"
+    ],
+    [
+      "Nos",
+      "^Nos|Nos%20Staging|Nos%20Dev/"
+    ],
+    [
+      "NPR",
+      "^NPR/|^NPR%20One/|^NPROneAndroid|nprone_android/"
+    ],
+    [
+      "NRC Audio",
+      "^NRC( |%20)Audio/"
+    ],
+    [
+      "NRC",
+      "nl\\.nrc\\.nrcapp|^NRC-Nieuws/|com\\.twipemobile\\.nrc"
+    ],
+    [
+      "Once Upon a Pod",
+      "^OnceUponAPod/"
+    ],
+    [
+      "OpenStream",
+      "^OpenStream/\\d"
+    ],
+    [
+      "Outcast",
+      "^Outcast[/ ]"
+    ],
+    [
+      "Overcast",
+      "^Overcast/|^Overcast.*Apple Watch|^Overcast Player |^Watch/\\d+ CFNetwork/"
+    ],
+    [
+      "Overhaul",
+      "^Podcast Overhaul/|^Overhaul FM/"
+    ],
+    [
+      "Palco MP3",
+      "^Palco MP3"
+    ],
+    [
+      "Pandora",
+      "(^Pandora/| Pandora/)"
+    ],
+    [
+      "Parasocial",
+      "^Parasocial/"
+    ],
+    [
+      "Parler",
+      "^Parler( Staging)?/"
+    ],
+    [
+      "Patreon",
+      "^Patreon/"
+    ],
+    [
+      "PeaCast",
+      "^PeaCast/"
+    ],
+    [
+      "Pelevo",
+      "^Pelevo/"
+    ],
+    [
+      "phonostar Radio-App",
+      "^phonostar-Player/\\d"
+    ],
+    [
+      "Pinepods",
+      "^Pinepods/"
+    ],
+    [
+      "Playapod",
+      "^Playapod"
+    ],
+    [
+      "PlaydioCast Podcast Radio",
+      "^PlaydioCast/"
+    ],
+    [
+      "Player FM",
+      "^Player FM|^Player%20FM|^Alpha%20PlayerFM/"
+    ],
+    [
+      "Pocket Casts",
+      "^Pocket Casts|^Pocket%20Casts|^PocketCasts/|^Shifty Jelly Pocket Casts| PocketCasts/\\d"
+    ],
+    [
+      "Podbay",
+      "^Podbay/"
+    ],
+    [
+      "Podbean",
+      "^Podbean/"
+    ],
+    [
+      "Podcast Ever",
+      "^Podcast%20Ever/"
+    ],
+    [
+      "Podcast Guru",
+      "^PodcastGuru"
+    ],
+    [
+      "Podcast Addict",
+      "^Podcast.*Addict/|^Podcast Addict "
+    ],
+    [
+      "Podcast Archiver",
+      "janwh/podcast-archiver"
+    ],
+    [
+      "Podcast Buzz",
+      "^PodcastBuzz/"
+    ],
+    [
+      "Podcast Player",
+      "^Podcast Player/"
+    ],
+    [
+      "Podcast Republic",
+      "^PodcastRepublic/"
+    ],
+    [
+      "Podcastly",
+      "^Podcastly/|^Podcastly$"
+    ],
+    [
+      "Podcast Parrot",
+      "^Podcast(%20)?Parrot/\\d"
+    ],
+    [
+      "Podcast Saver",
+      "^Podcast%20Saver/\\d"
+    ],
+    [
+      "Podcatcher",
+      "^Podcatcher \\d"
+    ],
+    [
+      "Podchaser",
+      "^Podchaser |^Podchaser-Parser"
+    ],
+    [
+      "Podcini",
+      "^Podcini/\\d"
+    ],
+    [
+      "Podclipper",
+      "^Podclipper/"
+    ],
+    [
+      "Podcoin",
+      "^Podcoin"
+    ],
+    [
+      "PodCruncher",
+      "^PodCruncher/.* CFNetwork/"
+    ],
+    [
+      "Podeo",
+      "^Podeo/"
+    ],
+    [
+      "Podfriend",
+      "^Podfriend"
+    ],
+    [
+      "POD GOD",
+      "^PodGod/"
+    ],
+    [
+      "Podgrab",
+      "^Podgrab "
+    ],
+    [
+      "Podhaven",
+      "^PodHaven/"
+    ],
+    [
+      "Podhero",
+      "^Podhero|^Swoot[/ ]"
+    ],
+    [
+      "Podhome",
+      "^Podhome App"
+    ],
+    [
+      "Podimo",
+      "^Podimo/"
+    ],
+    [
+      "Podium Podcast",
+      "^Podium/\\d"
+    ],
+    [
+      "PodKast app",
+      ".*PodKast$"
+    ],
+    [
+      "Podkicker Pro",
+      "^Podkicker"
+    ],
+    [
+      "PodLink",
+      "PodLink"
+    ],
+    [
+      "PodLP podcast app for KaiOS",
+      ".*PodLP/"
+    ],
+    [
+      "PodMe",
+      "^Podme android app/|^PodMe/"
+    ],
+    [
+      "PodMN",
+      "^PodMN/"
+    ],
+    [
+      "PodNL",
+      "^PodNL/"
+    ],
+    [
+      "Podnods",
+      "podnods-player"
+    ],
+    [
+      "Podopolo",
+      "^Podopolo|^podopolo/"
+    ],
+    [
+      "Podplay",
+      "^Podplay/"
+    ],
+    [
+      "PodPuppy",
+      "felixwatts/PodPuppy"
+    ],
+    [
+      "PodQast",
+      "^PodQast/"
+    ],
+    [
+      "Pods",
+      "^Pods/"
+    ],
+    [
+      "Podurama",
+      "^Podurama"
+    ],
+    [
+      "PodTrapper",
+      "^PodTrapper"
+    ],
+    [
+      "Podvine",
+      "^Podvine/\\d"
+    ],
+    [
+      "Podverse",
+      "^[Pp]odverse/"
+    ],
+    [
+      "Podyssey",
+      "Podyssey App|com\\.toysinboxes\\.Echo|fm\\.podyssey\\.podcasts|^Podyssey"
+    ],
+    [
+      "Pratilipi FM",
+      "^Pratilipi FM/\\d"
+    ],
+    [
+      "PrestoCast",
+      "^(PrestoCast|PrestoCastDev)/"
+    ],
+    [
+      "ProCast",
+      "^Pro[Cc]ast/\\d|^com\\.podflitzer\\.android/\\d|^Procast \\("
+    ],
+    [
+      "PugPig Bolt",
+      "^PugpigBolt "
+    ],
+    [
+      "PulsarCast",
+      "^PulsarCast/"
+    ],
+    [
+      "PurerPodcasts",
+      "^PurerPodcasts/"
+    ],
+    [
+      "Pypodder",
+      "^pypodder$"
+    ],
+    [
+      "Queue",
+      "^Queue/\\d"
+    ],
+    [
+      "Radio Downloader",
+      "^Podcast Provider.*?Radio Downloader"
+    ],
+    [
+      "Radio France",
+      "^AppRF/\\d|^com\\.radiofrance\\.radio\\.radiofrance\\.android/|^RadioFrance/\\d|^Radio France/\\d"
+    ],
+    [
+      "Radio thmanyah",
+      "^Radio thmanyah "
+    ],
+    [
+      "radio.de",
+      "^(radio\\.[a-z]{2,3}|GetPodcast)[ /]\\d"
+    ],
+    [
+      "Radioline",
+      "^Radioline%202/|^Radioline$"
+    ],
+    [
+      "RadioPlayer",
+      "(^Radioplayer Android app|^Radioplayer iOS app)|^Radioplayer(%20UK)?/"
+    ],
+    [
+      "RadioPublic",
+      "^RadioPublic/android-|^RadioPublic Android|RadioPublic iOS|RadioPublic.+CFNetwork|^RadioPublic/iOS|^RadioPublicDraper/"
+    ],
+    [
+      "Radios México",
+      "^Radios%20M%C3%A9xico/\\d"
+    ],
+    [
+      "ReadYou",
+      "^ReadYou/"
+    ],
+    [
+      "Reeder",
+      "^Reeder/"
+    ],
+    [
+      "Relevant Radio",
+      "^Relevant Radio/"
+    ],
+    [
+      "Repod",
+      "(^Repod/.+iOS|^Repod/.+Android)"
+    ],
+    [
+      "Roka Stereo",
+      "^Roka Stereo/"
+    ],
+    [
+      "Roku",
+      "^Roku/"
+    ],
+    [
+      "Rhythmbox",
+      "(^gvfs/|^rhythmbox/)"
+    ],
+    [
+      "RSS Radio",
+      "^RSSRadio|^RSS Radio -"
+    ],
+    [
+      "RSSDemon",
+      "com\\.meecel\\.feedreader\\.RssDemonAd"
+    ],
+    [
+      "RSSOwl",
+      "^RSSOwl.*Windows"
+    ],
+    [
+      "RTL+",
+      "RTL\\+"
+    ],
+    [
+      "SachNoi",
+      "^SachNoi\\.app/|^SachNoiApp/"
+    ],
+    [
+      "Samsung Podcasts",
+      "^sp-agent"
+    ],
+    [
+      "Seekr",
+      "^Seekr/\\d"
+    ],
+    [
+      "ServeStream",
+      "^ServeStream Dynamo/|^ServeStream$"
+    ],
+    [
+      "Shadow",
+      "^Shadow"
+    ],
+    [
+      "Shuttle Podcasts",
+      "^ShuttlePodcasts/\\d"
+    ],
+    [
+      "SiriusXM",
+      "^SiriusXM/\\d|SXMApp|sxm-android|sxm-apple/"
+    ],
+    [
+      "Skimr",
+      "^Skimr/"
+    ],
+    [
+      "Slack",
+      "^Slack/"
+    ],
+    [
+      "Snipd",
+      "^Snipd/"
+    ],
+    [
+      "Snapchat",
+      "s~snapchat-proxy"
+    ],
+    [
+      "Sodes",
+      "^Sodes/"
+    ],
+    [
+      "Sonnet",
+      "(Sonnet|^Simple Podcast Player)"
+    ],
+    [
+      "Sony PlayStation 5",
+      "^sony_tv;ps5;"
+    ],
+    [
+      "Sonos",
+      "Sonos"
+    ],
+    [
+      "SoundOn",
+      "^SoundOn/"
+    ],
+    [
+      "SoundWaves",
+      "^SoundWaves-\\d"
+    ],
+    [
+      "Spool",
+      "^Spool/"
+    ],
+    [
+      "Sportbladet Android app",
+      "Android Sportbladet Hermes/"
+    ],
+    [
+      "Sportbladet iOS app",
+      "iOS Sportbladet Hermes/"
+    ],
+    [
+      "Spotify",
+      "^Spotify/.+Linux|Macintosh.+Spotify/|^Spotify/.+OSX|Windows.+Spotify/|^Spotify/.+Win32|^Spotify/.+Android|^Spotify/.+iOS|^Spotify/.+Polestar|^Spotify/.+Volvo|^spotify_|^Spotify-Lite|^Spotify/\\d"
+    ],
+    [
+      "Spreaker",
+      "^(SpreakerPodcast/|Spreaker Custom App for (Android|iOS) |Spreaker for Android |Spreaker )\\d"
+    ],
+    [
+      "Sprewell",
+      "^Sprewell/"
+    ],
+    [
+      "Stavanger Aftenblad Android app",
+      "Android SA Hermes/"
+    ],
+    [
+      "Stavanger Aftenblad iOS app",
+      "iOS SA Hermes/"
+    ],
+    [
+      "Stitcher",
+      "^Stitcher/|^Stitcher Demo/|^AlexaMediaPlayer/Stitcher"
+    ],
+    [
+      "Stoler Report",
+      "^Stoler(%20| )Report/"
+    ],
+    [
+      "Storiyoh",
+      "^Storiyoh/"
+    ],
+    [
+      "Storybutton",
+      "^Storybutton/"
+    ],
+    [
+      "StoryShots",
+      "^StoryShots/"
+    ],
+    [
+      "Storytel",
+      "^Storytel(Downloader)?/\\d"
+    ],
+    [
+      "Strilen iOS app",
+      "iOS Strilen Hermes/"
+    ],
+    [
+      "Subcast",
+      "^Subcast"
+    ],
+    [
+      "Substack",
+      "^Substack/"
+    ],
+    [
+      "Supla",
+      "^Supla/\\d"
+    ],
+    [
+      "Svenska Dagbladet iOS app",
+      "iOS SvD Hermes/"
+    ],
+    [
+      "Svenska Dagbladet Android app",
+      "SvD Hermes/"
+    ],
+    [
+      "SWAPA",
+      "^SWAPA/\\d"
+    ],
+    [
+      "Swinsian",
+      "^Swinsian/"
+    ],
+    [
+      "Sybel",
+      "^Sybel$"
+    ],
+    [
+      "SYOK",
+      "^SYOK|^my\\.com\\.astro\\.player"
+    ],
+    [
+      "Tatori",
+      "^Tatori/\\d"
+    ],
+    [
+      "TED",
+      "^TED |^TED/"
+    ],
+    [
+      "Telmate",
+      "^telmate-audio-player"
+    ],
+    [
+      "TPR: Texas Public Radio",
+      "TPRPublicRadioApp"
+    ],
+    [
+      "The Athletic",
+      "(^theathletic-| theathletic-)"
+    ],
+    [
+      "The God Minute",
+      "^The God Minute/"
+    ],
+    [
+      "The Economist",
+      "(^lamarr-iOS|^TheEconomist-Lamarr-ios|^TheEconomist-Lamarr-iOS|^lamarr-android|^TheEconomist-Lamarr-android)"
+    ],
+    [
+      "The Podcast App",
+      "^ThePodcastApp|iOS.*The Podcast App/|com\\.evolve\\.podcast/|^podcast/\\d* |^PodcastApp/\\d"
+    ],
+    [
+      "The Podcast App (Magnolia Apps)",
+      "^TPA/\\d|^TPA-Wear/"
+    ],
+    [
+      "Twipe Mobile App",
+      "^TwipeMobileApp"
+    ],
+    [
+      "miaocast",
+      "^miaocast "
+    ],
+    [
+      "Mediamax Waves",
+      "^MediamaxWaves/"
+    ],
+    [
+      "Momo",
+      "^Momo-Podcast/"
+    ],
+    [
+      "Mozilla Thunderbird",
+      " Thunderbird/"
+    ],
+    [
+      "TikTok",
+      "musical_ly"
+    ],
+    [
+      "Treble",
+      "^TREBLE/"
+    ],
+    [
+      "Tripod",
+      "^Tripod/"
+    ],
+    [
+      "Tubidy Fm Offline Music Player",
+      "^Tubidy( |%20)FM/\\d"
+    ],
+    [
+      "Tumult",
+      "^Tumult"
+    ],
+    [
+      "TuneIn",
+      "^TuneIn| TuneIn/"
+    ],
+    [
+      "Turtlecast",
+      "^(Turtlecast|TURTLECAST)/"
+    ],
+    [
+      "Twitter",
+      "^Twitter(Android)?/| Twitter for i"
+    ],
+    [
+      "Tweetbot",
+      "^Tweetbot/"
+    ],
+    [
+      "Ubook Player",
+      "^Ubook Player"
+    ],
+    [
+      "Upcast",
+      "^Upcast/\\d"
+    ],
+    [
+      "Updates",
+      "^Updates/"
+    ],
+    [
+      "Up Next",
+      "^UpNext/"
+    ],
+    [
+      "uTorrent",
+      "^uTorrent|BTWebClient"
+    ],
+    [
+      "Vestnytt iOS app",
+      "iOS Vestnytt Hermes/"
+    ],
+    [
+      "VG Android app",
+      "Android VG Hermes/"
+    ],
+    [
+      "VG iOS app",
+      "iOS VG Hermes/"
+    ],
+    [
+      "VictorReader",
+      "^VictorReader Stream|^VictorReader_"
+    ],
+    [
+      "VLC media player",
+      "^VLC/\\d"
+    ],
+    [
+      "Vo",
+      "^Vo/"
+    ],
+    [
+      "Vodacast",
+      "^Vodacast"
+    ],
+    [
+      "Voiz FM",
+      "^Voiz FM/"
+    ],
+    [
+      "WaveCast",
+      "^WaveCast/|^WaveCast%20Watch%20App/|^Mozilla/.* Wavecast/"
+    ],
+    [
+      "Wavlake",
+      "^Wavlake/"
+    ],
+    [
+      "Winamp",
+      "^Winamp"
+    ],
+    [
+      "WeCast",
+      "^WeCast/"
+    ],
+    [
+      "WhatsApp",
+      "^WhatsApp/"
+    ],
+    [
+      "Windows Media Player",
+      "^NSPlayer|WMPlayer/|^Windows-Media-Player/"
+    ],
+    [
+      "Wink 106",
+      "^Wink106/\\d"
+    ],
+    [
+      "WNYC",
+      "^WNYC(-|%20| )App/"
+    ],
+    [
+      "WOWY Radio",
+      "^Wowy Radio/\\d"
+    ],
+    [
+      "WynkMusic",
+      "^WynkMusic/"
+    ],
+    [
+      "Xiao Yu Zhou",
+      "^Xiaoyuzhou/"
+    ],
+    [
+      "XING",
+      "iPhone.*XING"
+    ],
+    [
+      "Yandex Music",
+      "^Ya(ndex)?\\.Music/"
+    ],
+    [
+      "Yapa",
+      "^yapa/"
+    ],
+    [
+      "Yarn",
+      "^Yarn/\\d"
+    ],
+    [
+      "Yoto",
+      "^Yoto/|^Yoto v2 FW;"
+    ],
+    [
+      "YouTube Music",
+      "^com\\.google\\.android\\.apps\\.youtube\\.music/|^YouTubeMusic/\\d|^com\\.google\\.ios\\.youtubemusic/|^YouTube Music/\\d"
+    ],
+    [
+      "YouTube Music (ReVanced)",
+      "^app\\.revanced\\.android\\.apps\\.youtube\\.music/"
+    ],
+    [
+      "Zeno",
+      "^Zeno$"
+    ],
+    [
+      "Zune",
+      "Zune/"
+    ],
+    [
+      "小宇宙",
+      "^Podcast/1\\."
+    ],
+    [
+      "KAIOS podcast app",
+      ".*KAIOS/"
+    ],
+    [
+      "talkSPORT app",
+      "^talkS(PORT|port)/"
+    ],
+    [
+      "Times Radio app",
+      "^Times(%20|\\s)Radio"
+    ],
+    [
+      "Virgin Radio app",
+      "^Virgin(%20|\\s)Radio"
+    ],
+    [
+      "Global Player",
+      "^Global Player/|^Radio X/|^Capital (XTRA|FM)/|^Smooth/|^LBC/|^Heart/|^Classic FM/|^Gold/"
+    ],
+    [
+      "TalkRadio",
+      "^Talk%20Radio/"
+    ],
+    [
+      "TrueFans",
+      "^TrueFans|^TrueFans/"
+    ]
+  ],
+  "libraries": [
+    [
+      "AIOHTTP",
+      "^Python/\\d.*aiohttp/\\d"
+    ],
+    [
+      "AndroidDownloadManager",
+      "^AndroidDownloadManager"
+    ],
+    [
+      "Apache HttpClient",
+      "Apache-HttpClient"
+    ],
+    [
+      "AppleCoreMedia",
+      "^AppleCoreMedia(/|$)"
+    ],
+    [
+      "aria2",
+      "^aria2/"
+    ],
+    [
+      "Armadillo",
+      "^Armadillo/1"
+    ],
+    [
+      "assets_audio_player (flutter)",
+      "^assets_audio_player"
+    ],
+    [
+      "Async Http Client (java)",
+      "^AHC/\\d+\\.\\d+"
+    ],
+    [
+      "Axios (Node)",
+      "^axios/"
+    ],
+    [
+      "Bruno",
+      "^bruno-runtime/"
+    ],
+    [
+      "Bubble (no-code)",
+      "^Bubble$"
+    ],
+    [
+      "Bun",
+      "^Bun/\\d"
+    ],
+    [
+      "CarrierWave (ruby)",
+      "^CarrierWave/"
+    ],
+    [
+      "Colly",
+      "github\\.com/gocolly"
+    ],
+    [
+      "Dalvik",
+      "^Dalvik[/ ]"
+    ],
+    [
+      "Dart",
+      "^Dart/"
+    ],
+    [
+      "Deno",
+      "^Deno/"
+    ],
+    [
+      "Down (ruby)",
+      "^Down/\\d"
+    ],
+    [
+      "ffmpeg",
+      "^Lavf/"
+    ],
+    [
+      "FileDownloader (Android)",
+      "^FileDownloader(/|$)"
+    ],
+    [
+      "git-annex",
+      "^git-annex"
+    ],
+    [
+      "Go Http Client",
+      "^Go-http-client"
+    ],
+    [
+      "Got (node)",
+      "^got(/| \\()"
+    ],
+    [
+      "GStreamer",
+      "^GStreamer|GStreamer/"
+    ],
+    [
+      "Guzzle",
+      "^GuzzleHttp"
+    ],
+    [
+      "gvfs",
+      "^gvfs"
+    ],
+    [
+      "hackney (elixir)",
+      "^hackney/\\d"
+    ],
+    [
+      "HTTP:Tiny",
+      "^HTTP-Tiny/"
+    ],
+    [
+      "http.rb",
+      "^http\\.rb/[\\d.]+"
+    ],
+    [
+      "net/http-easy (racket)",
+      "^net/http-easy.*racket"
+    ],
+    [
+      "Java Platform Default",
+      "^Java(-http-client)?/\\d"
+    ],
+    [
+      "Just Audio",
+      "^just_audio/"
+    ],
+    [
+      "KaiOS Downloader",
+      "KaiOS Downloader"
+    ],
+    [
+      "Ktor (kotlin)",
+      "^ktor-client$"
+    ],
+    [
+      "libsoup",
+      "^libsoup/"
+    ],
+    [
+      "Liquidsoap",
+      "^Liquidsoap/[0-9]"
+    ],
+    [
+      "lua-resty-http",
+      "^lua-resty-http/\\d"
+    ],
+    [
+      "Android License Verification Library",
+      "^Android\\.LVLDM$"
+    ],
+    [
+      "node (fetch)",
+      "^node$"
+    ],
+    [
+      "node-fetch",
+      "^node-fetch(/.*)?$"
+    ],
+    [
+      "okhttp",
+      "okhttp"
+    ],
+    [
+      "PRDownloader",
+      "^PRDownloader$"
+    ],
+    [
+      "python-httpx",
+      "^python-httpx/"
+    ],
+    [
+      "python-httpx2",
+      "^python-httpx2/"
+    ],
+    [
+      "react-native-track-player",
+      "^react-native-track-player/"
+    ],
+    [
+      "Request (node)",
+      "request\\.js"
+    ],
+    [
+      "reqwest (rust)",
+      "^reqwest/\\d"
+    ],
+    [
+      "resty (go)",
+      "^go-resty/\\d"
+    ],
+    [
+      "resty-requests (lua)",
+      "^resty-requests"
+    ],
+    [
+      "ruby",
+      "^Ruby"
+    ],
+    [
+      "rest-client (ruby)",
+      "^rest-client/.*ruby/"
+    ],
+    [
+      "Safari View Service (SFSafariViewController)",
+      "^SafariViewService/"
+    ],
+    [
+      "Scrapy (python)",
+      "^Scrapy/"
+    ],
+    [
+      "stagefright",
+      "stagefright/"
+    ],
+    [
+      "Symfony (php)",
+      "^Symfony HttpClient[/ ]"
+    ],
+    [
+      "undici (node)",
+      "^undici$"
+    ],
+    [
+      "urllib (python)",
+      "^(Python-urllib|python-urllib3)/"
+    ],
+    [
+      "ExoPlayer (Android)",
+      " ExoPlayerLib/|^Exo2/"
+    ],
+    [
+      "Jetpack Media3 (Android)",
+      "^ExoPlayer(Demo|Plugin)?/[\\d\\.]+ \\(Linux;Android [\\d.]+\\) AndroidXMedia3/\\d+\\.\\d+\\.\\d+$"
+    ],
+    [
+      "ExoMedia",
+      "^ExoMedia \\d.*Android"
+    ],
+    [
+      "ESP32 HTTP Client",
+      "^ESP32 HTTP Client/"
+    ]
+  ],
+  "browsers": [
+    [
+      "Brave",
+      ".+[Bb]rave"
+    ],
+    [
+      "Opera",
+      "Opera/|Macintosh.*OPR/|Windows.*OPR/|Mobile/.* OPT/"
+    ],
+    [
+      "Edge",
+      "Xbox.+Edg?/|Android.+EdgA/|iPhone.+EdgiOS/|Macintosh.+MacEdgeClient/|Windows Phone.+Edge?/|Windows.+Edge?/|X11.+Edge?/|\\(Macintosh;.+ Edg/\\d"
+    ],
+    [
+      "Chrome",
+      "^.*Android.*Chrome/|CrOS.*Chrome/|Linux.*Chrome/|Mac OS X.*Chrome/|Windows.*Chrome/|iPad.*CriOS/|iPhone.*CriOS/|^Chrome/\\d.*CFNetwork|X11.*Chrome/"
+    ],
+    [
+      "Firefox",
+      "Firefox/|(Android|iPhone|iPad).*Focus/| FxiOS/"
+    ],
+    [
+      "Internet Explorer",
+      "MSIE | Trident/"
+    ],
+    [
+      "NCSA Mosaic",
+      "^NCSA Mosaic/"
+    ],
+    [
+      "DuckDuckGo",
+      "^DuckDuckGo"
+    ],
+    [
+      "Safari",
+      "(Macintosh|Windows|iPhone|iPad|X11|BB10|SMART-TV|Linux).*AppleWebKit.*Safari/|^MobileSafari/|^Safari/"
+    ],
+    [
+      "iOS WebView",
+      "Mozilla/5\\.0 \\([A-Za-z ]+; CPU( iPhone)? OS [\\d_]+ like Mac OS X\\) AppleWebKit/[\\d.]+ \\(KHTML, like Gecko\\) Mobile/[0-9A-Z]{6,}"
+    ],
+    [
+      "Generic WebKit",
+      "^Mozilla/5.0 \\((Macintosh|iPhone|iPad|Windows|iPod).*\\) AppleWebKit/[\\d+\\.]+ \\(KHTML, like Gecko\\)$"
+    ]
+  ]
+}

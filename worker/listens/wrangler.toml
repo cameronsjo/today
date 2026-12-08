@@ -1,0 +1,26 @@
+# The listen counter in front of The Context's episode audio.
+# Deploy with scripts/deploy-listens.sh, never by hand: it fills in the KV
+# namespace id and checks AUDIO_BASE against the live feed first.
+name = "the-context-listens"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Off: no request logs or traces in Cloudflare's dashboard. The Worker logs
+# nothing itself (a test checks for console calls).
+[observability]
+enabled = false
+
+[vars]
+# The redirect target is AUDIO_BASE + "<date>.mp3"; never built from the request.
+# Must be https and end in "/". It must match PODCAST_AUDIO_BASE on the builder.
+AUDIO_BASE = "https://stthecontextpod.blob.core.windows.net/episodes/"
+
+# The daily random hash key and the per-listener play counters, 36 h TTL.
+[[kv_namespaces]]
+binding = "KEYS"
+id = "KV_NAMESPACE_ID"
+
+[[analytics_engine_datasets]]
+binding = "LISTENS"
+dataset = "the_context_listens"
