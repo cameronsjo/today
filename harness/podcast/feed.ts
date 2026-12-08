@@ -1,8 +1,9 @@
 /**
  * The private podcast feed: podcast/feed.xml (RSS 2.0 + iTunes tags) and
  * podcast/latest.json for the page's player, built from the episode sidecars
- * (podcast/YYYY-MM-DD.json) next to their MP3s. Old episodes are pruned so
- * gh-pages stays small.
+ * (podcast/YYYY-MM-DD.json). An episode's MP3 is either beside its sidecar in
+ * the Pages site, or in an audio store (store.ts), in which case the sidecar
+ * holds its public url and size. Old episodes are pruned.
  *
  * The feed carries <itunes:block>Yes</itunes:block>: Apple Podcasts still plays
  * it when followed by URL, but directories don't list it.
@@ -33,9 +34,12 @@ export interface EpisodeMeta {
   /** When the episode was made, ISO 8601 UTC. */
   publishedAt: string;
   stories: Array<{ headline: string; link: string | null }>;
+  /** Set when the MP3 is in an audio store: its public https URL and size. */
+  url?: string;
+  bytes?: number;
 }
 
-/** An episode ready for the feed: its sidecar plus the MP3's size on disk. */
+/** An episode ready for the feed: its sidecar plus the MP3's size. */
 export interface Episode extends EpisodeMeta {
   bytes: number;
 }
@@ -66,6 +70,9 @@ const pad = (s: string) => s.replace(/^/gm, "    ");
 /** Show-notes links come from page content; only plain web links become anchors. */
 const isWebLink = (link: string | null | undefined): link is string => !!link && /^https?:\/\//i.test(link);
 
+/** Where a listener fetches the MP3: its store URL, else beside the feed on Pages. Pure. */
+export const enclosureUrl = (ep: EpisodeMeta, siteUrl: string) => ep.url ?? `${siteUrl}podcast/${ep.file}`;
+
 function renderItem(ep: Episode, siteUrl: string): string {
   const list = ep.stories
     .map((s) => `<li>${isWebLink(s.link) ? `<a href="${xmlEscape(s.link)}">${xmlEscape(s.headline)}</a>` : xmlEscape(s.headline)}</li>`)
@@ -74,7 +81,7 @@ function renderItem(ep: Episode, siteUrl: string): string {
   return `<item>
   <title>${xmlEscape(ep.title)}</title>
   <guid isPermaLink="false">${episodeGuid(ep.date)}</guid>
-  <enclosure url="${xmlEscape(`${siteUrl}podcast/${ep.file}`)}" length="${ep.bytes}" type="audio/mpeg"/>
+  <enclosure url="${xmlEscape(enclosureUrl(ep, siteUrl))}" length="${ep.bytes}" type="audio/mpeg"/>
   <pubDate>${new Date(ep.publishedAt).toUTCString()}</pubDate>
   <itunes:duration>${formatDuration(ep.durationSeconds)}</itunes:duration>
   <itunes:episodeType>full</itunes:episodeType>
@@ -119,6 +126,10 @@ export function parseEpisodeMeta(raw: string, file: string): EpisodeMeta {
     typeof v.durationSeconds === "number" && typeof v.publishedAt === "string" && !Number.isNaN(Date.parse(v.publishedAt)) &&
     Array.isArray(v.stories);
   if (!ok) throw new Error(`Expected ${file} to hold date, file (<date>.mp3), title, durationSeconds, publishedAt and stories; got ${raw.slice(0, 200)}`);
+  const stored = v.url !== undefined || v.bytes !== undefined;
+  if (stored && !(typeof v.url === "string" && /^https:\/\/[^\s"<>]+$/.test(v.url) && Number.isInteger(v.bytes) && (v.bytes as number) > 0)) {
+    throw new Error(`Expected ${file} to hold both url (https) and bytes (a positive whole number) for a stored episode; got url=${String(v.url).slice(0, 120)}, bytes=${v.bytes}`);
+  }
   return v as EpisodeMeta;
 }
 
@@ -130,19 +141,16 @@ export function datesToPrune(allDates: string[], episodeDates: string[], keep: n
   return [...new Set(allDates)].filter((d) => d < oldestKept).sort();
 }
 
-/** Episode dates in podcastDir: every date with a file, and those with both an MP3 and a sidecar. */
-function scan(podcastDir: string): { all: string[]; complete: string[] } {
+/** Every date with an episode file in podcastDir. */
+function fileDates(podcastDir: string): string[] {
   const names = existsSync(podcastDir) ? readdirSync(podcastDir) : [];
-  const has = new Set(names);
-  const all = [...new Set(names.flatMap((n) => n.match(EPISODE_FILE)?.[1] ?? []))];
-  const complete = all.filter((d) => has.has(`${d}.mp3`) && has.has(`${d}.json`));
-  return { all, complete };
+  return [...new Set(names.flatMap((n) => n.match(EPISODE_FILE)?.[1] ?? []))];
 }
 
-/** Delete episodes beyond the newest `keep`; returns the dates removed. */
+/** Delete episodes beyond the newest `keep` complete ones; returns the dates removed. */
 export function pruneEpisodes(podcastDir: string, keep: number): string[] {
-  const { all, complete } = scan(podcastDir);
-  const doomed = datesToPrune(all, complete, keep);
+  const complete = existsSync(podcastDir) ? readEpisodes(podcastDir, { quiet: true }).map((e) => e.date) : [];
+  const doomed = datesToPrune(fileDates(podcastDir), complete, keep);
   for (const date of doomed) {
     for (const ext of ["mp3", "json"]) rmSync(join(podcastDir, `${date}.${ext}`), { force: true });
   }
@@ -150,21 +158,31 @@ export function pruneEpisodes(podcastDir: string, keep: number): string[] {
   return doomed;
 }
 
-/** Read every complete episode in podcastDir, newest first. A bad sidecar is logged and left out, not fatal. */
-export function readEpisodes(podcastDir: string): Episode[] {
+/**
+ * Read every complete episode in podcastDir, newest first: a stored episode's
+ * sidecar alone, else a sidecar with its MP3 beside it. A bad sidecar is logged
+ * and left out, not fatal.
+ */
+export function readEpisodes(podcastDir: string, options: { quiet?: boolean } = {}): Episode[] {
+  const note = options.quiet ? () => {} : (msg: string) => console.log(msg);
+  const warn = options.quiet ? () => {} : (msg: string) => console.error(msg);
   const episodes: Episode[] = [];
   for (const name of readdirSync(podcastDir).filter((n) => SIDECAR.test(n)).sort().reverse()) {
     const path = join(podcastDir, name);
     try {
       const meta = parseEpisodeMeta(readFileSync(path, "utf-8"), path);
+      if (meta.url && meta.bytes) {
+        episodes.push({ ...meta, bytes: meta.bytes });
+        continue;
+      }
       const mp3 = join(podcastDir, meta.file);
       if (!existsSync(mp3)) {
-        console.log(`[podcast] Sidecar has no MP3, leaving it out of the feed. Sidecar: ${path}, expected: ${mp3}`);
+        note(`[podcast] Sidecar has no MP3, leaving it out of the feed. Sidecar: ${path}, expected: ${mp3}`);
         continue;
       }
       episodes.push({ ...meta, bytes: statSync(mp3).size });
     } catch (err) {
-      console.error(`[podcast] Encountered ${(err as Error).message} while reading the episode list; leaving ${name} out of the feed`);
+      warn(`[podcast] Encountered ${(err as Error).message} while reading the episode list; leaving ${name} out of the feed`);
     }
   }
   return episodes;
@@ -200,7 +218,9 @@ export function buildFeed(siteDir: string, options: { siteUrl: string; keep: num
   const episodes = readEpisodes(dir);
   writeFileSync(join(dir, "feed.xml"), renderFeed(episodes, { siteUrl: options.siteUrl }));
   const newest = episodes[0];
-  const latest = newest ? { date: newest.date, file: newest.file, title: newest.title, durationSeconds: newest.durationSeconds } : null;
+  const latest = newest
+    ? { date: newest.date, file: newest.file, title: newest.title, durationSeconds: newest.durationSeconds, ...(newest.url ? { url: newest.url } : {}) }
+    : null;
   writeFileSync(join(dir, "latest.json"), JSON.stringify(latest));
   return episodes;
 }

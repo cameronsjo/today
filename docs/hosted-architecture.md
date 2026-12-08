@@ -161,16 +161,32 @@ flowchart TD
   Ground -->|"over 20% dropped or\nunder 3 stories covered"| Fail["exit 1: notify, no episode"]
   Ground --> TTS["podcast/tts.ts\nGemini multi-speaker TTS,\n~3000-char chunks, 24 kHz PCM"]
   TTS --> MP3["podcast/audio.ts\nffmpeg loudnorm -16 LUFS, 64 kbps mono"]
-  MP3 --> Files["site/podcast/YYYY-MM-DD.mp3 + .json"]
+  MP3 -->|"PODCAST_STORE set"| Store["podcast/store.ts\nupload to Azure Blob or R2,\nHEAD-check the public URL"]
+  Store --> Sidecar["site/podcast/YYYY-MM-DD.json\nwith url + bytes (no MP3 in the site)"]
+  MP3 -->|"unset"| Files["site/podcast/YYYY-MM-DD.mp3 + .json"]
+  Sidecar --> Feed
   Files --> Feed["podcast/feed.ts (in publish-pages.sh)\ncarry earlier episodes forward, prune to PODCAST_KEEP,\nwrite feed.xml + latest.json"]
 ```
 
 - **Grounding check.** The script may only use facts from the page. Every number in a story line (versions, percentages, money) must appear in that story's own text, and every capitalized name must appear somewhere on the page. Intro and outro lines may name only the hosts, the show and the date. Failing lines are dropped and logged; if more than 20% drop, or fewer than 3 stories are still covered, there is no episode that day. The check is mechanical: it catches invented specifics, not a wrong claim made of right words, and a word that opens a sentence is checked as a name unless it is a common opener ("So", "Welcome") or an adverb set off by punctuation ("Partly.").
 - **Figures.** Gemini TTS misreads digit figures at random ($78B came out as "7.8 billion"), so `speakable()` in `harness/podcast/tts.ts` turns money ("$78B" → "seventy-eight billion dollars", "$5.99" → dollars and cents) and percentages into words just before speech; a bare "4K" or "400K" stays as written. The script and the grounding check keep the digits; versions and identifiers are left alone.
+- **Audio store.** With `PODCAST_STORE` set, the MP3 never enters the site or `gh-pages`. `podcast.ts` uploads it, checks a `HEAD` on its public URL returns 200 with the exact size, and only then writes the sidecar with that `url` and `bytes`; the feed's enclosure points there. A failed upload fails the episode and leaves nothing in the site. After storing, it deletes store files no feed lists any more. It keeps one more than `PODCAST_KEEP`, because it runs before the second publish while the live feed still lists yesterday's window, and it prunes only when it sees that full window of sidecars, so a publish that lost its carried-forward sidecars can't delete episodes the live feed still lists. A prune failure is logged and the episode still publishes; the store's own lifecycle rule (setup below) bounds what piles up. Backends: `azure` (a container SAS from a stored access policy, plain `fetch`) and `s3` (Cloudflare R2 or any S3 API, Bun's S3 client, served at `PODCAST_AUDIO_BASE_URL`). Unset keeps MP3s in the Pages site as before. Why not `gh-pages`: every force-push leaves the previous MP3s in GitHub's storage as unreachable objects, which GitHub does not normally delete.
 - **Feed.** `podcast/feed.xml` is RSS 2.0 with iTunes tags and `<itunes:block>Yes</itunes:block>`, so podcast directories don't list it. Episode guids are `the-context-YYYY-MM-DD` and never change. The cover is `hosted/static/podcast-cover.png` (3000px square RGB PNG, rendered from `icon.svg`), which the build copies to the site root.
-- **Player.** The page fetches `podcast/latest.json` and, when it names an episode, shows a small player above the masthead with a "Podcast feed" link. `latest.json` is always written (`null` with no episodes), so the page never requests a missing file. The service worker leaves `podcast/` to the network.
-- **Size.** An episode is about 3.5 MB. `PODCAST_KEEP` (default 14) bounds the episodes kept, and when the site is larger than `PAGES_BUDGET_MB` (default 500; GitHub Pages allows 1 GB), `publish-pages.sh` drops the oldest episodes until it fits. It refuses to push only when the page and archive alone are over.
+- **Player.** The page fetches `podcast/latest.json` and, when it names an episode, shows a small player above the masthead with a "Podcast feed" link. It plays `latest.json`'s `url` when that is https (an audio store), else `podcast/<file>`. It fetches `latest.json` again whenever the tab becomes visible, so an episode published after the page appears without a reload; it never replaces an episode the listener has started. `latest.json` is always written (`null` with no episodes), so the page never requests a missing file. The service worker leaves `podcast/` to the network.
+- **Size.** An episode is about 3.5 MB. `PODCAST_KEEP` (default 14) bounds the episodes kept. Without an audio store, when the site is larger than `PAGES_BUDGET_MB` (default 500; GitHub Pages allows 1 GB), `publish-pages.sh` drops the oldest episodes until it fits. It refuses to push only when the page and archive alone are over.
 - **Cost.** One Messages API call for the script, and Gemini TTS at about $9 per million audio tokens (25 tokens a second), roughly 10 cents of audio for a 7-minute episode. `podcast.ts` logs token counts and the estimate.
+
+### Setting up an audio store
+
+Azure Blob Storage (the `azure` backend):
+
+1. Create a storage account used for nothing else, with public blob access allowed, HTTPS only and TLS 1.2, and set its blob service's default version to `2021-08-06` or later. Anonymous requests use that version, and older ones answer without `Accept-Ranges`, which Apple Podcasts requires.
+2. Create a container with `--public-access blob`: anyone can fetch a file by name, nobody can list it.
+3. Add a stored access policy with permissions `cwdl` (create, write, delete, list) and an expiry, and issue an HTTPS-only SAS from it (`az storage container generate-sas --policy-name <policy> --https-only`). That is `PODCAST_AZURE_SAS`. Deleting the policy revokes it.
+4. Add a lifecycle rule deleting blobs older than about 60 days, the backstop if pruning stops working.
+5. Check with `curl -sI <container-url>/<date>.mp3` (`200`, `audio/mpeg`, `Accept-Ranges: bytes`) and `curl -s -r 0-1023 -o /dev/null -w '%{http_code}' <url>` (`206`).
+
+Cloudflare R2 (the `s3` backend): a bucket with a custom domain on a zone in the same account (not `r2.dev`, which is rate-limited), an R2 API token scoped to Object Read & Write on that bucket, and a lifecycle rule on the `episodes/` prefix. Bun's S3 client cannot set `Cache-Control` on upload, so give `episodes/*` a short edge cache TTL; a same-day re-run reuses the key.
 
 ### Following the feed in Apple Podcasts
 
@@ -197,6 +213,11 @@ New episodes then download each morning like any other show.
 | `AGENT_STATE_PATH` | No | `/data/agent-state.json` | Persists cached Anthropic agent and environment IDs across builds |
 | `SITE_DIR` | No | `/app/site` | Directory `publish-pages.sh` publishes and `push.ts` reads the built `index.html` from |
 | `PAGES_REMOTE` | No | `git@github.com:$PAGES_REPO.git` | Git remote `publish-pages.sh` clones the archive from and force-pushes to |
+| `PODCAST_STORE` | No | — | `azure` or `s3`: where episode MP3s go instead of the Pages site (see Daily Podcast) |
+| `PODCAST_AZURE_CONTAINER_URL` | With `azure` | — | Public container URL, `https://<account>.blob.core.windows.net/<container>` |
+| `PODCAST_AZURE_SAS` | With `azure` | — | Container SAS query string with `cwdl`, HTTPS only, issued from a stored access policy so deleting the policy revokes it |
+| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | With `s3` | — | Bucket credentials, read by Bun's S3 client (R2: `https://<account-id>.r2.cloudflarestorage.com`, a token scoped to Object Read & Write on the bucket) |
+| `PODCAST_AUDIO_BASE_URL` | With `s3` | — | Public https URL the bucket is served at; files are `<base>/episodes/<date>.mp3` |
 | `NOTIFY_URL` | No | — | ntfy topic or plain-text webhook. `harness/notify.ts` posts the end of the log here when a build or publish fails; unset skips the ping |
 | `NOTIFY_TOKEN` | No | — | Bearer token sent as `Authorization` to `NOTIFY_URL` |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | No | — | Web Push keys (`bun harness/push.ts --keys` generates a pair). `push.ts` skips itself unless both are set and `PUSH_SUBSCRIPTIONS` holds at least one subscription |

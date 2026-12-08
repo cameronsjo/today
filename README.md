@@ -63,7 +63,8 @@ token: list them as `https://x.com/<handle>` and set `RSSHUB_URL`.
   links it, so anyone who can open the page can find it. Optional: `PODCAST_TTS_MODEL` (default `gemini-3.8-flash-tts`),
   `PODCAST_SCRIPT_MODEL` (default: the page's default Claude model),
   `PODCAST_KEEP` (episodes kept, default 14), `PODCAST_SITE_URL` (defaults to
-  the Pages URL) and `PAGES_BUDGET_MB` (over it, the oldest episodes are dropped first, and the publish refuses only a bigger page and archive;
+  the Pages URL), `PODCAST_STORE` (`azure` or `s3`: keep the MP3s in a public
+  bucket instead of `gh-pages`) and `PAGES_BUDGET_MB` (over it, the oldest episodes are dropped first, and the publish refuses only a bigger page and archive;
   default 500). The page publishes first and the episode follows in a second
   publish; a failed episode, or one made but not published, sends a
   `NOTIFY_URL` ping. The show's artwork is `hosted/static/podcast-cover.png`
