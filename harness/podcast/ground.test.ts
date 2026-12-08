@@ -133,3 +133,18 @@ test("a question answered only by another dropped question is dropped too", () =
   expect(kept).not.toContain("You mean today?");
   expect(kept).not.toContain('The NAS boxes, "really?"');
 });
+
+test("a question that ends its story stays when the next story's line is dropped", () => {
+  const lines = [
+    line(null, "Good morning."),
+    line(1, "Anthropic shipped Claude Code 2.1.3."),
+    line(1, "Worth updating?", "Ben"),
+    line(2, "Microsoft raised Gemini CLI limits by 40%."),
+    line(2, "Google raised Gemini CLI limits by 40%.", "Ben"),
+    line(3, "Traefik 3.5.1 fixes a header bug."),
+    line(4, "Plex shipped a server update."),
+    line(4, "Plex shipped a server update for NAS boxes.", "Ben"),
+    line(null, "That's the show."),
+  ];
+  expect(groundScript(lines, EDITION).kept.map((l) => l.text)).toContain("Worth updating?");
+});

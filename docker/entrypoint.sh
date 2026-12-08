@@ -71,9 +71,11 @@ publish() {
 # Run one command with its output also appended to today's file in LOG_DIR, after
 # pruning files older than LOG_KEEP_DAYS. An unwritable LOG_DIR costs only the copy.
 logged() {
-  if mkdir -p "$LOG_DIR" 2>/dev/null && touch "$LOG_DIR/$(date +%F).log" 2>/dev/null; then
+  local file
+  file="$LOG_DIR/$(date +%F).log"
+  if mkdir -p "$LOG_DIR" 2>/dev/null && touch "$file" 2>/dev/null; then
     find "$LOG_DIR" -maxdepth 1 -name '*.log' -mtime +$(( LOG_KEEP_DAYS - 1 )) -delete 2>/dev/null || true
-    "$@" 2>&1 | tee -a "$LOG_DIR/$(date +%F).log"
+    "$@" 2>&1 | tee -a "$file"
   else
     echo "[newtab] cannot write $LOG_DIR; this run is in the container log only" >&2
     "$@"

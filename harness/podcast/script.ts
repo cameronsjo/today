@@ -140,9 +140,9 @@ async function requestScript(client: ScriptClient, edition: Edition, model: stri
     max_tokens: MAX_OUTPUT_TOKENS,
     system,
     tools: [SCRIPT_TOOL],
-    // "auto", not a forced tool: current models (Claude Sonnet 5.5, Claude Opus 5.5) reject
-    // tool_choice "tool" and "any" with a 400. The system prompt names the tool, and a reply
-    // without the call is refused below.
+    // "auto", not a forced tool. The 2026-12-08 run got 400 invalid_request_error from
+    // claude-sonnet-5-5: 'tool_choice: type "tool" and "any" are not supported for this
+    // model.' The system prompt names the tool, and a reply without the call is retried once.
     tool_choice: { type: "auto", disable_parallel_tool_use: true },
     messages: [{ role: "user", content: user }],
   });

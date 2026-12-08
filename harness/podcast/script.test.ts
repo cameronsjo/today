@@ -58,7 +58,9 @@ test("writeScript asks once more after a reply with no tool call, then refuses",
 
 test("writeScript refuses a reply that was cut off or never called the tool", async () => {
   await expect(writeScript(client(reply([{ type: "text", text: "hi" }], "end_turn")), EDITION, "m")).rejects.toThrow("Expected a submit_script tool call; got content blocks [text]");
-  await expect(writeScript(client(reply([], "max_tokens")), EDITION, "m")).rejects.toThrow("stopped at max_tokens");
+  const cut: unknown[] = [];
+  await expect(writeScript(client(reply([], "max_tokens"), cut), EDITION, "m")).rejects.toThrow("stopped at max_tokens");
+  expect(cut).toHaveLength(1); // a cut-off reply is not retried
 });
 
 test("parseScriptLines drops a stray malformed line and refuses a broken reply", () => {

@@ -156,7 +156,7 @@ export function groundScript(lines: ScriptLine[], edition: Edition, options: Gro
   const droppedSet = new Set(dropped.map((d) => d.line));
   for (let i = lines.length - 2; i >= 0; i--) {
     const q = lines[i];
-    if (!droppedSet.has(q) && /\?["”’')]*$/.test(q.text.trimEnd()) && droppedSet.has(lines[i + 1]) && lines[i + 1].speaker !== q.speaker) {
+    if (!droppedSet.has(q) && /\?["”’')]*$/.test(q.text.trimEnd()) && droppedSet.has(lines[i + 1]) && lines[i + 1].speaker !== q.speaker && lines[i + 1].story === q.story) {
       droppedSet.add(q);
       kept.splice(kept.indexOf(q), 1);
       dropped.push({ line: q, reason: "the answer to this question failed the grounding check" });
