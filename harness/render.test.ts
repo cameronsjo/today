@@ -27,7 +27,8 @@ test("server-renders the component and bundles a self-contained hydration script
 });
 
 describe("the podcast bar", () => {
-  async function run(latest: unknown, pathname = "/today/") {
+  async function run(latestIn: unknown, pathname = "/today/") {
+    let latest = latestIn;
     const { html } = await renderSite(COMPONENT, new Date("2026-12-07T06:00:00Z"), {});
     const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((s) => s.includes("podcast/latest.json"));
     if (!script) throw new Error("no podcast script in the page");
@@ -39,7 +40,16 @@ describe("the podcast bar", () => {
     };
     new Function("document", "location", "fetch", "window", script)(document, { pathname }, fakeFetch, { fetch: fakeFetch });
     await new Promise((r) => setTimeout(r, 0));
-    return { document, fetched };
+    /** The tab comes back into view after latest.json changed to next. */
+    const revisit = async (next: unknown) => {
+      latest = next;
+      Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+      const view = document.defaultView;
+      if (!view) throw new Error("Expected linkedom to give the document a window");
+      document.dispatchEvent(new view.Event("visibilitychange"));
+      await new Promise((r) => setTimeout(r, 0));
+    };
+    return { document, fetched, revisit };
   }
 
   test("shows a player and the feed link when latest.json names an episode", async () => {
@@ -52,6 +62,36 @@ describe("the podcast bar", () => {
     expect(bar?.querySelector("audio")?.getAttribute("preload")).toBe("none");
     expect(bar?.querySelector("audio")?.hasAttribute("controls")).toBe(true);
     expect(bar?.querySelector("a")?.getAttribute("href")).toBe("podcast/feed.xml");
+  });
+
+  test("plays the audio store's https url when latest.json has one, and ignores any other scheme", async () => {
+    const stored = { date: "2026-12-07", file: "2026-12-07.mp3", url: "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-07.mp3" };
+    expect((await run(stored)).document.querySelector("audio")?.getAttribute("src")).toBe(stored.url);
+    const odd = { ...stored, url: "javascript:alert(1)" };
+    expect((await run(odd)).document.querySelector("audio")?.getAttribute("src")).toBe("podcast/2026-12-07.mp3");
+  });
+
+  test("picks up an episode published after the page when the tab is shown again", async () => {
+    const { document, fetched, revisit } = await run({ date: "2026-12-06", file: "2026-12-06.mp3" });
+    await revisit({ date: "2026-12-07", file: "2026-12-07.mp3" });
+    expect(fetched).toEqual(["podcast/latest.json", "podcast/latest.json"]);
+    expect(document.querySelectorAll("[data-podcast]").length).toBe(1);
+    expect(document.querySelector("audio")?.getAttribute("src")).toBe("podcast/2026-12-07.mp3");
+    expect(document.querySelector("[data-podcast] span")?.textContent).toBe("Listen \u00b7 Monday, December 7");
+  });
+
+  test("shows the first episode once it is published, when the page loaded before any", async () => {
+    const { document, revisit } = await run(null);
+    expect(document.querySelector("[data-podcast]")).toBeNull();
+    await revisit({ date: "2026-12-07", file: "2026-12-07.mp3" });
+    expect(document.querySelector("audio")?.getAttribute("src")).toBe("podcast/2026-12-07.mp3");
+  });
+
+  test("never swaps the episode out from under a listener who has started it", async () => {
+    const { document, revisit } = await run({ date: "2026-12-06", file: "2026-12-06.mp3" });
+    Object.defineProperty(document.querySelector("audio"), "currentTime", { value: 42, configurable: true });
+    await revisit({ date: "2026-12-07", file: "2026-12-07.mp3" });
+    expect(document.querySelector("audio")?.getAttribute("src")).toBe("podcast/2026-12-06.mp3");
   });
 
   test("shows nothing with no episode, a missing file, an odd file name, or on an archived edition", async () => {

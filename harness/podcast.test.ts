@@ -1,9 +1,10 @@
 import { expect, test } from "bun:test";
 import type { Message } from "@anthropic-ai/sdk/resources/messages/messages";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { localDate, makeEpisode } from "./podcast";
+import { localDate, makeEpisode, storeFilesToPrune } from "./podcast";
+import type { AudioStore } from "./podcast/store";
 import type { Spawner } from "./podcast/audio";
 import { parseEpisodeMeta } from "./podcast/feed";
 import { renderSite } from "./render";
@@ -81,6 +82,68 @@ test("makes the MP3 and its sidecar from the page, through every phase", async (
     { headline: "Gemini CLI raises limits", link: "https://example.com/b" },
     { headline: "Traefik 3.5.1", link: "https://example.com/c" },
   ]);
+});
+
+/** A store that records calls; HEAD on its public URLs answers from what was put. */
+function fakeStore(options: { failPut?: boolean; files?: string[] } = {}) {
+  const files = new Map<string, number>((options.files ?? []).map((f) => [f, 9]));
+  const removed: string[] = [];
+  const store: AudioStore = {
+    label: "fake",
+    publicUrl: (f) => `https://audio.example/${f}`,
+    put: async (f, path) => {
+      if (options.failPut) throw new Error("Expected the store to accept the upload; got HTTP 503");
+      files.set(f, Bun.file(path).size);
+    },
+    list: async () => [...files.keys()],
+    remove: async (f) => (removed.push(f), files.delete(f), undefined),
+  };
+  const fetchImpl = (async (url: string, init?: RequestInit) => {
+    if (init?.method === "HEAD") {
+      const f = String(url).split("/").pop() ?? "";
+      return files.has(f) ? new Response(null, { status: 200, headers: { "content-length": String(files.get(f)) } }) : new Response(null, { status: 404 });
+    }
+    return fakeGemini(url, init);
+  }) as unknown as typeof fetch;
+  return { store, files, removed, fetchImpl };
+}
+
+test("with an audio store the MP3 is uploaded, checked public, and kept out of the site", async () => {
+  const siteDir = await builtSite();
+  const { store, files, fetchImpl } = fakeStore();
+  const result = await makeEpisode({ siteDir, env: { GEMINI_API_KEY: "[redacted: secret-named value]" }, now: NOW, makeClient: () => fakeClient(SCRIPT), fetchImpl, spawn: fakeFfmpeg, store });
+  expect(result).toMatchObject({ status: "made", mp3: "https://audio.example/2026-12-07.mp3" });
+  expect(files.get("2026-12-07.mp3")).toBe(9);
+  const sidecarPath = join(siteDir, "podcast", "2026-12-07.json");
+  const meta = parseEpisodeMeta(readFileSync(sidecarPath, "utf-8"), sidecarPath);
+  expect([meta.url, meta.bytes]).toEqual(["https://audio.example/2026-12-07.mp3", 9]);
+  expect(readdirSync(join(siteDir, "podcast"))).toEqual(["2026-12-07.json"]);
+});
+
+test("a failed upload fails the run and leaves no audio or sidecar in the site", async () => {
+  const siteDir = await builtSite();
+  const { store, fetchImpl } = fakeStore({ failPut: true });
+  await expect(
+    makeEpisode({ siteDir, env: { GEMINI_API_KEY: "[redacted: secret-named value]" }, now: NOW, makeClient: () => fakeClient(SCRIPT), fetchImpl, spawn: fakeFfmpeg, store }),
+  ).rejects.toThrow("HTTP 503");
+  expect(readdirSync(join(siteDir, "podcast"))).toEqual([]);
+});
+
+test("after storing, files older than the feed's window are removed from the store", async () => {
+  const siteDir = await builtSite();
+  mkdirSync(join(siteDir, "podcast"));
+  for (const d of ["2026-12-05", "2026-12-06"]) {
+    writeFileSync(join(siteDir, "podcast", `${d}.json`), JSON.stringify({ date: d, file: `${d}.mp3`, title: "t", durationSeconds: 1, publishedAt: "2026-12-05T12:00:00Z", stories: [], url: `https://audio.example/${d}.mp3`, bytes: 9 }));
+  }
+  const { store, removed, fetchImpl } = fakeStore({ files: ["2026-12-01.mp3", "2026-12-05.mp3", "2026-12-06.mp3"] });
+  await makeEpisode({ siteDir, env: { GEMINI_API_KEY: "[redacted: secret-named value]", PODCAST_KEEP: "2" }, now: NOW, makeClient: () => fakeClient(SCRIPT), fetchImpl, spawn: fakeFfmpeg, store });
+  expect(removed).toEqual(["2026-12-01.mp3", "2026-12-05.mp3"]);
+});
+
+test("storeFilesToPrune never prunes without a full window of sidecars", () => {
+  const files = ["2026-12-01.mp3", "2026-12-06.mp3", "2026-12-07.mp3"];
+  expect(storeFilesToPrune(files, ["2026-12-07"], 2)).toEqual([]);
+  expect(storeFilesToPrune(files, ["2026-12-06", "2026-12-07"], 2)).toEqual(["2026-12-01.mp3"]);
 });
 
 test("without GEMINI_API_KEY it skips before reading anything or calling anyone", async () => {

@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildFeed, datesToPrune, episodeGuid, formatDuration, keepFromEnv, pruneEpisodes, renderFeed, siteUrlFromEnv, type Episode, type EpisodeMeta } from "./feed";
+import { buildFeed, datesToPrune, parseEpisodeMeta, episodeGuid, formatDuration, keepFromEnv, pruneEpisodes, renderFeed, siteUrlFromEnv, type Episode, type EpisodeMeta } from "./feed";
 
 const meta = (date: string, overrides: Partial<EpisodeMeta> = {}): EpisodeMeta => ({
   date,
@@ -112,6 +112,34 @@ test("a sidecar that isn't valid JSON is left out of the feed, not fatal", () =>
   addEpisode(dir, "2026-12-07");
   writeFileSync(join(dir, "podcast", "2026-12-07.json"), "{not json");
   expect(buildFeed(dir, { siteUrl: SITE, keep: 14 }).map((e) => e.date)).toEqual(["2026-12-06"]);
+});
+
+test("a stored episode needs no MP3 in the site: the feed points at its url and the player gets it too", () => {
+  const dir = site();
+  addEpisode(dir, "2026-12-06");
+  const url = "https://acct.blob.core.windows.net/episodes/2026-12-07.mp3";
+  writeFileSync(join(dir, "podcast", "2026-12-07.json"), JSON.stringify({ ...meta("2026-12-07"), url, bytes: 4037037 }));
+  const episodes = buildFeed(dir, { siteUrl: SITE, keep: 14 });
+  expect(episodes.map((e) => [e.date, e.bytes])).toEqual([["2026-12-07", 4037037], ["2026-12-06", 100]]);
+  const feed = readFileSync(join(dir, "podcast", "feed.xml"), "utf-8");
+  expect(feed).toContain(`<enclosure url="${url}" length="4037037" type="audio/mpeg"/>`);
+  expect(feed).toContain(`<enclosure url="${SITE}podcast/2026-12-06.mp3"`);
+  expect(JSON.parse(readFileSync(join(dir, "podcast", "latest.json"), "utf-8")).url).toBe(url);
+});
+
+test("stored episodes count toward the window, so old ones are pruned", () => {
+  const dir = site();
+  for (const d of ["2026-12-01", "2026-12-02", "2026-12-03"]) {
+    writeFileSync(join(dir, "podcast", `${d}.json`), JSON.stringify({ ...meta(d), url: `https://a.example/${d}.mp3`, bytes: 9 }));
+  }
+  expect(pruneEpisodes(join(dir, "podcast"), 2)).toEqual(["2026-12-01"]);
+});
+
+test("a stored episode's sidecar must carry an https url and a size", () => {
+  const base = JSON.stringify(meta("2026-12-07")).slice(0, -1);
+  expect(() => parseEpisodeMeta(`${base},"url":"http://a/x.mp3","bytes":9}`, "x.json")).toThrow("both url (https) and bytes");
+  expect(() => parseEpisodeMeta(`${base},"url":"https://a/x.mp3"}`, "x.json")).toThrow("both url (https) and bytes");
+  expect(parseEpisodeMeta(`${base},"url":"https://a/x.mp3","bytes":9}`, "x.json").bytes).toBe(9);
 });
 
 test("buildFeed with no episodes writes an empty feed and a null latest.json", () => {

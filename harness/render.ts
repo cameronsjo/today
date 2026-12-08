@@ -133,18 +133,26 @@ document.body.appendChild(box)})();`;
 /**
  * The podcast bar: today's episode, when podcast/latest.json names one (see
  * podcast/feed.ts), as a compact player above the page with a link to the feed.
+ * It plays latest.json's url (an audio store) when that is https, else
+ * podcast/<file>. The episode can publish after the page, so latest.json is
+ * fetched again whenever the tab becomes visible; a newer episode replaces the
+ * old one only if the old one hasn't been started.
  * The publish step always writes latest.json (null with no episode), so the
  * page never asks for a missing file; any other failure just shows nothing.
  * Skipped on archived editions, whose podcast/ path doesn't exist.
  */
-const PODCAST = `(function(){if(/\\/archive\\//.test(location.pathname)||!window.fetch)return;
-fetch("podcast/latest.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(e){if(!e||!/^\\d{4}-\\d{2}-\\d{2}\\.mp3$/.test(e.file)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(e.date))return;
+const PODCAST = `(function(){if(/\\/archive\\//.test(location.pathname)||!window.fetch)return;var bar=null,label=null,audio=null,shown="";
+function load(){fetch("podcast/latest.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(e){if(!e||!/^\\d{4}-\\d{2}-\\d{2}\\.mp3$/.test(e.file)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(e.date)||e.file===shown)return;
+if(audio&&audio.currentTime>0&&!audio.ended)return;
+var src=typeof e.url==="string"&&/^https:\\/\\/[^\\s"<>]+$/.test(e.url)?e.url:"podcast/"+e.file;
 var day=new Date(e.date+"T12:00:00Z").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:"UTC"});
-var bar=document.createElement("div");bar.setAttribute("data-podcast","");bar.style.cssText="max-width:1200px;margin:0 auto;padding:8px clamp(16px,4vw,44px) 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font:500 .72rem/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--steel)";
-var label=document.createElement("span");label.textContent="Listen \\u00b7 "+day;
-var audio=document.createElement("audio");audio.setAttribute("controls","");audio.setAttribute("preload","none");audio.setAttribute("src","podcast/"+e.file);audio.style.cssText="height:32px;flex:1 1 220px;min-width:0;max-width:420px";audio.setAttribute("aria-label","The Context podcast, "+day);
+if(!bar){bar=document.createElement("div");bar.setAttribute("data-podcast","");bar.style.cssText="max-width:1200px;margin:0 auto;padding:8px clamp(16px,4vw,44px) 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font:500 .72rem/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--steel)";
+label=document.createElement("span");
+audio=document.createElement("audio");audio.setAttribute("controls","");audio.setAttribute("preload","none");audio.style.cssText="height:32px;flex:1 1 220px;min-width:0;max-width:420px";
 var feed=document.createElement("a");feed.href="podcast/feed.xml";feed.textContent="Podcast feed";feed.style.cssText="color:var(--accent);text-decoration:none";
-bar.appendChild(label);bar.appendChild(audio);bar.appendChild(feed);var root=document.getElementById("root");root.parentNode.insertBefore(bar,root)}).catch(function(){})})();`;
+bar.appendChild(label);bar.appendChild(audio);bar.appendChild(feed);var root=document.getElementById("root");root.parentNode.insertBefore(bar,root)}
+label.textContent="Listen \\u00b7 "+day;audio.setAttribute("src",src);audio.setAttribute("aria-label","The Context podcast, "+day);shown=e.file}).catch(function(){})}
+load();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")load()})})();`;
 
 /** index.html (server-rendered) plus homepage.js, which hydrates it. */
 export async function renderSite(

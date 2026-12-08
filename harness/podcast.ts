@@ -1,9 +1,11 @@
 /**
  * Today's episode of The Context podcast: read the built page, have Claude write
  * a two-host script from it, check every fact against the page, read it aloud
- * with Gemini TTS, and encode site/podcast/<date>.mp3 plus its <date>.json
- * sidecar. publish-pages.sh then carries old episodes forward and writes the
- * feed (podcast/feed.ts).
+ * with Gemini TTS, and encode the MP3 plus site/podcast/<date>.json, its
+ * sidecar. With PODCAST_STORE set the MP3 goes to that audio store
+ * (podcast/store.ts) and never into the site; otherwise it is
+ * site/podcast/<date>.mp3. publish-pages.sh then carries old episodes forward
+ * and writes the feed (podcast/feed.ts).
  *
  * It runs after today's page is already live. Exit 0 means an episode was
  * made and entrypoint.sh publishes again to add it. Without GEMINI_API_KEY it
@@ -17,9 +19,10 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import { join } from "node:path";
 import { bunSpawner, encodeMp3, type Spawner } from "./podcast/audio";
 import { parseEdition } from "./podcast/edition";
-import { episodeTitle, type EpisodeMeta } from "./podcast/feed";
+import { datesToPrune, episodeTitle, keepFromEnv, readEpisodes, type EpisodeMeta } from "./podcast/feed";
 import { MIN_STORIES, groundScript } from "./podcast/ground";
 import { scriptModel, writeScript, type ScriptClient } from "./podcast/script";
+import { storeFromEnv, verifyPublic, type AudioStore } from "./podcast/store";
 import { synthesize, ttsModel } from "./podcast/tts";
 
 /** The container's local date, the same day `date +%F` gives publish-pages.sh. Pure. */
@@ -36,6 +39,8 @@ export interface PodcastDeps {
   makeClient: () => ScriptClient;
   fetchImpl?: typeof fetch;
   spawn?: Spawner;
+  /** Where the MP3 goes; null keeps it in the site. Defaults to storeFromEnv(env). */
+  store?: AudioStore | null;
 }
 
 export type PodcastResult = { status: "skipped"; reason: string } | { status: "made"; date: string; mp3: string; durationSeconds: number };
@@ -50,6 +55,11 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
     log(`Skipping today's episode: ${reason}. Set it on the container to make one.`);
     return { status: "skipped", reason };
   }
+
+  // Read before any paid call, so a misconfigured store fails fast and costs nothing.
+  const store = deps.store !== undefined ? deps.store : storeFromEnv(env, fetchImpl);
+  const keep = keepFromEnv(env);
+  if (store) log(`Audio store: ${store.label}`);
 
   const date = localDate(now);
   const indexPath = join(siteDir, "index.html");
@@ -106,12 +116,53 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
     publishedAt: now.toISOString(),
     stories: covered.flatMap((i) => edition.stories.filter((s) => s.index === i).map((s) => ({ headline: s.headline, link: s.link }))),
   };
+  const sidecar = join(dir, `${date}.json`);
+  if (store) {
+    // Upload and confirm it is public before the sidecar points the feed at it; nothing lands in the site.
+    const bytes = Bun.file(partial).size;
+    const url = store.publicUrl(file);
+    try {
+      log(`Attempting upload. Store: ${store.label}, file: ${file}, bytes: ${bytes}`);
+      await store.put(file, partial);
+      await verifyPublic(url, bytes, fetchImpl);
+    } finally {
+      rmSync(partial, { force: true });
+    }
+    writeFileSync(sidecar, JSON.stringify({ ...meta, url, bytes }, null, 2));
+    log(`Successfully made and stored today's episode. URL: ${url}, duration: ${durationSeconds.toFixed(0)}s, stories: ${covered.length}`);
+    await pruneStore(store, dir, keep);
+    return { status: "made", date, mp3: url, durationSeconds };
+  }
   // Sidecar first, MP3 last: a kill in between leaves a sidecar with no MP3, which the feed skips,
   // rather than a finished MP3 described by an earlier run's sidecar.
-  writeFileSync(join(dir, `${date}.json`), JSON.stringify(meta, null, 2));
+  writeFileSync(sidecar, JSON.stringify(meta, null, 2));
   renameSync(partial, mp3);
   log(`Successfully made today's episode. File: ${mp3}, duration: ${durationSeconds.toFixed(0)}s, stories: ${covered.length}`);
   return { status: "made", date, mp3, durationSeconds };
+}
+
+/**
+ * Store files the feed no longer lists: older than the newest `keep` episodes
+ * in the site's sidecars. Runs only with a full window of sidecars, so a publish
+ * that lost its carried-forward sidecars can't delete episodes the live feed
+ * still points at. A failure is logged, not fatal; the store's lifecycle rule
+ * is the backstop.
+ */
+export function storeFilesToPrune(storeFiles: string[], sidecarDates: string[], keep: number): string[] {
+  if (sidecarDates.length < keep) return [];
+  const storeDates = storeFiles.map((f) => f.slice(0, 10));
+  return datesToPrune(storeDates, sidecarDates, keep).map((d) => `${d}.mp3`);
+}
+
+async function pruneStore(store: AudioStore, podcastDir: string, keep: number): Promise<void> {
+  try {
+    const listed = await store.list();
+    const doomed = storeFilesToPrune(listed, readEpisodes(podcastDir, { quiet: true }).map((e) => e.date), keep);
+    for (const f of doomed) await store.remove(f);
+    log(`Store pruned. Kept: ${listed.length - doomed.length}, removed: ${doomed.length ? doomed.join(", ") : "none"}`);
+  } catch (err) {
+    console.error(`[podcast] Encountered ${(err as Error).message} while pruning ${store.label}; old episodes stay until the store's lifecycle rule removes them`);
+  }
 }
 
 /** CLI exit code for a deliberate skip (no GEMINI_API_KEY): no episode, nothing to publish, nothing to report. entrypoint.sh reads it. */
