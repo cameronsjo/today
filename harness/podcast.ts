@@ -27,14 +27,14 @@ import { saveScript } from "./podcast/transcript";
 import { synthesize, ttsModel } from "./podcast/tts";
 
 /** The container's local date, the same day `date +%F` gives publish-pages.sh. Pure. */
-/** A new episode's audio makes any earlier transcript for its date wrong; the transcript step writes a new one. */
-function dropStaleTranscript(dir: string, date: string): void {
-  rmSync(join(dir, `${date}.vtt`), { force: true });
-}
-
 export function localDate(now: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/** A new episode's audio makes any earlier transcript for its date wrong; the transcript step writes a new one. */
+function dropStaleTranscript(dir: string, date: string): void {
+  rmSync(join(dir, `${date}.vtt`), { force: true });
 }
 
 export interface PodcastDeps {

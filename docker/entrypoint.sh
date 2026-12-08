@@ -42,6 +42,7 @@ podcast() {
 publish_episode() {
   local elog rc=0
   elog=$(mktemp)
+  # The episode's date is the day podcast.ts started; BUILD_AT is early morning, so a run never crosses midnight.
   if EPISODE_MADE="$(date +%F)" bash /app/docker/publish-pages.sh 2>&1 | tee "$elog"; then
     echo "[newtab] published today's episode $(date -Is)"
   else

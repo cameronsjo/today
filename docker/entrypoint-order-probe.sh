@@ -7,6 +7,7 @@ mkdir -p "$T/app/docker" "$T/app/harness" "$T/bin"
 cat > "$T/app/docker/publish-pages.sh" <<EOF
 n=\$(( \$(cat "$T/publishes" 2>/dev/null || echo 0) + 1 )); echo "\$n" > "$T/publishes"
 echo "STEP publish"
+[ -n "\${EPISODE_MADE:-}" ] && echo "STEP made" || true
 [ "\$n" != "\${PUBLISH_FAIL_ON:-0}" ]
 EOF
 # GNU timeout is missing on macOS: a small stand-in that drops its options, runs
