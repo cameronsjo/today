@@ -176,3 +176,4 @@ Panel: plan-reviewer ×2, security-posture-reviewer, operability-reviewer, red-t
 - C2: the prefix applies only when `ep.url` equals `PODCAST_AUDIO_BASE + ep.file`, not merely starts with the base, because the Worker redirects to exactly that URL; any other url would send listeners to the wrong file. `PODCAST_AUDIO_BASE` must be https and end in `/`, else the prefix is ignored with a log line.
 - C4: the account id comes from `CLOUDFLARE_ACCOUNT_ID`, else the keychain item's account field (the plan did not say). Bot plays are shown as one total, outside the listener and app counts.
 - C5: the `AUDIO_BASE` check reads the newest episode's sidecar (`podcast/<date>.json`), because `latest.json` holds the counter URL once the prefix is on.
+- C4: listeners are an unweighted `COUNT(DISTINCT index1)`, because a distinct count cannot be weighted by `_sample_interval`; only plays are weighted. Under Analytics Engine sampling, listeners are a lower bound.

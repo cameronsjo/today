@@ -20,6 +20,9 @@ README lists the counting rules), `harness/podcast/feed.ts` (prefix and probe),
   `The Context: listen counter is down; the feed uses plain audio URLs` to `NOTIFY_URL`.
   A Worker outage costs counts, not audio, from the next publish on. Between publishes, apps
   that already have the feed still use the Worker URL.
+- A publish whose size budget drops episodes rebuilds the feed (`publish-pages.sh`), so it
+  probes twice; while the counter is down, that one publish can send two identical alerts.
+  Accepted: it is rare, and the second alert says nothing new.
 
 ## The analytics token
 
@@ -76,7 +79,9 @@ bash scripts/listens.sh --days 7
 bash scripts/listens.sh --include-test
 ```
 
-- **listeners**: distinct listener indexes per episode. An index is per IP and user agent per UTC
+- **listeners**: distinct listener indexes per episode, an unweighted `COUNT(DISTINCT index1)`
+  (a distinct count cannot be weighted by `_sample_interval`); if Analytics Engine samples, it is
+  a lower bound. An index is per IP and user agent per UTC
   day, so one person on two days or two devices counts twice, and an app that fetches on its own
   server counts once for all its users: a lower bound for those apps.
 - **plays**: data points weighted by `_sample_interval`; each GET counts, including range

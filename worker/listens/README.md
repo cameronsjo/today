@@ -15,9 +15,10 @@ Runbook: `docs/runbooks/podcast-listens.md`.
 - `the-context-probe/*` (the builder's fail-open check) is never counted; `telemetry-test/*`
   is counted as app `telemetry-test` so `scripts/listens.sh` can hide it.
 - At most 20 points per index per UTC day, through a KV counter (`cap:<day>:<index>`, 36 h TTL).
-  The counter is a read then a write, so concurrent plays can overshoot it slightly, and two
-  first-of-the-day requests at once can each make a day key, so a few early plays may count as
-  a second listener. Both are approximate by design. Each counted play is one KV write; the
+  The counter is a read then a write, so concurrent plays can overshoot it slightly. KV is
+  eventually consistent, so during the first ~minute of the UTC day, requests at different
+  Cloudflare locations can each miss the new day key and make their own; plays hashed under a
+  key that loses may count as a second listener. Both are approximate by design. Each counted play is one KV write; the
   Workers free plan allows 1,000 KV writes a day, after which counter writes fail, the point is
   still written, and the cap stops holding until the next UTC day.
 - `[observability] enabled = false`, and the source has no `console` calls (a test checks).

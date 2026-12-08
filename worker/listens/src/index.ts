@@ -28,9 +28,11 @@ const unhex = (s: string) => new Uint8Array((s.match(/../g) ?? []).map((h) => pa
 const utcDay = (now: Date) => now.toISOString().slice(0, 10);
 
 /**
- * Today's random key, created on the day's first counted request. Two first
- * requests at once can each create one; the later write wins, so a few early
- * plays that day may hash under a different key (counted as another listener).
+ * Today's random key, created on the day's first counted request. KV is
+ * eventually consistent, so for about the first minute of the UTC day,
+ * requests at different Cloudflare locations can each miss the new key and
+ * create their own; the last write wins, and plays hashed under a losing key
+ * count as another listener. Not only simultaneous requests: any in that window.
  */
 export async function dayKey(kv: KVLike, day: string): Promise<string> {
   const name = `key:${day}`;
