@@ -10,7 +10,8 @@ PODCAST_TIME_LIMIT=15m
 PODCAST_KILL_AFTER=30s
 # Longest the transcript step may take; it runs after the episode is live, so a
 # slow or failed transcript never costs the episode. 8 minutes of audio took 78 s.
-TRANSCRIBE_TIME_LIMIT=6m
+TRANSCRIBE_TIME_LIMIT="${TRANSCRIBE_TIME_LIMIT:-6m}"
+export TRANSCRIBE_TIME_LIMIT
 # Each run's output is also kept in LOG_DIR/<date>.log on the state volume, so the
 # podcast script (the transcript) and a failure's cause survive a redeploy, which
 # recreates the container and drops its docker log. Kept LOG_KEEP_DAYS days.
@@ -39,15 +40,18 @@ podcast() {
 # Second publish, adding the episode. The page is already live, so a failure here
 # costs only the episode.
 publish_episode() {
-  local elog
+  local elog rc=0
   elog=$(mktemp)
   if bash /app/docker/publish-pages.sh 2>&1 | tee "$elog"; then
     echo "[newtab] published today's episode $(date -Is)"
   else
+    rc=1
     echo "[newtab] episode publish failed $(date -Is); the page is up without it" >&2
     bun /app/harness/notify.ts "The Context: today's episode was made but not published" "$elog" || true
   fi
   rm -f "$elog"
+  # Non-zero stops the transcript step: it promises a live episode.
+  return "$rc"
 }
 
 # Today's transcript (harness/transcribe.ts), made after the episode is live.
@@ -58,7 +62,8 @@ transcribe() {
   local rc
   timeout --kill-after="$PODCAST_KILL_AFTER" "$TRANSCRIBE_TIME_LIMIT" bun /app/harness/transcribe.ts "$SITE"
   rc=$?
-  if (( rc == 124 )); then
+  # 124: timeout stopped it; 137: it ignored that and was killed after PODCAST_KILL_AFTER.
+  if (( rc == 124 || rc == 137 )); then
     echo "[transcribe] timed out after $TRANSCRIBE_TIME_LIMIT; today's episode is live without a transcript" >&2
     echo "[transcribe] timed out after $TRANSCRIBE_TIME_LIMIT" | bun /app/harness/notify.ts "The Context: today's transcript timed out; the episode is live" || true
   fi

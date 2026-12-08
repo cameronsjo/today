@@ -58,9 +58,13 @@ export function parseTranscription(body: unknown): { duration: number | null; wo
   return { duration: typeof b.duration === "number" ? b.duration : null, words };
 }
 
-/** One line for the log and the notification; line numbers and figures only, never script text. Pure. */
-export function accuracySummary(r: AccuracyReport): string {
-  const nums = r.numbersMissed.map((n) => `line ${n.line} "${n.figure}"`).join(", ");
+/**
+ * One line about the check. For the log, with each missed figure as written;
+ * for a notification (figures: false), counts and line numbers only, never script text. Pure.
+ */
+export function accuracySummary(r: AccuracyReport, options: { figures?: boolean } = {}): string {
+  const figures = options.figures ?? true;
+  const nums = r.numbersMissed.map((n) => (figures ? `line ${n.line} "${n.figure}"` : `line ${n.line}`)).join(", ");
   const runs = r.droppedRuns.map((d) => `line ${d.line} (${d.words} words)`).join(", ");
   return `${r.numbersMissed.length} figures not heard${nums ? ` (${nums})` : ""}, ${r.droppedRuns.length} unheard stretches${runs ? ` (${runs})` : ""}, ${(r.matchRatio * 100).toFixed(1)}% of words heard`;
 }
@@ -116,7 +120,7 @@ export async function makeTranscript(deps: TranscribeDeps): Promise<TranscribeRe
   console.log(`[transcribe] Wrote the transcript. Path: ${vtt}, lines: ${timed.length}, words heard: ${heard.words.length}, seconds: ${((Date.now() - started) / 1000).toFixed(0)}`);
   console.log(`[transcribe] accuracy: ${accuracySummary(report)}`);
   if (report.numbersMissed.length || report.droppedRuns.length) {
-    await notify(`The Context ${date}: the audio may not match the script`, accuracySummary(report), env, fetchImpl);
+    await notify(`The Context ${date}: the audio may not match the script`, `${accuracySummary(report, { figures: false })}. The run log has the figures.`, env, fetchImpl);
   }
   return { status: "made", vtt, report };
 }
@@ -133,7 +137,8 @@ if (import.meta.main) {
     }
   } catch (err) {
     const stage = err instanceof StageError ? err.stage : "unknown";
-    const message = `failed at ${stage} after ${((Date.now() - started) / 1000).toFixed(0)}s: ${(err as Error).message}`;
+    const limit = process.env.TRANSCRIBE_TIME_LIMIT ?? "unknown";
+    const message = `failed at ${stage} after ${((Date.now() - started) / 1000).toFixed(0)}s (step limit ${limit}): ${(err as Error).message}`;
     console.error(`[transcribe] ${message}; today's episode is live without a transcript`);
     rmSync(join(siteDir, "podcast", `${localDate(new Date())}.vtt.part`), { force: true });
     await notify("The Context: today's transcript failed; the episode is live", message);

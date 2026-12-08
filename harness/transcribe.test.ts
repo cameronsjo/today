@@ -21,20 +21,22 @@ function setup(): { siteDir: string; workDir: string } {
 
 function fakes(transcriber: () => Response) {
   const calls: Array<{ url: string; method: string }> = [];
+  const bodies: string[] = [];
   const fetchImpl = (async (url: string, init?: RequestInit) => {
     calls.push({ url, method: init?.method ?? "GET" });
+    if (typeof init?.body === "string") bodies.push(init.body);
     if (url.startsWith("https://audio.example/")) return new Response(new Uint8Array([1, 2, 3]));
     if (url.includes("/v1/audio/transcriptions")) return transcriber();
     return new Response(null, { status: 204 }); // the notification
   }) as unknown as typeof fetch;
-  return { calls, fetchImpl };
+  return { calls, fetchImpl, bodies };
 }
 
 const whisper = () => new Response(readFileSync(join(FIXTURES, "2026-12-08.whisper.json")));
 
 test("writes today's VTT from the script and the heard words, and reports the one misheard figure", async () => {
   const { siteDir, workDir } = setup();
-  const { calls, fetchImpl } = fakes(whisper);
+  const { calls, fetchImpl, bodies } = fakes(whisper);
   const env = { TRANSCRIBE_BASE_URL: "http://speaches:8000/", PODCAST_WORK_DIR: workDir, NOTIFY_URL: "https://inbox.example/hook" };
   const result = await makeTranscript({ siteDir, env, now: NOW, fetchImpl });
   expect(result.status).toBe("made");
@@ -47,6 +49,8 @@ test("writes today's VTT from the script and the heard words, and reports the on
     "POST http://speaches:8000/v1/audio/transcriptions",
     "POST https://inbox.example/hook",
   ]);
+  // The notification says where, not what: no figure or script text leaves.
+  expect(bodies.at(-1)).toBe("1 figures not heard (line 25), 0 unheard stretches, 98.0% of words heard. The run log has the figures.");
 });
 
 test("skips quietly with no transcriber, no work dir, or no episode today", async () => {
@@ -77,8 +81,8 @@ test("a reply without word timestamps is refused", () => {
   expect(() => parseTranscription({ words: [{ word: "hi" }] })).toThrow("word timestamps");
 });
 
-test("the accuracy summary carries line numbers and figures, never script text", () => {
-  expect(accuracySummary({ numbersMissed: [{ line: 22, figure: "37.5" }], droppedRuns: [{ line: 11, words: 13 }], matchRatio: 0.97 })).toBe(
-    '1 figures not heard (line 22 "37.5"), 1 unheard stretches (line 11 (13 words)), 97.0% of words heard',
-  );
+test("the accuracy summary names figures for the log, and only line numbers for a notification", () => {
+  const r = { numbersMissed: [{ line: 22, figure: "37.5" }], droppedRuns: [{ line: 11, words: 13 }], matchRatio: 0.97 };
+  expect(accuracySummary(r)).toBe('1 figures not heard (line 22 "37.5"), 1 unheard stretches (line 11 (13 words)), 97.0% of words heard');
+  expect(accuracySummary(r, { figures: false })).toBe("1 figures not heard (line 22), 1 unheard stretches (line 11 (13 words)), 97.0% of words heard");
 });

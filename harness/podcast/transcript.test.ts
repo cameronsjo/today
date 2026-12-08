@@ -3,7 +3,7 @@ import { mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ScriptLine } from "./script";
-import { DROPPED_RUN_WORDS, MIN_CUE_SECONDS, alignTokens, cueText, mergeFragments, renderVtt, saveScript, timeLines, vttTime, wordTokens, type HeardWord } from "./transcript";
+import { DROPPED_RUN_WORDS, MAX_ALIGN_CELLS, MIN_CUE_SECONDS, alignTokens, cueText, mergeFragments, renderVtt, saveScript, timeLines, vttTime, wordTokens, type HeardWord } from "./transcript";
 
 const FIXTURES = join(import.meta.dir, "fixtures");
 const script12_08: ScriptLine[] = await Bun.file(join(FIXTURES, "2026-12-08.script.json")).json();
@@ -92,4 +92,24 @@ test("saveScript writes the day's script whole and drops ones past the keep wind
   const path = saveScript(dir, "2026-12-08", [{ speaker: "Ada", story: null, text: "Hi." }]);
   expect(path).toBe(join(dir, "2026-12-08.script.json"));
   expect(readdirSync(dir).sort()).toEqual(["2026-12-01.script.json", "2026-12-08.script.json"]);
+});
+
+test("lines nobody heard share the gap between their heard neighbours evenly", () => {
+  const lines: ScriptLine[] = [
+    { speaker: "Ada", story: null, text: "alpha beta" },
+    { speaker: "Ben", story: 1, text: "zzz yyy" },
+    { speaker: "Ada", story: 1, text: "xxx www" },
+    { speaker: "Ben", story: null, text: "gamma delta" },
+  ];
+  const heard: HeardWord[] = [
+    { start: 0, end: 0.5, word: "alpha" }, { start: 0.5, end: 1, word: "beta" },
+    { start: 5, end: 5.5, word: "gamma" }, { start: 5.5, end: 6, word: "delta" },
+  ];
+  const { timed } = timeLines(lines, heard, 7);
+  expect(timed.map((l) => [l.start, l.end])).toEqual([[0, 1], [1, 3], [3, 5], [5, 6]]);
+});
+
+test("a runaway transcription is refused instead of allocating a huge table", () => {
+  const side = Math.ceil(Math.sqrt(MAX_ALIGN_CELLS)) + 1;
+  expect(() => alignTokens(new Array(side).fill("a"), new Array(side).fill("a"))).toThrow("alignment cells");
 });

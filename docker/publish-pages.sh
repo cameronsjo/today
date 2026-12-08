@@ -26,10 +26,14 @@ prev=$(mktemp -d)
 trap 'rm -f "$key"; rm -rf "$prev"' EXIT
 if git clone -q --depth 1 --branch gh-pages "$remote" "$prev" 2>/dev/null; then
   [ -d "$prev/archive" ] && cp -R "$prev/archive" "$site/"
-  # Earlier podcast episodes (MP3, sidecar, transcript). Today's, made here, wins.
+  # Earlier podcast episodes (MP3, sidecar, transcript). Today's, made here, wins,
+  # and an episode made in this run drops the old transcript for its date: it was
+  # timed to the old audio, and the transcript step writes a new one.
   mkdir -p "$site/podcast"
+  made_here=$(cd "$site/podcast" && ls [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].json 2>/dev/null || true)
   for f in "$prev"/podcast/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].mp3 "$prev"/podcast/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].json "$prev"/podcast/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].vtt; do
     [ -e "$f" ] || continue
+    case "$f" in *.vtt) grep -qx "$(basename "$f" .vtt).json" <<<"$made_here" && continue ;; esac
     [ -e "$site/podcast/$(basename "$f")" ] || cp "$f" "$site/podcast/"
   done
   # Yesterday's feed and latest.json too, so a feed.ts failure below keeps the

@@ -28,7 +28,7 @@ test.each([
 });
 
 test("a made episode whose second publish fails sends a ping; the page is already up", () => {
-  expect(steps(0, 2)).toBe("build publish push podcast publish notify transcribe");
+  expect(steps(0, 2)).toBe("build publish push podcast publish notify");
 });
 
 test("podcast.ts exits EXIT_SKIPPED without GEMINI_API_KEY, the code entrypoint.sh treats as a quiet skip", () => {
@@ -70,8 +70,13 @@ test.each([
   ["the transcriber is not configured: a quiet skip", "3", "build publish push podcast publish transcribe"],
   ["the transcript failed: transcribe.ts pings itself, nothing more", "1", "build publish push podcast publish transcribe"],
   ["the transcript timed out: a ping, and the episode stays up", "124", "build publish push podcast publish transcribe notify"],
+  ["the transcript ignored the timeout and was killed: a ping too", "137", "build publish push podcast publish transcribe notify"],
 ])("after the episode is live, %s", (_name, rc, expected) => {
   expect(steps(0, 0, { TRANSCRIBE_RC: rc })).toBe(expected);
+});
+
+test("a transcript that hangs is stopped at TRANSCRIBE_TIME_LIMIT and reported; the episode publish is already done", () => {
+  expect(steps(0, 0, { TRANSCRIBE_TIME_LIMIT: "1s", TRANSCRIBE_SLEEP: "30" })).toBe("build publish push podcast publish transcribe notify");
 });
 
 test("transcribe.ts exits EXIT_SKIPPED without TRANSCRIBE_BASE_URL", () => {

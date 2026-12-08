@@ -31,6 +31,8 @@ export interface AccuracyReport {
   matchRatio: number;
 }
 
+/** About 125 MB of alignment table; ~5,000 tokens a side. */
+export const MAX_ALIGN_CELLS = 25_000_000;
 /** How far outside a line's time a figure may be heard and still count. */
 const FIGURE_SLACK_SECONDS = 2;
 
@@ -116,6 +118,8 @@ const GAP = -1;
 export function alignTokens(script: string[], heard: string[]): number[] {
   const n = script.length;
   const m = heard.length;
+  // ~5 bytes a cell: an episode is ~1,300 × 1,300; a runaway transcription is refused, not allocated.
+  if ((n + 1) * (m + 1) > MAX_ALIGN_CELLS) throw new Error(`Expected at most ${MAX_ALIGN_CELLS} alignment cells; got ${n} script × ${m} heard tokens`);
   const width = m + 1;
   const score = new Int32Array((n + 1) * width);
   // 0 diagonal, 1 up (script token unheard), 2 left (extra heard token).
@@ -173,17 +177,31 @@ export function timeLines(lines: ScriptLine[], heardWords: HeardWord[], duration
     spans[script[i].line] = span ? { start: Math.min(span.start, h.start), end: Math.max(span.end, h.end) } : { start: h.start, end: h.end };
   });
 
+  // Lines nobody heard share the gap between the heard lines around them evenly.
   const timed: TimedLine[] = [];
   let floor = 0;
-  lines.forEach((line, i) => {
+  for (let i = 0; i < lines.length; ) {
     const known = spans[i];
-    const nextKnown = spans.slice(i + 1).find((s) => s !== null);
-    const start = Math.max(floor, known ? known.start : floor);
-    const rawEnd = known ? known.end : (nextKnown?.start ?? durationSeconds);
-    const end = Math.min(durationSeconds, Math.max(rawEnd, start + MIN_CUE_SECONDS));
-    timed.push({ ...line, start, end: Math.max(end, start) });
-    floor = Math.max(start, Math.min(end, rawEnd));
-  });
+    if (known) {
+      const start = Math.max(floor, known.start);
+      const end = Math.min(durationSeconds, Math.max(known.end, start + MIN_CUE_SECONDS));
+      timed.push({ ...lines[i], start, end: Math.max(end, start) });
+      floor = Math.max(start, Math.min(end, known.end));
+      i++;
+      continue;
+    }
+    let k = i;
+    while (k < lines.length && !spans[k]) k++;
+    const gapEnd = k < lines.length ? Math.max(floor, (spans[k] as { start: number }).start) : durationSeconds;
+    const slice = (gapEnd - floor) / (k - i);
+    for (let j = i; j < k; j++) {
+      const start = floor + slice * (j - i);
+      const end = Math.min(durationSeconds, Math.max(start + slice, start + MIN_CUE_SECONDS));
+      timed.push({ ...lines[j], start, end: Math.max(end, start) });
+    }
+    floor = gapEnd;
+    i = k;
+  }
 
   const numbersMissed: AccuracyReport["numbersMissed"] = [];
   const seen = new Set<string>();

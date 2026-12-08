@@ -17,7 +17,7 @@ curl -sf -o "$w/$date.mp3" "$base/$date.mp3" || { echo "could not download $base
 net=$(docker inspect "$container" --format '{{range $k,$v := .NetworkSettings.Networks}}{{$k}} {{end}}' | awk '{print $1}')
 [ -n "$net" ] || { echo "no network for container $container" >&2; exit 1; }
 start=$(date +%s)
-docker run --rm --network "$net" -v "$w:/w:ro" curlimages/curl:8.11.1 -sf \
+docker run --rm --network "$net" -v "$w:/w:ro" curlimages/curl:8.11.1@sha256:c1fe1679c34d9784c1b0d1e5f62ac0a79fca01fb6377cdd33e90473c6f9f9a69 -sf \
   -F "file=@/w/$date.mp3" -F "model=$model" -F response_format=verbose_json \
   -F 'timestamp_granularities[]=word' -F language=en --max-time 1200 \
   "http://$container:8000/v1/audio/transcriptions" > "$w/$date.json"
