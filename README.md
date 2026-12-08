@@ -64,8 +64,9 @@ token: list them as `https://x.com/<handle>` and set `RSSHUB_URL`.
   `PODCAST_SCRIPT_MODEL` (default: the page's default Claude model),
   `PODCAST_KEEP` (episodes kept, default 14), `PODCAST_SITE_URL` (defaults to
   the Pages URL) and `PAGES_BUDGET_MB` (over it, the oldest episodes are dropped first, and the publish refuses only a bigger page and archive;
-  default 500). A failed episode sends a `NOTIFY_URL` ping and the page
-  publishes anyway. The show's artwork is `hosted/static/podcast-cover.png`
+  default 500). The page publishes first and the episode follows in a second
+  publish; a failed episode, or one made but not published, sends a
+  `NOTIFY_URL` ping. The show's artwork is `hosted/static/podcast-cover.png`
   (3000px square). Details in
   [docs/hosted-architecture.md](docs/hosted-architecture.md#daily-podcast).
 - **Serving it:** Settings > Pages > Deploy from a branch > `gh-pages`. A failed

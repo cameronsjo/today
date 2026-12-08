@@ -5,25 +5,41 @@ set -uo pipefail
 
 BUILD_AT="${BUILD_AT:-06:00}"
 SITE="${SITE_DIR:-/app/site}"
-# Longest the podcast may take (script, speech, encoding) before the page publishes without it.
+# Longest the podcast may take (script, speech, encoding) before the run gives up on today's episode.
 PODCAST_TIME_LIMIT=15m
 PODCAST_KILL_AFTER=30s
 
-# Today's podcast episode (harness/podcast.ts). It skips itself without
-# GEMINI_API_KEY. A failure or timeout is reported and the page publishes anyway,
-# so this always returns 0.
+# Today's podcast episode (harness/podcast.ts), made after the page is already
+# published. Returns 0 only when an episode was made and needs publishing. A skip
+# (no GEMINI_API_KEY, exit EXIT_SKIPPED in podcast.ts) is quiet; a failure or
+# timeout is reported.
+PODCAST_EXIT_SKIPPED=3
 podcast() {
   local plog rc
   plog=$(mktemp)
   timeout --kill-after="$PODCAST_KILL_AFTER" "$PODCAST_TIME_LIMIT" bun /app/harness/podcast.ts "$SITE" 2>&1 | tee "$plog"
   rc=${PIPESTATUS[0]}
-  if (( rc != 0 )); then
+  if (( rc != 0 && rc != PODCAST_EXIT_SKIPPED )); then
     (( rc == 124 )) && echo "[podcast] timed out after $PODCAST_TIME_LIMIT" | tee -a "$plog"
-    echo "[newtab] podcast failed (exit $rc) $(date -Is); publishing the page without today's episode" >&2
+    echo "[newtab] podcast failed (exit $rc) $(date -Is); today's page is up without a new episode" >&2
     bun /app/harness/notify.ts "The Context: today's episode failed; the page still published" "$plog" || true
   fi
   rm -f "$plog"
-  return 0
+  return "$rc"
+}
+
+# Second publish, adding the episode. The page is already live, so a failure here
+# costs only the episode.
+publish_episode() {
+  local elog
+  elog=$(mktemp)
+  if bash /app/docker/publish-pages.sh 2>&1 | tee "$elog"; then
+    echo "[newtab] published today's episode $(date -Is)"
+  else
+    echo "[newtab] episode publish failed $(date -Is); the page is up without it" >&2
+    bun /app/harness/notify.ts "The Context: today's episode was made but not published" "$elog" || true
+  fi
+  rm -f "$elog"
 }
 
 publish() {
@@ -32,12 +48,13 @@ publish() {
   local log
   log=$(mktemp)
   # pipefail (set above) makes the tee pipeline fail when the build does.
-  # The podcast step sits between build and publish so its episode goes out in the
-  # same single force-push as the page; it never fails this chain.
-  if { pnpm --silent site:build && podcast && bash /app/docker/publish-pages.sh; } 2>&1 | tee "$log"; then
+  # The page publishes first and never waits on the podcast; the episode follows
+  # in a second publish once it is made.
+  if { pnpm --silent site:build && bash /app/docker/publish-pages.sh; } 2>&1 | tee "$log"; then
     echo "[newtab] published $(date -Is)"
     # Web Push to the reader's devices; skips itself unless VAPID keys and PUSH_SUBSCRIPTIONS are set.
     bun /app/harness/push.ts "$SITE" || true
+    podcast && publish_episode
   else
     echo "[newtab] build failed $(date -Is); the previous page stays up" >&2
     # NOTIFY_URL (an ntfy topic or any plain-text webhook) gets the end of the log.

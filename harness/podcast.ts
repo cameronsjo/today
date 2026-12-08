@@ -5,11 +5,12 @@
  * sidecar. publish-pages.sh then carries old episodes forward and writes the
  * feed (podcast/feed.ts).
  *
- * Without GEMINI_API_KEY it skips and exits 0. Any failure, or a script that
- * fails the grounding check, exits non-zero; entrypoint.sh reports it and
- * publishes the page anyway.
+ * It runs after today's page is already live. Exit 0 means an episode was
+ * made and entrypoint.sh publishes again to add it. Without GEMINI_API_KEY it
+ * skips and exits EXIT_SKIPPED (3). Any failure, or a script that fails the
+ * grounding check, exits 1 and entrypoint.sh sends a failure ping.
  *
- * Run: bun harness/podcast.ts <site-dir>     (entrypoint.sh does, after site:build)
+ * Run: bun harness/podcast.ts <site-dir>     (entrypoint.sh does, after the page publishes)
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -113,6 +114,9 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
   return { status: "made", date, mp3, durationSeconds };
 }
 
+/** CLI exit code for a deliberate skip (no GEMINI_API_KEY): no episode, nothing to publish, nothing to report. entrypoint.sh reads it. */
+export const EXIT_SKIPPED = 3;
+
 if (import.meta.main) {
   const siteDir = process.argv[2];
   if (!siteDir) throw new Error("usage: bun harness/podcast.ts <site-dir>");
@@ -120,7 +124,8 @@ if (import.meta.main) {
   try {
     // Checked here so a missing key fails before any work, while a missing GEMINI_API_KEY still skips quietly.
     if (env.GEMINI_API_KEY?.trim() && !env.ANTHROPIC_API_KEY) throw new Error("Expected ANTHROPIC_API_KEY to write the script; it is not set");
-    await makeEpisode({ siteDir, env, now: new Date(), makeClient: () => new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }) });
+    const result = await makeEpisode({ siteDir, env, now: new Date(), makeClient: () => new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }) });
+    if (result.status === "skipped") process.exit(EXIT_SKIPPED);
   } catch (err) {
     console.error(`[podcast] Encountered an error while making today's episode; no episode today. ${(err as Error).message}`);
     process.exit(1);
