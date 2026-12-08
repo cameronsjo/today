@@ -23,12 +23,28 @@ import { datesToPrune, episodeTitle, keepFromEnv, readEpisodes, type EpisodeMeta
 import { MIN_STORIES, groundScript } from "./podcast/ground";
 import { scriptModel, writeScript, type ScriptClient, type ScriptLine } from "./podcast/script";
 import { storeFromEnv, verifyPublic, type AudioStore } from "./podcast/store";
+import { saveScript } from "./podcast/transcript";
 import { synthesize, ttsModel } from "./podcast/tts";
 
 /** The container's local date, the same day `date +%F` gives publish-pages.sh. Pure. */
 export function localDate(now: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/**
+ * The episode's date: EPISODE_DATE when entrypoint.sh set it (taken once before the podcast
+ * runs, so a run that crosses midnight keeps one date across the podcast, its publish and its
+ * transcript), else the local date. Pure.
+ */
+export function episodeDate(env: Record<string, string | undefined>, now: Date): string {
+  const set = env.EPISODE_DATE?.trim();
+  return set && /^\d{4}-\d{2}-\d{2}$/.test(set) ? set : localDate(now);
+}
+
+/** A new episode's audio makes any earlier transcript for its date wrong; the transcript step writes a new one. */
+function dropStaleTranscript(dir: string, date: string): void {
+  rmSync(join(dir, `${date}.vtt`), { force: true });
 }
 
 export interface PodcastDeps {
@@ -61,7 +77,7 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
   const keep = keepFromEnv(env);
   if (store) log(`Audio store: ${store.label}`);
 
-  const date = localDate(now);
+  const date = episodeDate(env, now);
   const indexPath = join(siteDir, "index.html");
   if (!existsSync(indexPath)) throw new Error(`Expected the built page at ${indexPath}; it is missing. Run pnpm site:build first.`);
   const edition = parseEdition(readFileSync(indexPath, "utf-8"));
@@ -86,6 +102,15 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
   log(`Grounding check passed. Kept: ${grounded.kept.length}, dropped: ${grounded.dropped.length}`);
   // The full script in the build log, so a check of the audio can be traced back to the text.
   for (const l of grounded.kept) log(`Script: ${l.speaker} (story ${l.story ?? "none"}): ${l.text}`);
+  // And on the state volume for the transcript step (harness/transcribe.ts). Losing it costs only the transcript.
+  const workDir = env.PODCAST_WORK_DIR?.trim();
+  if (workDir) {
+    try {
+      log(`Saved the script for the transcript. Path: ${saveScript(workDir, date, grounded.kept)}`);
+    } catch (err) {
+      console.error(`[podcast] Encountered ${(err as Error).message} while saving the script to ${workDir}; today's episode will have no transcript`);
+    }
+  }
 
   const tts = ttsModel(env);
   log(`Attempting speech. Model: ${tts}`);
@@ -144,6 +169,7 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
       rmSync(partial, { force: true });
     }
     writeFileSync(sidecar, JSON.stringify({ ...meta, url, bytes }, null, 2));
+    dropStaleTranscript(dir, date);
     log(`Successfully made and stored today's episode. URL: ${url}, duration: ${durationSeconds.toFixed(0)}s, stories: ${covered.length}`);
     await pruneStore(store, dir, keep);
     return { status: "made", date, mp3: url, durationSeconds };
@@ -151,6 +177,7 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
   // Sidecar first, MP3 last: a kill in between leaves a sidecar with no MP3, which the feed skips,
   // rather than a finished MP3 described by an earlier run's sidecar.
   writeFileSync(sidecar, JSON.stringify(meta, null, 2));
+  dropStaleTranscript(dir, date);
   renameSync(partial, mp3);
   log(`Successfully made today's episode. File: ${mp3}, duration: ${durationSeconds.toFixed(0)}s, stories: ${covered.length}`);
   return { status: "made", date, mp3, durationSeconds };

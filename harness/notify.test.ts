@@ -1,5 +1,5 @@
 import { expect, spyOn, test } from "bun:test";
-import { notify, tailForNotification } from "./notify";
+import { DISCORD_CONTENT_MAX, discordBody, notify, tailForNotification } from "./notify";
 
 function capture() {
   const calls: Array<{ url: string; init: RequestInit }> = [];
@@ -57,4 +57,19 @@ test("a failed send names only the host, never the topic path", async () => {
   } finally {
     err.mockRestore();
   }
+});
+
+test("NOTIFY_FORMAT=discord sends a Discord-style JSON body", async () => {
+  const sent: Array<{ headers: Record<string, string>; body: string }> = [];
+  const fakeFetch = (async (_url: string, init: RequestInit) => (sent.push({ headers: init.headers as Record<string, string>, body: String(init.body) }), new Response(null, { status: 204 }))) as unknown as typeof fetch;
+  expect(await notify("The Context: build failed", "line one\nline two", { NOTIFY_URL: "https://inbox.example/api/webhooks/x", NOTIFY_FORMAT: "discord" }, fakeFetch)).toBe(true);
+  expect(sent[0].headers["Content-Type"]).toBe("application/json");
+  expect(JSON.parse(sent[0].body)).toEqual({ content: "**The Context: build failed**\n```\nline one\nline two\n```" });
+});
+
+test("a Discord body never passes 2,000 characters and keeps the end of the message", () => {
+  const { content } = discordBody("Title", "x".repeat(5000) + "END");
+  expect(content.length).toBeLessThanOrEqual(DISCORD_CONTENT_MAX);
+  expect(content).toContain("END");
+  expect(discordBody("T", "a ``` b").content).not.toContain("a ``` b");
 });

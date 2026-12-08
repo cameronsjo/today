@@ -7,14 +7,24 @@ mkdir -p "$T/app/docker" "$T/app/harness" "$T/bin"
 cat > "$T/app/docker/publish-pages.sh" <<EOF
 n=\$(( \$(cat "$T/publishes" 2>/dev/null || echo 0) + 1 )); echo "\$n" > "$T/publishes"
 echo "STEP publish"
+[ -n "\${EPISODE_MADE:-}" ] && echo "STEP made" || true
 [ "\$n" != "\${PUBLISH_FAIL_ON:-0}" ]
 EOF
-# GNU timeout is missing on macOS; drop its options and duration and run the command.
+# GNU timeout is missing on macOS: a small stand-in that drops its options, runs
+# the command, and stops it with exit 124 once the duration (Ns or Nm) passes.
 cat > "$T/bin/timeout" <<'EOF'
 #!/usr/bin/env bash
 while [[ "$1" == --* ]]; do shift; done
-shift
-exec "$@"
+d=$1; shift
+case "$d" in *m) s=$(( ${d%m} * 60 ));; *s) s=${d%s};; *) s=$d;; esac
+flag=$(mktemp)
+rm -f "$flag"
+"$@" & pid=$!
+( sleep "$s"; touch "$flag"; kill -TERM "$pid" ) >/dev/null 2>&1 & watcher=$!
+wait "$pid"; rc=$?
+pkill -P "$watcher" 2>/dev/null; kill "$watcher" 2>/dev/null
+if [ -e "$flag" ]; then rm -f "$flag"; exit 124; fi
+exit "$rc"
 EOF
 cat > "$T/bin/pnpm" <<'EOF'
 #!/usr/bin/env bash
@@ -24,6 +34,7 @@ cat > "$T/bin/bun" <<'EOF'
 #!/usr/bin/env bash
 case "$1" in
   */podcast.ts) echo "STEP podcast"; exit "$PODCAST_RC";;
+  */transcribe.ts) echo "STEP transcribe"; [ -n "${TRANSCRIBE_SLEEP:-}" ] && exec sleep "$TRANSCRIBE_SLEEP"; exit "${TRANSCRIBE_RC:-3}";;
   */notify.ts) echo "STEP notify";;
   */push.ts) echo "STEP push";;
 esac

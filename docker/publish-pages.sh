@@ -26,10 +26,14 @@ prev=$(mktemp -d)
 trap 'rm -f "$key"; rm -rf "$prev"' EXIT
 if git clone -q --depth 1 --branch gh-pages "$remote" "$prev" 2>/dev/null; then
   [ -d "$prev/archive" ] && cp -R "$prev/archive" "$site/"
-  # Earlier podcast episodes (MP3 + sidecar). Today's, made by podcast.ts, wins.
+  # Earlier podcast episodes (MP3, sidecar, transcript). Today's, made here, wins.
+  # EPISODE_MADE (entrypoint.sh sets it on the publish that follows a new episode)
+  # names the date whose old transcript is not carried: it was timed to the old
+  # audio, and the transcript step writes a new one.
   mkdir -p "$site/podcast"
-  for f in "$prev"/podcast/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].mp3 "$prev"/podcast/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].json; do
+  for f in "$prev"/podcast/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].mp3 "$prev"/podcast/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].json "$prev"/podcast/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].vtt; do
     [ -e "$f" ] || continue
+    [ "$(basename "$f")" = "${EPISODE_MADE:-none}.vtt" ] && continue
     [ -e "$site/podcast/$(basename "$f")" ] || cp "$f" "$site/podcast/"
   done
   # Yesterday's feed and latest.json too, so a feed.ts failure below keeps the
@@ -50,7 +54,7 @@ cp "$site/index.html" "$site/homepage.js" "$site/archive/$today/"
 # pointed back at the root's icons and manifest.
 bun "$(dirname "$0")/../harness/archive-index.ts" "$site"
 
-# A .part is an encode that was killed mid-write (podcast.ts renames on success).
+# A .part is an encode or transcript that was killed mid-write (both rename on success).
 rm -f "$site"/podcast/*.part
 # The podcast feed and latest.json, pruned to PODCAST_KEEP episodes. A feed
 # failure costs the podcast, never the page.
@@ -76,7 +80,7 @@ while (( used_mb > budget_mb )); do
   shopt -u nullglob
   (( ${#episodes[@]} )) || break
   echo "[publish] site is ${used_mb} MB, over PAGES_BUDGET_MB=${budget_mb} MB; dropping episode $(basename "${episodes[0]}")" >&2
-  rm -f "${episodes[0]}" "${episodes[0]%.mp3}.json"
+  rm -f "${episodes[0]}" "${episodes[0]%.mp3}.json" "${episodes[0]%.mp3}.vtt"
   dropped=1
   used_mb=$(du -sm "$site" | cut -f1)
 done

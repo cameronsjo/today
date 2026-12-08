@@ -21,7 +21,9 @@ const SHOW_CATEGORY = "Technology";
 const COVER_FILE = "podcast-cover.png";
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const SIDECAR = /^(\d{4}-\d{2}-\d{2})\.json$/;
-const EPISODE_FILE = /^(\d{4}-\d{2}-\d{2})\.(mp3|json)$/;
+const EPISODE_FILE = /^(\d{4}-\d{2}-\d{2})\.(mp3|json|vtt)$/;
+/** An episode's files, pruned together. */
+const EPISODE_EXTENSIONS = ["mp3", "json", "vtt"] as const;
 const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_HOUR = 3600;
 
@@ -43,6 +45,8 @@ export interface EpisodeMeta {
 /** An episode ready for the feed: its sidecar plus the MP3's size. */
 export interface Episode extends EpisodeMeta {
   bytes: number;
+  /** Whether <date>.vtt sits beside the sidecar (harness/transcribe.ts writes it). */
+  transcript?: boolean;
 }
 
 export const xmlEscape = (s: string) =>
@@ -88,7 +92,8 @@ function renderItem(ep: Episode, siteUrl: string): string {
   <enclosure url="${xmlEscape(enclosureUrl(ep, siteUrl))}" length="${ep.bytes}" type="audio/mpeg"/>
   <pubDate>${new Date(ep.publishedAt).toUTCString()}</pubDate>
   <itunes:duration>${formatDuration(ep.durationSeconds)}</itunes:duration>
-  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episodeType>full</itunes:episodeType>${ep.transcript ? `
+  <podcast:transcript url="${xmlEscape(`${siteUrl}podcast/${ep.date}.vtt`)}" type="text/vtt" language="en"/>` : ""}
   <description>${xmlEscape(description)}</description>
 </item>`;
 }
@@ -98,7 +103,7 @@ export function renderFeed(episodes: Episode[], options: { siteUrl: string }): s
   const siteUrl = options.siteUrl.endsWith("/") ? options.siteUrl : `${options.siteUrl}/`;
   const items = [...episodes].sort((a, b) => b.date.localeCompare(a.date)).map((ep) => pad(renderItem(ep, siteUrl)));
   return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0">
   <channel>
     <title>${SHOW_TITLE}</title>
     <link>${xmlEscape(siteUrl)}</link>
@@ -156,7 +161,7 @@ export function pruneEpisodes(podcastDir: string, keep: number): string[] {
   const complete = existsSync(podcastDir) ? readEpisodes(podcastDir, { quiet: true }).map((e) => e.date) : [];
   const doomed = datesToPrune(fileDates(podcastDir), complete, keep);
   for (const date of doomed) {
-    for (const ext of ["mp3", "json"]) rmSync(join(podcastDir, `${date}.${ext}`), { force: true });
+    for (const ext of EPISODE_EXTENSIONS) rmSync(join(podcastDir, `${date}.${ext}`), { force: true });
   }
   if (doomed.length) console.log(`[podcast] pruned ${doomed.length} old episodes: ${doomed.join(", ")}`);
   return doomed;
@@ -175,8 +180,10 @@ export function readEpisodes(podcastDir: string, options: { quiet?: boolean } = 
     const path = join(podcastDir, name);
     try {
       const meta = parseEpisodeMeta(readFileSync(path, "utf-8"), path);
+      // The tag follows the file, never a sidecar flag, so a feed never points at a transcript that isn't there.
+      const transcript = existsSync(join(podcastDir, `${meta.date}.vtt`));
       if (meta.url && meta.bytes) {
-        episodes.push({ ...meta, bytes: meta.bytes });
+        episodes.push({ ...meta, bytes: meta.bytes, transcript });
         continue;
       }
       const mp3 = join(podcastDir, meta.file);
@@ -184,7 +191,7 @@ export function readEpisodes(podcastDir: string, options: { quiet?: boolean } = 
         note(`[podcast] Sidecar has no MP3, leaving it out of the feed. Sidecar: ${path}, expected: ${mp3}`);
         continue;
       }
-      episodes.push({ ...meta, bytes: statSync(mp3).size });
+      episodes.push({ ...meta, bytes: statSync(mp3).size, transcript });
     } catch (err) {
       warn(`[podcast] Encountered ${(err as Error).message} while reading the episode list; leaving ${name} out of the feed`);
     }
