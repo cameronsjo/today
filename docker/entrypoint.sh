@@ -3,7 +3,7 @@
 # start when RUN_ON_START=true. A failed build leaves yesterday's page up.
 set -uo pipefail
 
-BUILD_AT="${BUILD_AT:-06:00}"
+BUILD_AT="${BUILD_AT:-05:00}"
 SITE="${SITE_DIR:-/app/site}"
 # Longest the podcast may take (script, speech, encoding) before the run gives up on today's episode.
 PODCAST_TIME_LIMIT=15m
