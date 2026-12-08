@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 import { notify, tailForNotification } from "./notify";
 
 function capture() {
@@ -29,7 +29,10 @@ test("adds a bearer token when NOTIFY_TOKEN is set", async () => {
 
 test("does nothing without NOTIFY_URL, and never throws on a failed send", async () => {
   const c = capture();
+  const err = spyOn(console, "error").mockImplementation(() => {});
   expect(await notify("t", "m", {}, c.fetchImpl)).toBe(false);
+  expect(err.mock.calls[0][0]).toContain("NOTIFY_URL is not set; nobody was told: t");
+  err.mockRestore();
   expect(c.calls).toHaveLength(0);
   const broken = (async () => { throw new TypeError("fetch failed"); }) as unknown as typeof fetch;
   expect(await notify("t", "m", { NOTIFY_URL: "https://ntfy.test/x" }, broken)).toBe(false);

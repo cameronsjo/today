@@ -8,6 +8,11 @@ SITE="${SITE_DIR:-/app/site}"
 # Longest the podcast may take (script, speech, encoding) before the run gives up on today's episode.
 PODCAST_TIME_LIMIT=15m
 PODCAST_KILL_AFTER=30s
+# Each run's output is also kept in LOG_DIR/<date>.log on the state volume, so the
+# podcast script (the transcript) and a failure's cause survive a redeploy, which
+# recreates the container and drops its docker log. Kept LOG_KEEP_DAYS days.
+LOG_DIR="${LOG_DIR:-/data/logs}"
+LOG_KEEP_DAYS=14
 
 # Today's podcast episode (harness/podcast.ts), made after the page is already
 # published. Returns 0 only when an episode was made and needs publishing. A skip
@@ -63,7 +68,19 @@ publish() {
   rm -f "$log"
 }
 
-if [[ "${RUN_ON_START:-false}" == "true" ]]; then publish; fi
+# Run one command with its output also appended to today's file in LOG_DIR, after
+# pruning files older than LOG_KEEP_DAYS. An unwritable LOG_DIR costs only the copy.
+logged() {
+  if mkdir -p "$LOG_DIR" 2>/dev/null && touch "$LOG_DIR/$(date +%F).log" 2>/dev/null; then
+    find "$LOG_DIR" -maxdepth 1 -name '*.log' -mtime +$(( LOG_KEEP_DAYS - 1 )) -delete 2>/dev/null || true
+    "$@" 2>&1 | tee -a "$LOG_DIR/$(date +%F).log"
+  else
+    echo "[newtab] cannot write $LOG_DIR; this run is in the container log only" >&2
+    "$@"
+  fi
+}
+
+if [[ "${RUN_ON_START:-false}" == "true" ]]; then logged publish; fi
 
 while true; do
   now=$(date +%s)
@@ -71,5 +88,5 @@ while true; do
   (( next <= now )) && next=$(date -d "tomorrow ${BUILD_AT}" +%s)
   echo "[newtab] next build $(date -d "@${next}" -Is)"
   sleep $(( next - now ))
-  publish
+  logged publish
 done

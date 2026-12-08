@@ -23,7 +23,10 @@ export async function notify(
   fetchImpl: typeof fetch = fetch,
 ): Promise<boolean> {
   const url = env.NOTIFY_URL;
-  if (!url) return false;
+  if (!url) {
+    console.error(`[notify] NOTIFY_URL is not set; nobody was told: ${title}`);
+    return false;
+  }
   const headers: Record<string, string> = { Title: title, Tags: "warning", "Content-Type": "text/plain; charset=utf-8" };
   if (env.NOTIFY_TOKEN) headers.Authorization = `Bearer ${env.NOTIFY_TOKEN}`;
   try {
