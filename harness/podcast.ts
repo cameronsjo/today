@@ -124,7 +124,13 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
     try {
       log(`Attempting upload. Store: ${store.label}, file: ${file}, bytes: ${bytes}`);
       await store.put(file, partial);
-      await verifyPublic(url, bytes, fetchImpl);
+      try {
+        await verifyPublic(url, bytes, fetchImpl);
+      } catch (err) {
+        // Not public, or not what was sent: take it back down rather than leave an orphan no sidecar names.
+        await store.remove(file).catch((e: Error) => console.error(`[podcast] Encountered ${e.message} while removing ${file} after its public check failed; it stays in ${store.label} until pruned`));
+        throw err;
+      }
     } finally {
       rmSync(partial, { force: true });
     }
@@ -142,16 +148,18 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
 }
 
 /**
- * Store files the feed no longer lists: older than the newest `keep` episodes
- * in the site's sidecars. Runs only with a full window of sidecars, so a publish
- * that lost its carried-forward sidecars can't delete episodes the live feed
- * still points at. A failure is logged, not fatal; the store's lifecycle rule
- * is the backstop.
+ * Store files no feed lists any more. Pruning runs before today's episode is
+ * published, while the live feed still lists yesterday's window, so the store
+ * keeps one episode more than the feed: the one rolling off survives until the
+ * next publish. It runs only with a full window of sidecars, so a publish that
+ * lost its carried-forward sidecars can't delete episodes the live feed lists.
+ * A failure is logged, not fatal; the store's lifecycle rule is the backstop.
  */
 export function storeFilesToPrune(storeFiles: string[], sidecarDates: string[], keep: number): string[] {
-  if (sidecarDates.length < keep) return [];
+  const window = keep + 1;
+  if (sidecarDates.length < window) return [];
   const storeDates = storeFiles.map((f) => f.slice(0, 10));
-  return datesToPrune(storeDates, sidecarDates, keep).map((d) => `${d}.mp3`);
+  return datesToPrune(storeDates, sidecarDates, window).map((d) => `${d}.mp3`);
 }
 
 async function pruneStore(store: AudioStore, podcastDir: string, keep: number): Promise<void> {

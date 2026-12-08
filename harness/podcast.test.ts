@@ -132,18 +132,31 @@ test("a failed upload fails the run and leaves no audio or sidecar in the site",
 test("after storing, files older than the feed's window are removed from the store", async () => {
   const siteDir = await builtSite();
   mkdirSync(join(siteDir, "podcast"));
-  for (const d of ["2026-12-05", "2026-12-06"]) {
+  for (const d of ["2026-12-04", "2026-12-05", "2026-12-06"]) {
     writeFileSync(join(siteDir, "podcast", `${d}.json`), JSON.stringify({ date: d, file: `${d}.mp3`, title: "t", durationSeconds: 1, publishedAt: "2026-12-05T12:00:00Z", stories: [], url: `https://audio.example/${d}.mp3`, bytes: 9 }));
   }
-  const { store, removed, fetchImpl } = fakeStore({ files: ["2026-12-01.mp3", "2026-12-05.mp3", "2026-12-06.mp3"] });
+  const { store, removed, fetchImpl } = fakeStore({ files: ["2026-12-01.mp3", "2026-12-04.mp3", "2026-12-05.mp3", "2026-12-06.mp3"] });
   await makeEpisode({ siteDir, env: { GEMINI_API_KEY: "[redacted: secret-named value]", PODCAST_KEEP: "2" }, now: NOW, makeClient: () => fakeClient(SCRIPT), fetchImpl, spawn: fakeFfmpeg, store });
-  expect(removed).toEqual(["2026-12-01.mp3", "2026-12-05.mp3"]);
+  // Feed keeps 12-06 and 12-07; the store keeps one more (12-05), which the live feed still lists until today's publish.
+  expect(removed).toEqual(["2026-12-01.mp3", "2026-12-04.mp3"]);
 });
 
-test("storeFilesToPrune never prunes without a full window of sidecars", () => {
-  const files = ["2026-12-01.mp3", "2026-12-06.mp3", "2026-12-07.mp3"];
-  expect(storeFilesToPrune(files, ["2026-12-07"], 2)).toEqual([]);
-  expect(storeFilesToPrune(files, ["2026-12-06", "2026-12-07"], 2)).toEqual(["2026-12-01.mp3"]);
+test("a stored file that fails its public check is taken back down", async () => {
+  const siteDir = await builtSite();
+  const { store, files, removed } = fakeStore();
+  const notPublic = (async (url: string, init?: RequestInit) => (init?.method === "HEAD" ? new Response(null, { status: 409 }) : fakeGemini(url, init))) as unknown as typeof fetch;
+  await expect(
+    makeEpisode({ siteDir, env: { GEMINI_API_KEY: "[redacted: secret-named value]" }, now: NOW, makeClient: () => fakeClient(SCRIPT), fetchImpl: notPublic, spawn: fakeFfmpeg, store }),
+  ).rejects.toThrow("got HTTP 409");
+  expect(removed).toEqual(["2026-12-07.mp3"]);
+  expect(files.size).toBe(0);
+  expect(readdirSync(join(siteDir, "podcast"))).toEqual([]);
+});
+
+test("storeFilesToPrune keeps one more than the feed, and never prunes without that full window", () => {
+  const files = ["2026-12-01.mp3", "2026-12-05.mp3", "2026-12-06.mp3", "2026-12-07.mp3"];
+  expect(storeFilesToPrune(files, ["2026-12-06", "2026-12-07"], 2)).toEqual([]);
+  expect(storeFilesToPrune(files, ["2026-12-05", "2026-12-06", "2026-12-07"], 2)).toEqual(["2026-12-01.mp3"]);
 });
 
 test("without GEMINI_API_KEY it skips before reading anything or calling anyone", async () => {

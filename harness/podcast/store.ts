@@ -4,7 +4,7 @@
  * Pages site (podcast/<date>.mp3), as before.
  *
  *   azure  PODCAST_AZURE_CONTAINER_URL  https://<account>.blob.core.windows.net/<container>
- *          PODCAST_AZURE_SAS            container SAS query string (racwdl), from a stored access policy
+ *          PODCAST_AZURE_SAS            container SAS query string (cwdl, https only), from a stored access policy
  *   s3     S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY (read by Bun's S3 client;
  *          Cloudflare R2: https://<account-id>.r2.cloudflarestorage.com, region auto)
  *          PODCAST_AUDIO_BASE_URL       public URL the bucket is served at, e.g. https://podcast.example.com
