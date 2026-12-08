@@ -38,11 +38,12 @@ flowchart LR
   Bridges --> RSSHub
   Build <--> Anthropic
   Build --> Render
-  Render --> Podcast
+  Render --> Publish
+  Publish -->|"page is live"| Podcast
   Podcast --> Messages
   Podcast --> Gemini
-  Podcast -.->|"failed or timed out:\npage publishes anyway"| Notify
-  Podcast --> Publish
+  Podcast -.->|"failed or timed out:\npage already published"| Notify
+  Podcast -->|"second publish\nadds the episode"| Publish
   Publish --> GHPages
   Publish --> Push
   Cron -.->|"build or publish failed"| Notify
@@ -53,7 +54,7 @@ flowchart LR
 - **Failed builds are non-destructive:** `docker/entrypoint.sh` only runs `publish-pages.sh` if `pnpm site:build` exits `0`. Any API or render error leaves yesterday's edition live on `gh-pages`. A failed build or publish also runs `harness/notify.ts`, which posts the end of the log to `NOTIFY_URL` when that is set. A successful publish runs `harness/push.ts` (Web Push), which skips itself unless the VAPID keys and `PUSH_SUBSCRIPTIONS` are set.
 - **Single-commit `gh-pages` with growing archive:** `publish-pages.sh` shallow-clones the existing `gh-pages` branch to carry forward `archive/` and earlier `podcast/` episodes, archives the previous `index.html` + `homepage.js` under its `built-at` date, writes today's copy to `archive/YYYY-MM-DD/`, regenerates `archive/index.html`, and force-pushes a single fresh commit.
   - **Carry-forward only happens when the clone succeeds.** The clone runs as an `if` condition with stderr discarded, so the script cannot tell a missing `gh-pages` branch (first publish, which correctly starts an empty archive) from a failed clone (network or deploy-key error). In the failed-clone case it publishes only today's edition, and the force-push replaces `gh-pages` without the earlier `archive/` editions or podcast episodes.
-- **The podcast never blocks the page:** after a successful build, `entrypoint.sh` runs `harness/podcast.ts` under a 15-minute `timeout`. A failure, a timeout, or a script that fails the grounding check sends "The Context: today's episode failed; the page still published" to `NOTIFY_URL`, and the page publishes without a new episode. The episode rides in the same single force-push as the page.
+- **The podcast never delays the page:** `entrypoint.sh` publishes the page first, then runs `harness/podcast.ts` under a 15-minute `timeout`, then runs `publish-pages.sh` a second time to add the episode. A failure, a timeout, or a script that fails the grounding check sends "The Context: today's episode failed; the page still published" to `NOTIFY_URL`. A skip (no `GEMINI_API_KEY`, exit 3) makes no second publish. Until the second publish lands, the page's player plays the previous episode.
 - **No internal addresses leak to the model:** when `RSSHUB_URL` is set, `withRsshub` rewrites `https://x.com/<handle>` to `$RSSHUB_URL/twitter/user/<handle>` at fetch time and maps results and errors back to `https://x.com/<handle>` before returning to `agent-core`.
 
 ## Bridge Chain

@@ -113,6 +113,9 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
   return { status: "made", date, mp3, durationSeconds };
 }
 
+/** CLI exit code for a deliberate skip (no GEMINI_API_KEY): no episode, nothing to publish, nothing to report. entrypoint.sh reads it. */
+export const EXIT_SKIPPED = 3;
+
 if (import.meta.main) {
   const siteDir = process.argv[2];
   if (!siteDir) throw new Error("usage: bun harness/podcast.ts <site-dir>");
@@ -120,7 +123,8 @@ if (import.meta.main) {
   try {
     // Checked here so a missing key fails before any work, while a missing GEMINI_API_KEY still skips quietly.
     if (env.GEMINI_API_KEY?.trim() && !env.ANTHROPIC_API_KEY) throw new Error("Expected ANTHROPIC_API_KEY to write the script; it is not set");
-    await makeEpisode({ siteDir, env, now: new Date(), makeClient: () => new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }) });
+    const result = await makeEpisode({ siteDir, env, now: new Date(), makeClient: () => new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }) });
+    if (result.status === "skipped") process.exit(EXIT_SKIPPED);
   } catch (err) {
     console.error(`[podcast] Encountered an error while making today's episode; no episode today. ${(err as Error).message}`);
     process.exit(1);
