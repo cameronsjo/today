@@ -31,7 +31,11 @@ if [[ "$who" != *"You are logged in"* ]]; then
   wrangler login
 fi
 
-# 2. KV namespace for the daily key and the per-listener caps.
+# 2. KV namespace for the daily key and the per-listener caps. Run from the repo
+# root, which has no wrangler.toml, so wrangler does not prefix the title with
+# the Worker's name.
+cd "$root"
+[ ! -e "$root/wrangler.toml" ] || die "found a wrangler.toml at the repo root; the KV namespace title would get its name as a prefix"
 ns_id() { wrangler kv namespace list | jq -r --arg t "$ns_title" '.[] | select(.title == $t) | .id'; }
 id=$(ns_id)
 if [ -z "$id" ]; then
@@ -71,12 +75,23 @@ worker="${LISTENS_WORKER_URL:-$(printf '%s\n' "$out" | grep -o 'https://[A-Za-z0
 worker="${worker%/}"
 [ -n "$worker" ] || die "could not read the workers.dev URL from wrangler's output; rerun with LISTENS_WORKER_URL=https://<name>.<subdomain>.workers.dev"
 
-# 5. The redirect must work before the builder is pointed at it.
-headers=$(curl -sI -A "$probe_ua" --max-time 20 "$worker/e/$file" | tr -d '\r') || die "could not reach $worker/e/$file"
-code=$(printf '%s\n' "$headers" | awk 'NR==1 {print $2}')
-location=$(printf '%s\n' "$headers" | sed -n 's/^[Ll]ocation: *//p' | head -1)
+# 5. The redirect must work before the builder is pointed at it. A new
+# workers.dev name can take a minute to answer, so retry before giving up.
+attempts="${PROBE_ATTEMPTS:-6}"
+wait_s="${PROBE_WAIT_SECONDS:-10}"
+code=""; location=""
+for (( i = 1; i <= attempts; i++ )); do
+  headers=$(curl -sI -A "$probe_ua" --max-time 20 "$worker/e/$file" | tr -d '\r' || true)
+  code=$(printf '%s\n' "$headers" | awk 'NR==1 {print $2}')
+  location=$(printf '%s\n' "$headers" | sed -n 's/^[Ll]ocation: *//p' | head -1)
+  [ "$code" = "302" ] && [ "$location" = "$expected" ] && break
+  if (( i < attempts )); then
+    echo "[deploy-listens] probe $i/$attempts: HTTP ${code:-none}; retrying in ${wait_s}s"
+    sleep "$wait_s"
+  fi
+done
 if [ "$code" != "302" ] || [ "$location" != "$expected" ]; then
-  die "probe expected 302 to $expected; got HTTP ${code:-none}, Location '${location}'"
+  die "the deploy succeeded (version ${version:-unknown}), but the probe expected 302 to $expected and got HTTP ${code:-none}, Location '${location}' after $attempts tries. Rerun this script in a minute; do not point the builder at the Worker until it passes"
 fi
 echo "[deploy-listens] PASS: $worker/e/$file answers 302 to $location"
 echo "[deploy-listens] builder settings: PODCAST_ENCLOSURE_PREFIX=$worker/e/ PODCAST_AUDIO_BASE=$audio_base"

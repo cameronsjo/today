@@ -5,7 +5,8 @@
 # Listeners count distinct daily indexes (an index is per IP and user agent per
 # UTC day), so one person on two days or two devices counts twice, and apps
 # that fetch on a server count once for everyone they serve: read it as a lower
-# bound for those apps. Plays are weighted by _sample_interval. Bots are left
+# bound for those apps. Plays are weighted by _sample_interval; listeners are an
+# unweighted COUNT(DISTINCT index1), so a lower bound if Analytics Engine samples. Bots are left
 # out of both; test agents (telemetry-test/*) too, unless --include-test.
 #
 # Token: an Account Analytics: Read API token for one account, in the macOS
@@ -24,7 +25,9 @@ die() { echo "[listens] $*" >&2; exit 1; }
 while (( $# )); do
   case "$1" in
     --include-test) include_test=1 ;;
-    --days) shift; days="${1:-}" ;;
+    --days)
+      (( $# >= 2 )) || die "--days needs a number"
+      shift; days="$1" ;;
     -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
     *) die "unknown argument '$1' (try --help)" ;;
   esac
