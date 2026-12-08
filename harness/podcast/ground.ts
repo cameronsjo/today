@@ -40,7 +40,9 @@ const COMMON_OPENERS = new Set(
     "everyone anyone anybody anything people folks researchers users developers engineers teams companies there's who's my our your their his her its " +
     "is are was were will would could should might may must do does did has had be been being get got go going come coming " +
     "remember imagine consider note notably importantly interestingly apparently reportedly unfortunately luckily hopefully " +
-    "speaking until again almost already always never often sometimes usually maybe perhaps probably clearly certainly"
+    "speaking until again almost already always never often sometimes usually maybe perhaps probably clearly certainly " +
+    // Segment transitions ("Alright, on to security."), which carry no story.
+    "alright switching shifting onto up back lastly rounding wrapping quickly elsewhere"
   ).split(" "),
 );
 /** -ly words of five letters or more: with punctuation after them, sentence-opening adverbs the list can't enumerate. */
@@ -100,8 +102,12 @@ export function properNouns(text: string): string[] {
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// A digit may follow the name, so "Qwen" said aloud matches "Qwen4-35B-A3B" on the page; a letter may not.
-const onPage = (name: string, fullText: string) => new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(name)}(?!\\p{L})`, "iu").test(fullText);
+/** Names this long may be followed by a digit on the page ("Qwen" said aloud, "Qwen4-35B-A3B" written); shorter ones ("Go", "V") may not. */
+const DIGIT_SUFFIX_MIN_CHARS = 4;
+const onPage = (name: string, fullText: string) => {
+  const after = name.length >= DIGIT_SUFFIX_MIN_CHARS ? "(?!\\p{L})" : "(?![\\p{L}\\p{N}])";
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(name)}${after}`, "iu").test(fullText);
+};
 
 /** The day's own numbers (2026, 12, 07, 7), which an intro may say. */
 function dateNumbers(date: string | undefined): Set<string> {

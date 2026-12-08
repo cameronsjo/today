@@ -34,6 +34,7 @@ test("the prompt asks for a script written for the ear (CAM-2683)", () => {
   const { system } = buildScriptPrompt(EDITION);
   expect(system).toContain("two hosts who play off each other");
   expect(system).toContain("Group related stories into segments");
+  expect(system).toContain("a transition names no product, company, site or person");
   expect(system).toContain("Every line about a story carries the number of the one story whose facts it says");
   expect(system).toContain("with no quantization, parameter sizes or tags");
   expect(system).toContain("Do not read version numbers aloud");

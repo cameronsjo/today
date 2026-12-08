@@ -50,3 +50,9 @@ test("storySummary skips the label before the headline, a byline after it, and a
   expect(storySummary({ headline: "Amazon Ergo vs. GPT", text: "models · aws Amazon Ergo vs. GPT AWS launched Ergo vs. rivals at re:Invent. More here." })).toBe("AWS launched Ergo vs. rivals at re:Invent.");
   expect(storySummary({ headline: "Labs warn", text: "the lead Labs warn Anthropic · 5 Dec 2026 · joint statement. The labs found weaknesses in the U.S. standard. Next." })).toBe("The labs found weaknesses in the U.S. standard.");
 });
+
+test("storySummary drops a byline with no closing period, and ends a sentence before a closing quote", () => {
+  expect(storySummary({ headline: "Labs warn", text: "Labs warn Anthropic · 5 Dec 2026 The labs found weaknesses. Next." })).toBe("The labs found weaknesses.");
+  expect(storySummary({ headline: "H", text: "H He said “ship it.” Then it shipped." })).toBe("He said “ship it.”");
+  expect(storySummary({ headline: "H", text: "H It fixes bugs, adds tests, etc. and more. Next." })).toBe("It fixes bugs, adds tests, etc.");
+});

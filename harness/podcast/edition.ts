@@ -51,9 +51,11 @@ const textOf = (node: TextTree | null | undefined): string => (node ? squash(spa
 /** Longest summary a show-notes entry carries. */
 const SUMMARY_MAX_CHARS = 280;
 /** A sentence end: . ! or ? before a space and a letter, digit or opening quote, or the end of the text. */
-const SENTENCE_END = /[.!?](?=\s+["“'‘(]?[\p{L}\p{N}]|\s*$)/gu;
+const SENTENCE_END = /[.!?]["”’')\]]?(?=\s+["“'‘(]?[\p{L}\p{N}]|\s*$)/gu;
 /** Words whose period is not a sentence end ("Amazon Ergo vs. GPT", "the U.S. Treasury"). */
-const ABBREVIATION = /(?:^|[\s(])(?:vs|e\.g|i\.e|etc|inc|ltd|mr|ms|dr|st|no|u\.s|u\.k|approx)$/i;
+const ABBREVIATION = /(?:^|[\s(])(?:vs|e\.g|i\.e|inc|ltd|mr|dr|u\.s|u\.k|approx)$/i;
+/** A byline the page sets before the story ("Anthropic · 5 Dec 2026 · joint statement"), ending at its date when no period closes it. */
+const BYLINE = /^(?:[^.!?]*? · )+(?:\d{1,2} \p{L}{3,9} \d{4}(?: · [^.!?]*?)?(?:[.!?]\s+|\s+(?=\p{Lu}))|[^.!?]*?[.!?]\s+)/u;
 
 /**
  * A story's first sentence after its headline, for the show notes: the place the
@@ -63,12 +65,12 @@ const ABBREVIATION = /(?:^|[\s(])(?:vs|e\.g|i\.e|etc|inc|ltd|mr|ms|dr|st|no|u\.s
  */
 export function storySummary(story: Pick<EditionStory, "headline" | "text">): string {
   const at = story.headline ? story.text.indexOf(story.headline) : -1;
-  const body = (at >= 0 ? story.text.slice(at + story.headline.length) : story.text).trim();
-  // Sentences in order; a byline ("Anthropic · 5 Dec 2026 · …") is skipped for the first real one.
+  const body = (at >= 0 ? story.text.slice(at + story.headline.length) : story.text).trim().replace(BYLINE, "");
+  // Sentences in order; one still built of "·" separators is skipped for the first real one.
   const sentences: string[] = [];
   let from = 0;
   for (const m of body.matchAll(SENTENCE_END)) {
-    const end = (m.index ?? 0) + 1;
+    const end = (m.index ?? 0) + m[0].length;
     if (ABBREVIATION.test(body.slice(from, m.index))) continue;
     sentences.push(body.slice(from, end).trim());
     from = end;
