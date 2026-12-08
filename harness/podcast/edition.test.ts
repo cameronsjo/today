@@ -62,3 +62,8 @@ test("storySummary keeps the lead sentence after an unpunctuated byline descript
   expect(storySummary({ headline: "H", text: "H Anthropic · 5 Dec 2026 · joint statement The labs found X. Next." })).toBe("The labs found X.");
   expect(storySummary({ headline: "H", text: "H Anthropic · 5 Dec 2026 · joint statement with OpenAI · also covered by The Verge. The labs found X. Next." })).toBe("The labs found X.");
 });
+
+test("storySummary drops a byline with an ISO date or a closing period", () => {
+  expect(storySummary({ headline: "Labs warn", text: "Labs warn Anthropic · 2026-12-05 The labs found weaknesses. Next." })).toBe("The labs found weaknesses.");
+  expect(storySummary({ headline: "Labs warn", text: "Labs warn Anthropic · 5 Dec 2026. The labs found weaknesses. Next." })).toBe("The labs found weaknesses.");
+});

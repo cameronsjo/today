@@ -55,7 +55,7 @@ const SENTENCE_END = /[.!?]["”’')\]]?(?=\s+["“'‘(]?[\p{L}\p{N}]|\s*$)/gu
 /** Words whose period is not a sentence end ("Amazon Ergo vs. GPT", "the U.S. Treasury"). */
 const ABBREVIATION = /(?:^|[\s(])(?:vs|e\.g|i\.e|inc|ltd|mr|dr|u\.s|u\.k|approx)$/i;
 /** A byline the page sets before the story ("Anthropic · 5 Dec 2026 · joint statement"), ending at its date when no period closes it. */
-const BYLINE = /^(?:[^.!?·]*? · )+\d{1,2} \p{L}{3,9} \d{4}\s*/u;
+const BYLINE = /^(?:[^.!?·]*? · )+(?:\d{1,2} \p{L}{3,9} \d{4}|\d{4}-\d{2}-\d{2})[.!?]?\s*/u;
 /** What can follow the date: "· 3 min read", "· joint statement with", lowercase words up to the first capital. */
 const BYLINE_TAIL = /^·\s+[\p{Ll}\p{N}\s]+?(?=\p{Lu})/u;
 
@@ -78,7 +78,7 @@ export function storySummary(story: Pick<EditionStory, "headline" | "text">): st
     from = end;
   }
   if (from < body.length) sentences.push(body.slice(from).trim());
-  const sentence = sentences.find((s) => s && !s.startsWith("·") && !s.includes(" · ")) ?? sentences[0] ?? "";
+  const sentence = sentences.find((s) => /\p{L}/u.test(s) && !s.startsWith("·") && !s.includes(" · ")) ?? sentences[0] ?? "";
   return sentence.length > SUMMARY_MAX_CHARS ? `${sentence.slice(0, SUMMARY_MAX_CHARS - 1).trimEnd()}…` : sentence;
 }
 
