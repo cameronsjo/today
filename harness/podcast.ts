@@ -5,11 +5,12 @@
  * sidecar. publish-pages.sh then carries old episodes forward and writes the
  * feed (podcast/feed.ts).
  *
- * Without GEMINI_API_KEY it skips and exits 0. Any failure, or a script that
- * fails the grounding check, exits non-zero; entrypoint.sh reports it and
- * publishes the page anyway.
+ * It runs after today's page is already live. Exit 0 means an episode was
+ * made and entrypoint.sh publishes again to add it. Without GEMINI_API_KEY it
+ * skips and exits EXIT_SKIPPED (3). Any failure, or a script that fails the
+ * grounding check, exits 1 and entrypoint.sh sends a failure ping.
  *
- * Run: bun harness/podcast.ts <site-dir>     (entrypoint.sh does, after site:build)
+ * Run: bun harness/podcast.ts <site-dir>     (entrypoint.sh does, after the page publishes)
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";

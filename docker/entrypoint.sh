@@ -5,7 +5,7 @@ set -uo pipefail
 
 BUILD_AT="${BUILD_AT:-06:00}"
 SITE="${SITE_DIR:-/app/site}"
-# Longest the podcast may take (script, speech, encoding) before the page publishes without it.
+# Longest the podcast may take (script, speech, encoding) before the run gives up on today's episode.
 PODCAST_TIME_LIMIT=15m
 PODCAST_KILL_AFTER=30s
 
