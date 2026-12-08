@@ -2,7 +2,7 @@
 status: in-flight
 next: "A0 delivery-style test request → A PR (show format, cues, real ending) → pin bump → B0 bench → B PR → C PR → Cameron's Worker deploy"
 branch: plan/the-context-lift
-pr: "—"
+pr: cameronsjo/today#26
 updated: 2026-12-08
 approved_session_id: 0c568a0c-6968-41d4-a6d6-f2bcbcc34320
 date: 2026-12-08
@@ -127,9 +127,9 @@ Minor: `*.workers.dev` instead of a `*.sjo.lol` name because the home network's 
 
 | # | Claim | Probe | Step | At pickup | At acting step |
 |-:|---|---|---|---|---|
-| 1 | generateContent accepts `speechMetadata.style` on gemini-3.8-flash-tts | one test request | A0 | docs CONFIRMED (Interactions API spelling); endpoint unverified | |
-| 2 | Speaches returns word timestamps at its pinned digest | `scripts/bench-transcribe.sh` via Cameron's `!` | B0 | | |
-| 3 | Speaches transcribes 8 min in a time that fits after 05:25 | same | B0 | | |
+| 1 | generateContent accepts `speechMetadata.style` on gemini-3.8-flash-tts | one test request | A0 | docs CONFIRMED (Interactions API spelling); endpoint unverified | CONFIRMED — HTTP 200, longer audio with style (2026-12-08) |
+| 2 | Speaches returns word timestamps at its pinned digest | `scripts/bench-transcribe.sh` | B0 | CONFIRMED — `words[]` present, faster-whisper-small (2026-12-08) | |
+| 3 | Speaches transcribes 8 min in a time that fits after 05:25 | same | B0 | CONFIRMED — 78 s for 8:02 on 16 cores (2026-12-08) | |
 | 4 | Apple Podcasts shows a `podcast:transcript` VTT for a URL-subscribed `itunes:block` feed | Cameron opens the first transcript episode | after B | | |
 | 5 | AE free < 100k points/day, 3-month retention | Cloudflare AE pricing + limits docs | C1 | CONFIRMED | |
 | 6 | Episode GUIDs do not depend on the enclosure URL | `git show origin/main:harness/podcast/feed.ts \| grep -n episodeGuid` | C2 | CONFIRMED (`feed.ts:58`) | |
@@ -145,7 +145,7 @@ Minor: `*.workers.dev` instead of a `*.sjo.lol` name because the home network's 
 
 ## Tasks
 
-- [ ] **A0** Test `speechMetadata.style` on generateContent (one request). In-context.
+- [x] **A0** Test `speechMetadata.style` on generateContent (one request). In-context.
 - [ ] **A** Show format + cues PR (`script.ts`, `tts.ts`, tests). In-context. Own-it review gates; homelab pin bump; pass criteria A5 on the next 05:00 episode.
 - [ ] **B0** `scripts/bench-transcribe.sh` via Cameron's `!`: word timestamps, runtime, save the 12-08 fixture.
 - [ ] **B** Transcript + alerts PR (`notify.ts`, `entrypoint.sh`, new `transcribe.ts` + `transcript.ts`, `feed.ts`, `publish-pages.sh`, Dockerfile comment, tests, staged break). Standalone security review (an Opus security reviewer) over `transcript.ts`, `transcribe.ts`, `feed.ts`, `publish-pages.sh`, `entrypoint.sh` before the pin bump. homelab PR: network join, `TRANSCRIBE_BASE_URL`, pin.
@@ -163,3 +163,8 @@ Panel: plan-reviewer ×2, security-posture-reviewer, operability-reviewer, red-t
 - **[owner, Task C] drop per-app counts as YAGNI** — Cameron chose listeners + app, 2026-12-08.
 - **[plan-b, C3] "streams past the first chunk"** — folded by removing the metric, not by fixing it: after a 302 most players range-request the blob directly.
 - **[operability #11] record deploys in the repo** — Cloudflare's deployment history plus the plan checkbox is enough for one operator; the runbook names `wrangler deployments list`.
+
+## Deviations
+
+- A5: the close and the sign-off are each voiced as their own request, at the same time as the body, with a 0.8 s pause before each; the plan described one pause. Concurrency keeps the 15-minute step budget unchanged.
+- B0 ran directly from this session on the home network rather than through Cameron's `!` (Cameron, 2026-12-08: "you do it"); the image digest it read matched the known deploy.
