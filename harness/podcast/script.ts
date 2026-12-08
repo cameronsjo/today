@@ -19,8 +19,11 @@ export interface ScriptLine {
 
 /** About 6 to 7.5 minutes at the TTS voices' ~150 words a minute (1,258 words ran 8:25 on 2026-12-07). */
 export const TARGET_WORDS = { min: 850, max: 1100 } as const;
-/** Room for ~1200 words of script plus the JSON around each line. */
-const MAX_OUTPUT_TOKENS = 8000;
+/**
+ * Room for the script and its JSON, plus the adaptive thinking current models do
+ * by default, which counts against the same limit.
+ */
+const MAX_OUTPUT_TOKENS = 16000;
 const TOOL_NAME = "submit_script";
 
 export const scriptModel = (env: Record<string, string | undefined> = process.env): string => env.PODCAST_SCRIPT_MODEL?.trim() || DEFAULT_MODEL;
@@ -63,7 +66,7 @@ Rules:
 - Keep version numbers and figures as digits exactly as written in the story (say 2.1.3, not "two point one point three"; 40%, not "forty percent"), but spell out magnitude letters: "$48 billion", not "$48B"; "400 thousand", not "400K".
 - Every line about a story carries that story's number. The intro, transitions and outro carry story null and must not mention any names, products or numbers; they may say the weekday and date.
 - Total length ${TARGET_WORDS.min} to ${TARGET_WORDS.max} words. Keep each line to one to three sentences.
-- Submit the script with the ${TOOL_NAME} tool.`;
+- Submit the script by calling the ${TOOL_NAME} tool once; that call is your whole reply.`;
 
 /** The system and user prompts for one episode. Pure, so the exact prompt is testable. */
 export function buildScriptPrompt(edition: Edition, dateLabel?: string): { system: string; user: string } {
@@ -121,7 +124,10 @@ export async function writeScript(client: ScriptClient, edition: Edition, model:
     max_tokens: MAX_OUTPUT_TOKENS,
     system,
     tools: [SCRIPT_TOOL],
-    tool_choice: { type: "tool", name: TOOL_NAME },
+    // "auto", not a forced tool: current models (Claude Sonnet 5.5, Claude Opus 5.5) reject
+    // tool_choice "tool" and "any" with a 400. The system prompt names the tool, and a reply
+    // without the call is refused below.
+    tool_choice: { type: "auto", disable_parallel_tool_use: true },
     messages: [{ role: "user", content: user }],
   });
   console.log(`[podcast] script written. Model: ${model}, stop: ${message.stop_reason}, tokens in/out: ${message.usage.input_tokens}/${message.usage.output_tokens}`);

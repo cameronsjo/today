@@ -31,13 +31,14 @@ test("the prompt numbers every story and carries the rules", () => {
   expect(system).toContain("Use only facts from the edition text");
 });
 
-test("writeScript forces the script tool and returns its lines", async () => {
+test("writeScript asks for the script tool without forcing it, and returns its lines", async () => {
   const seen: Array<Record<string, unknown>> = [];
   const lines = [{ speaker: "Ada", story: null, text: " Good morning. " }, { speaker: "Ben", story: 1, text: "Why does it matter?" }];
   const out = await writeScript(client(reply([{ type: "tool_use", id: "t", name: "submit_script", input: { lines } }]), seen), EDITION, "claude-test");
   expect(out).toEqual([{ speaker: "Ada", story: null, text: "Good morning." }, { speaker: "Ben", story: 1, text: "Why does it matter?" }]);
   expect(seen[0].model).toBe("claude-test");
-  expect(seen[0].tool_choice).toEqual({ type: "tool", name: "submit_script" });
+  // Forced tool_choice ("tool" or "any") is a 400 on Claude Sonnet 5.5, the default model; it cost the 2026-12-08 episode.
+  expect(seen[0].tool_choice).toEqual({ type: "auto", disable_parallel_tool_use: true });
 });
 
 test("writeScript refuses a reply that was cut off or never called the tool", async () => {
