@@ -21,7 +21,7 @@ import { CLOSING_PAUSE_SECONDS, END_PAD_SECONDS, bunSpawner, encodeMp3, silenceP
 import { parseEdition, storySummary } from "./podcast/edition";
 import { datesToPrune, episodeTitle, keepFromEnv, readEpisodes, type EpisodeMeta } from "./podcast/feed";
 import { MIN_STORIES, groundScript } from "./podcast/ground";
-import { scriptModel, writeScript, type ScriptClient } from "./podcast/script";
+import { scriptModel, writeScript, type ScriptClient, type ScriptLine } from "./podcast/script";
 import { storeFromEnv, verifyPublic, type AudioStore } from "./podcast/store";
 import { synthesize, ttsModel } from "./podcast/tts";
 
@@ -91,14 +91,14 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
   log(`Attempting speech. Model: ${tts}`);
   // The close is voiced on its own so a pause can sit before it, and the episode
   // ends on silence rather than stopping on the last syllable.
-  // Both halves are voiced at once, so the extra request adds no time to the step's budget.
-  const { body, closing } = splitClosing(grounded.kept);
+  // The parts are voiced at once, so the extra requests add no time to the step's budget,
+  // and joined with a pause between them and silence after the last word.
+  const { body, closing, signoff } = splitClosing(grounded.kept);
   if (closing.length) log(`Voicing the close separately. Lines: ${closing.length}, first: ${closing[0].speaker}: ${closing[0].text}`);
-  const [bodyPcm, closePcm] = await Promise.all([
-    synthesize(body, { apiKey, model: tts, fetchImpl, label: "body" }),
-    closing.length ? synthesize(closing, { apiKey, model: tts, fetchImpl, label: "close" }) : Promise.resolve(null),
-  ]);
-  const pcm = Buffer.concat([bodyPcm, ...(closePcm ? [silencePcm(CLOSING_PAUSE_SECONDS), closePcm] : []), silencePcm(END_PAD_SECONDS)]);
+  if (signoff.length) log(`Voicing the sign-off separately. Lines: ${signoff.length}`);
+  const say = (lines: ScriptLine[], label: string) => (lines.length ? synthesize(lines, { apiKey, model: tts, fetchImpl, label }) : Promise.resolve(null));
+  const parts = (await Promise.all([say(body, "body"), say(closing, "close"), say(signoff, "sign-off")])).filter((p): p is Buffer => p !== null);
+  const pcm = Buffer.concat([...parts.flatMap((p, i) => (i ? [silencePcm(CLOSING_PAUSE_SECONDS), p] : [p])), silencePcm(END_PAD_SECONDS)]);
 
   const dir = join(siteDir, "podcast");
   mkdirSync(dir, { recursive: true });

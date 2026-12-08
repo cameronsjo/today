@@ -252,12 +252,15 @@ export async function synthesize(lines: ScriptLine[], options: SynthesizeOptions
       throw new Error(`Expected JSON from Gemini TTS for ${label} chunk ${i + 1}; got HTTP ${res.status} with body ${text.slice(0, 200)}`);
     }
   };
-  for (const [i, chunk] of chunks.entries()) {
+  let styleRefused = false;
+  for (const [i, original] of chunks.entries()) {
+    const chunk = styleRefused ? withoutDelivery(original) : original;
     console.log(`[podcast] Attempting TTS ${label} chunk ${i + 1}/${chunks.length}. Model: ${model}, lines: ${chunk.length}`);
     let { res, text, body } = await request(chunk, i);
     // A delivery note is optional; if the model ever refuses the style field, say the lines plainly rather than lose the episode.
     if (res.status === 400 && chunk.some((l) => l.delivery)) {
       console.log(`[podcast] Gemini TTS refused ${label} chunk ${i + 1} with delivery notes (HTTP 400: ${body.error?.message ?? text.slice(0, 200)}); trying once without them`);
+      styleRefused = true;
       ({ res, text, body } = await request(withoutDelivery(chunk), i));
     }
     if (!res.ok) {
@@ -272,6 +275,6 @@ export async function synthesize(lines: ScriptLine[], options: SynthesizeOptions
     );
     audio.push(pcm);
   }
-  console.log(`[podcast] TTS ${label} finished. Output tokens: ${outputTokens}, estimated cost: ${estimateCostUsd(outputTokens).toFixed(4)}`);
+  console.log(`[podcast] TTS ${label} finished. Output tokens: ${outputTokens}, estimated cost: $${estimateCostUsd(outputTokens).toFixed(4)}`);
   return Buffer.concat(audio);
 }

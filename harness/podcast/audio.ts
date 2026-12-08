@@ -11,7 +11,7 @@ const BITRATE = "64k";
 /** How much of ffmpeg's stderr a failure message carries. */
 const STDERR_TAIL_CHARS = 1500;
 
-/** A breath before the close, so the last story doesn't run into the sign-off. */
+/** A breath before the close and again before the sign-off, so one part doesn't run into the next. */
 export const CLOSING_PAUSE_SECONDS = 0.8;
 /** Silence after the last word, so the episode ends instead of cutting off. */
 export const END_PAD_SECONDS = 1.5;
@@ -22,16 +22,19 @@ export function silencePcm(seconds: number): Buffer {
 }
 
 /**
- * The script split before its close: the close starts at the last story-null line
- * that comes before the last story line (the "before you go" turn, or failing that
- * the last segment's transition). With no such line the whole script is the body.
- * Voiced separately, the two halves get a pause between them. Pure.
+ * The script split into three parts voiced separately, so a pause can sit
+ * between them: the body; the close, from the last story-null line before the
+ * last story line (the "before you go" turn, or failing that the last segment's
+ * transition) through that last story line; and the sign-off, the story-null
+ * lines after the last story line. A missing part is empty. Pure.
  */
-export function splitClosing(lines: ScriptLine[]): { body: ScriptLine[]; closing: ScriptLine[] } {
+export function splitClosing(lines: ScriptLine[]): { body: ScriptLine[]; closing: ScriptLine[]; signoff: ScriptLine[] } {
   const lastStory = lines.findLastIndex((l) => l.story !== null);
-  const start = lines.slice(0, Math.max(lastStory, 0)).findLastIndex((l) => l.story === null);
-  if (lastStory < 0 || start <= 0) return { body: lines, closing: [] };
-  return { body: lines.slice(0, start), closing: lines.slice(start) };
+  if (lastStory < 0) return { body: lines, closing: [], signoff: [] };
+  const signoff = lines.slice(lastStory + 1);
+  const start = lines.slice(0, lastStory).findLastIndex((l) => l.story === null);
+  if (start <= 0) return { body: lines.slice(0, lastStory + 1), closing: [], signoff };
+  return { body: lines.slice(0, start), closing: lines.slice(start, lastStory + 1), signoff };
 }
 
 /** Playing time of s16le mono PCM at 24 kHz. Pure. */

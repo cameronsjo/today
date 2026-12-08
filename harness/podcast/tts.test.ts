@@ -178,3 +178,24 @@ test("a 400 on a chunk without delivery notes is not retried", async () => {
   await expect(synthesize([line("Hi.")], { apiKey: "k", model: "m", fetchImpl: fakeFetch, label: "close" })).rejects.toThrow("HTTP 400 for close chunk 1/1: Bad request");
   expect(calls).toBe(1);
 });
+
+test("once a style is refused, later chunks are sent without delivery notes", async () => {
+  const bodies: string[] = [];
+  const pcm = Buffer.alloc(24_000 * 2).toString("base64");
+  const fakeFetch = (async (_url: string, init: RequestInit) => {
+    bodies.push(String(init.body));
+    return String(init.body).includes('"style"')
+      ? Response.json({ error: { message: "Unknown field style" } }, { status: 400 })
+      : Response.json({ candidates: [{ content: { parts: [{ inlineData: { mimeType: "audio/L16;codec=pcm;rate=24000", data: pcm } }] } }] });
+  }) as unknown as typeof fetch;
+  const long = "word ".repeat(700).trim();
+  await synthesize(
+    [
+      { speaker: "Ada", story: 1, text: long, delivery: "amused" },
+      { speaker: "Ben", story: 1, text: long, delivery: "skeptical" },
+    ],
+    { apiKey: "k", model: "m", fetchImpl: fakeFetch },
+  );
+  expect(bodies).toHaveLength(3);
+  expect(bodies[2]).not.toContain('"style"');
+});

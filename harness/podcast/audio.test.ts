@@ -42,15 +42,18 @@ test("silence is zero samples of the right length", () => {
 
 const sl = (story: number | null, text = "x"): ScriptLine => ({ speaker: "Ada", story, text });
 
-test("the close starts at the turn before the last story lines and keeps the sign-off", () => {
+const texts = (ls: ScriptLine[]) => ls.map((l) => l.text);
+
+test("the script splits into body, close (the turn before the last stories through them) and sign-off", () => {
   const lines = [sl(null, "Good morning."), sl(1), sl(2), sl(null, "Before you go."), sl(1, "Patch it."), sl(2, "Check it."), sl(null, "Bye."), sl(null, "See you.")];
-  const { body, closing } = splitClosing(lines);
-  expect(body.map((l) => l.text)).toEqual(["Good morning.", "x", "x"]);
-  expect(closing.map((l) => l.text)).toEqual(["Before you go.", "Patch it.", "Check it.", "Bye.", "See you."]);
+  const { body, closing, signoff } = splitClosing(lines);
+  expect(texts(body)).toEqual(["Good morning.", "x", "x"]);
+  expect(texts(closing)).toEqual(["Before you go.", "Patch it.", "Check it."]);
+  expect(texts(signoff)).toEqual(["Bye.", "See you."]);
 });
 
-test("a script with no turn before its last stories, or no stories, is all body", () => {
-  expect(splitClosing([sl(null, "Hi."), sl(1), sl(2), sl(null, "Bye.")]).closing).toEqual([]);
-  expect(splitClosing([sl(1), sl(null, "Bye.")]).closing).toEqual([]);
-  expect(splitClosing([sl(null, "Hi."), sl(null, "Bye.")]).closing).toEqual([]);
+test("a missing close or sign-off is empty, and a script with no stories is all body", () => {
+  expect(splitClosing([sl(null, "Hi."), sl(1), sl(2), sl(null, "Bye.")])).toEqual({ body: [sl(null, "Hi."), sl(1), sl(2)], closing: [], signoff: [sl(null, "Bye.")] });
+  expect(splitClosing([sl(null, "Hi."), sl(1), sl(null, "Next."), sl(2)])).toEqual({ body: [sl(null, "Hi."), sl(1)], closing: [sl(null, "Next."), sl(2)], signoff: [] });
+  expect(splitClosing([sl(null, "Hi."), sl(null, "Bye.")])).toEqual({ body: [sl(null, "Hi."), sl(null, "Bye.")], closing: [], signoff: [] });
 });
