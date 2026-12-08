@@ -7,8 +7,12 @@ import { EXIT_SKIPPED } from "./podcast";
 const root = join(import.meta.dir, "..");
 
 /** Steps publish() runs for one podcast exit code (docker/entrypoint-order-probe.sh stubs build, publish, podcast, notify and push). */
-function steps(podcastExit: number): string {
-  const run = spawnSync("bash", [join(root, "docker/entrypoint-order-probe.sh"), join(root, "docker/entrypoint.sh"), String(podcastExit)], { encoding: "utf8" });
+function steps(podcastExit: number, publishFailOn = 0): string {
+  const run = spawnSync("bash", [join(root, "docker/entrypoint-order-probe.sh"), join(root, "docker/entrypoint.sh"), String(podcastExit)], {
+    encoding: "utf8",
+    timeout: 20_000,
+    env: { ...process.env, PUBLISH_FAIL_ON: String(publishFailOn) },
+  });
   if (run.status !== 0) throw new Error(`Expected the order probe to exit 0; got ${run.status}: ${run.stderr}`);
   return run.stdout.trim().replace(/^podcast exit \d+: /, "");
 }
@@ -20,6 +24,10 @@ test.each([
   ["the podcast timed out", 124, "build publish push podcast notify"],
 ])("the page publishes before the podcast runs when %s", (_name, exit, expected) => {
   expect(steps(exit)).toBe(expected);
+});
+
+test("a made episode whose second publish fails sends a ping; the page is already up", () => {
+  expect(steps(0, 2)).toBe("build publish push podcast publish notify");
 });
 
 test("podcast.ts exits EXIT_SKIPPED without GEMINI_API_KEY, the code entrypoint.sh treats as a quiet skip", () => {
