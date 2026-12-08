@@ -2,6 +2,7 @@
  * Encode the TTS PCM as a podcast MP3 with ffmpeg: loudness-normalized to the
  * usual podcast target (-16 LUFS) and 64 kbps mono, about 0.5 MB a minute.
  */
+import type { ScriptLine } from "./script";
 import { BYTES_PER_SAMPLE, SAMPLE_RATE } from "./tts";
 
 const CHANNELS = 1;
@@ -9,6 +10,32 @@ const LOUDNORM = "loudnorm=I=-16:TP=-1.5:LRA=11";
 const BITRATE = "64k";
 /** How much of ffmpeg's stderr a failure message carries. */
 const STDERR_TAIL_CHARS = 1500;
+
+/** A breath before the close and again before the sign-off, so one part doesn't run into the next. */
+export const CLOSING_PAUSE_SECONDS = 0.8;
+/** Silence after the last word, so the episode ends instead of cutting off. */
+export const END_PAD_SECONDS = 1.5;
+
+/** Seconds of silence as s16le mono PCM at 24 kHz. Pure. */
+export function silencePcm(seconds: number): Buffer {
+  return Buffer.alloc(Math.round(seconds * SAMPLE_RATE) * BYTES_PER_SAMPLE * CHANNELS);
+}
+
+/**
+ * The script split into three parts voiced separately, so a pause can sit
+ * between them: the body; the close, from the last story-null line before the
+ * last story line (the "before you go" turn, or failing that the last segment's
+ * transition) through that last story line; and the sign-off, the story-null
+ * lines after the last story line. A missing part is empty. Pure.
+ */
+export function splitClosing(lines: ScriptLine[]): { body: ScriptLine[]; closing: ScriptLine[]; signoff: ScriptLine[] } {
+  const lastStory = lines.findLastIndex((l) => l.story !== null);
+  if (lastStory < 0) return { body: lines, closing: [], signoff: [] };
+  const signoff = lines.slice(lastStory + 1);
+  const start = lines.slice(0, lastStory).findLastIndex((l) => l.story === null);
+  if (start <= 0) return { body: lines.slice(0, lastStory + 1), closing: [], signoff };
+  return { body: lines.slice(0, start), closing: lines.slice(start, lastStory + 1), signoff };
+}
 
 /** Playing time of s16le mono PCM at 24 kHz. Pure. */
 export function pcmDurationSeconds(pcm: Uint8Array): number {

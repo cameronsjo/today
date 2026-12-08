@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFil
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { localDate, makeEpisode, storeFilesToPrune } from "./podcast";
+import { CLOSING_PAUSE_SECONDS, END_PAD_SECONDS } from "./podcast/audio";
 import type { AudioStore } from "./podcast/store";
 import type { Spawner } from "./podcast/audio";
 import { parseEpisodeMeta } from "./podcast/feed";
@@ -48,10 +49,13 @@ function fakeClient(lines: unknown, calls: unknown[] = []): ScriptClient {
   };
 }
 
-const ONE_SECOND_PCM = Buffer.alloc(24_000 * 2);
+// Non-zero, so a test can tell speech from the silence the episode adds.
+const ONE_SECOND_PCM = Buffer.alloc(24_000 * 2, 1);
 const fakeGemini = (async () =>
   Response.json({ candidates: [{ content: { parts: [{ inlineData: { mimeType: "audio/L16;codec=pcm;rate=24000", data: ONE_SECOND_PCM.toString("base64") } }] } }] })) as unknown as typeof fetch;
-const fakeFfmpeg: Spawner = async (_cmd, args) => {
+let lastEncoderInput: Uint8Array = new Uint8Array();
+const fakeFfmpeg: Spawner = async (_cmd, args, stdin) => {
+  lastEncoderInput = stdin;
   writeFileSync(args[args.length - 1], "mp3 bytes");
   return { exitCode: 0, stderr: "" };
 };
@@ -72,7 +76,7 @@ test("makes the MP3 and its sidecar from the page, through every phase", async (
   const siteDir = await builtSite();
   const calls: unknown[] = [];
   const result = await makeEpisode({ siteDir, env: { GEMINI_API_KEY: "g" }, now: NOW, makeClient: () => fakeClient(SCRIPT, calls), fetchImpl: fakeGemini, spawn: fakeFfmpeg });
-  expect(result).toEqual({ status: "made", date: "2026-12-07", mp3: join(siteDir, "podcast", "2026-12-07.mp3"), durationSeconds: 1 });
+  expect(result).toEqual({ status: "made", date: "2026-12-07", mp3: join(siteDir, "podcast", "2026-12-07.mp3"), durationSeconds: 1 + CLOSING_PAUSE_SECONDS + 1 + END_PAD_SECONDS });
   expect(calls).toHaveLength(1);
   const sidecarPath = join(siteDir, "podcast", "2026-12-07.json");
   const meta = parseEpisodeMeta(readFileSync(sidecarPath, "utf-8"), sidecarPath);
@@ -196,4 +200,25 @@ test("a page with too few stories fails before any paid call", async () => {
     "Expected at least 3 stories marked data-story",
   );
   expect(made).toBe(0);
+});
+
+test("a script with a close and sign-off voices each separately, with a pause before each and silence after", async () => {
+  const siteDir = await builtSite();
+  const withClose: ScriptLine[] = [
+    ...SCRIPT.slice(0, 4),
+    { speaker: "Ada", story: null, text: "Before you go, a few things worth doing today." },
+    { speaker: "Ada", story: 3, text: "If you run Traefik, take the header fix." },
+    { speaker: "Ben", story: null, text: "See you tomorrow." },
+  ];
+  const sent: string[] = [];
+  const countingGemini = (async (url: string, init: RequestInit) => (sent.push(String(init.body)), fakeGemini(url, init))) as unknown as typeof fetch;
+  const result = await makeEpisode({ siteDir, env: { GEMINI_API_KEY: "k" }, now: NOW, makeClient: () => fakeClient(withClose), fetchImpl: countingGemini, spawn: fakeFfmpeg });
+  expect(sent).toHaveLength(3);
+  expect(sent.some((b) => b.includes("Before you go") && !b.includes("Good morning") && !b.includes("See you"))).toBe(true);
+  expect(sent.some((b) => b.includes("See you tomorrow") && !b.includes("Traefik"))).toBe(true);
+  expect(result).toMatchObject({ status: "made", durationSeconds: 1 + CLOSING_PAUSE_SECONDS + 1 + CLOSING_PAUSE_SECONDS + 1 + END_PAD_SECONDS });
+  // The encoder gets the episode ending on silence, not on the last word.
+  const tail = lastEncoderInput.subarray(lastEncoderInput.length - END_PAD_SECONDS * 24_000 * 2);
+  expect(tail.length).toBe(END_PAD_SECONDS * 24_000 * 2);
+  expect(tail.every((b) => b === 0)).toBe(true);
 });
