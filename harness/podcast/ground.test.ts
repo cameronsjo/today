@@ -148,3 +148,8 @@ test("a question that ends its story stays when the next story's line is dropped
   ];
   expect(groundScript(lines, EDITION).kept.map((l) => l.text)).toContain("Worth updating?");
 });
+
+test("a spoken-style date passes when the story has the day's number (CAM-2683)", () => {
+  expect(lineProblem(line(1, "Anthropic fixed it back on December 12th."), EDITION)).toBeNull();
+  expect(lineProblem(line(1, "Anthropic fixed it on December 13th."), EDITION)).toBe('number "13" is not in story 1\'s text');
+});

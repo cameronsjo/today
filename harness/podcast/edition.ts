@@ -48,6 +48,19 @@ function spacedText(node: TextTree): string {
 
 const textOf = (node: TextTree | null | undefined): string => (node ? squash(spacedText(node)) : "");
 
+/** Longest summary a show-notes entry carries. */
+const SUMMARY_MAX_CHARS = 280;
+
+/**
+ * A story's first sentence after its headline, for the show notes: the place the
+ * episode sends a listener for details, version numbers included. Pure.
+ */
+export function storySummary(story: Pick<EditionStory, "headline" | "text">): string {
+  const body = story.text.startsWith(story.headline) ? story.text.slice(story.headline.length).trim() : story.text;
+  const sentence = body.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? body;
+  return sentence.length > SUMMARY_MAX_CHARS ? `${sentence.slice(0, SUMMARY_MAX_CHARS - 1).trimEnd()}…` : sentence;
+}
+
 /** Stories and page text from a rendered index.html. Nested data-story elements count once, as part of their outer story. */
 export function parseEdition(html: string): Edition {
   const { document } = parseHTML(html);

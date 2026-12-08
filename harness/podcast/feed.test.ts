@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildFeed, datesToPrune, parseEpisodeMeta, episodeGuid, formatDuration, keepFromEnv, pruneEpisodes, renderFeed, siteUrlFromEnv, type Episode, type EpisodeMeta } from "./feed";
+import { buildFeed, datesToPrune, parseEpisodeMeta, episodeGuid, xmlEscape, formatDuration, keepFromEnv, pruneEpisodes, renderFeed, siteUrlFromEnv, type Episode, type EpisodeMeta } from "./feed";
 
 const meta = (date: string, overrides: Partial<EpisodeMeta> = {}): EpisodeMeta => ({
   date,
@@ -147,4 +147,14 @@ test("buildFeed with no episodes writes an empty feed and a null latest.json", (
   expect(buildFeed(dir, { siteUrl: SITE, keep: 14 })).toEqual([]);
   expect(readFileSync(join(dir, "podcast", "latest.json"), "utf-8")).toBe("null");
   expect(readFileSync(join(dir, "podcast", "feed.xml"), "utf-8")).not.toContain("<item>");
+});
+
+test("show notes carry each story's summary after its headline, escaped; older sidecars without one still render", () => {
+  const xml = renderFeed(
+    [episode("2026-12-08", { stories: [{ headline: "Claude Code ships", link: "https://e.com/a", summary: "v2.1.337 adds <plugin> install & more." }, { headline: "Old", link: null }] })],
+    { siteUrl: SITE },
+  );
+  const li = (inner: string) => xmlEscape(`<li>${inner}</li>`);
+  expect(xml).toContain(li(`<a href="https://e.com/a">Claude Code ships</a> — ${xmlEscape("v2.1.337 adds <plugin> install & more.")}`));
+  expect(xml).toContain(li("Old"));
 });

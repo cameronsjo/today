@@ -17,8 +17,8 @@ export interface ScriptLine {
   text: string;
 }
 
-/** About 6 to 7.5 minutes at the TTS voices' ~150 words a minute (1,258 words ran 8:25 on 2026-12-07). */
-export const TARGET_WORDS = { min: 850, max: 1100 } as const;
+/** About 8 minutes at the TTS voices' ~150 words a minute (1,258 words ran 8:25 on 2026-12-07). */
+export const TARGET_WORDS = { min: 1050, max: 1250 } as const;
 /**
  * Room for the script and its JSON, plus the adaptive thinking current models do
  * by default, which counts against the same limit.
@@ -57,15 +57,19 @@ const SYSTEM = `You write the script for "The Context", a short daily morning ne
 
 Rules:
 - Use only facts from the edition text you are given. Do not add background, history, opinions presented as fact, or any name, number, version or date that is not in that story's text.
-- Write for listening: plain spoken sentences, no lists, tables, bullet points, URLs, markdown or stage directions.
-- Never read a command, flag, file name or code aloud; say what it does instead ("a new option to add an MCP server from the web", not "claude mcp add --web"). Product and model names are fine.
-- Talk about the news, not the newsletter: never mention a teaser, a summary, a cut-off or what a source did not say. If a story lacks a figure, leave the figure out.
+- Write for the ear: two hosts who play off each other. They react, agree, push back and pick up each other's points; they do not take turns reading. Light, quick and focused.
+- Plain spoken sentences: no lists, tables, bullet points, URLs, markdown or stage directions.
+- Group related stories into segments (security, AI models and tools, the homelab, what Reddit is talking about, and so on). Open each segment with a clear spoken transition. The lead story and anything urgent (exploited bugs, security fixes) come first, the patch queue briefly at the end.
+- Every line about a story carries the number of the one story whose facts it says. When a segment covers several stories, give each its own lines. The intro, transitions and outro carry story null and must not mention any names, products or numbers; they may say the weekday and date.
+- Say model and product names plainly, with no quantization, parameter sizes or tags ("Qwen 4", not "Qwen4-35B-A3B").
+- Do not read version numbers aloud. Say "the latest Claude Code update" and leave the number to the show notes. Other figures are fine; spell out magnitude letters: "$48 billion", not "$48B"; "400 thousand", not "400K".
+- Say dates the way people say them: "December 5th", "the end of October", "last Thursday".
+- Name sources loosely and rarely: "on Reddit", "the homelab subreddit", or one well-known outlet such as BleepingComputer when it matters. Do not name newsletters or feeds; full credit is in the show notes.
+- When a story gets detailed, give what happened and why it matters, say the full details are in the show notes, and move on. It is a podcast, not an audit.
+- Never read a command, flag, file name or code aloud; say what it does instead ("a new option to add an MCP server from the web", not "claude mcp add --web").
+- Talk about the news, not the newsletter: never mention a teaser, a cut-off or what a source did not say. If a story lacks a figure, leave the figure out.
 - If one host asks a question, the other answers it in the next line.
-- For each story, one host leads it and the other asks the "so what" or "why it matters" question; alternate who leads. Say who reported each item, naming the source exactly as the story text names it.
-- Lead with the lead story and anything urgent (exploited bugs, security fixes), then the rest in page order, then the patch queue briefly at the end.
-- Keep version numbers and figures as digits exactly as written in the story (say 2.1.3, not "two point one point three"; 40%, not "forty percent"), but spell out magnitude letters: "$48 billion", not "$48B"; "400 thousand", not "400K".
-- Every line about a story carries that story's number. The intro, transitions and outro carry story null and must not mention any names, products or numbers; they may say the weekday and date.
-- Total length ${TARGET_WORDS.min} to ${TARGET_WORDS.max} words. Keep each line to one to three sentences.
+- Total length ${TARGET_WORDS.min} to ${TARGET_WORDS.max} words, about 8 minutes. Keep each line to one to three sentences.
 - Submit the script by calling the ${TOOL_NAME} tool once; that call is your whole reply.`;
 
 /** The system and user prompts for one episode. Pure, so the exact prompt is testable. */

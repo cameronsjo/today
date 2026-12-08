@@ -25,10 +25,25 @@ test("the prompt numbers every story and carries the rules", () => {
   expect(user).toStartWith("Today is Monday, December 7.");
   expect(user).toContain('<story number="1">\n<headline>Claude Code 2.1.3 ships</headline>\n<text>Claude Code 2.1.3 ships. Anthropic fixed 12 bugs.</text>\n</story>');
   expect(user).toContain('<story number="2">');
-  expect(system).toContain("850 to 1100 words");
+  expect(system).toContain("1050 to 1250 words, about 8 minutes");
   expect(system).toContain("Never read a command, flag, file name or code aloud");
-  expect(system).toContain("digits");
   expect(system).toContain("Use only facts from the edition text");
+});
+
+test("the prompt asks for a script written for the ear (CAM-2683)", () => {
+  const { system } = buildScriptPrompt(EDITION);
+  expect(system).toContain("two hosts who play off each other");
+  expect(system).toContain("Group related stories into segments");
+  expect(system).toContain("Every line about a story carries the number of the one story whose facts it says");
+  expect(system).toContain("with no quantization, parameter sizes or tags");
+  expect(system).toContain("Do not read version numbers aloud");
+  expect(system).toContain('"December 5th"');
+  expect(system).toContain("Name sources loosely and rarely");
+  expect(system).toContain("the full details are in the show notes");
+  // The rules these replaced: one host reading while the other asks, every source named, page order, versions as digits.
+  expect(system).not.toContain("naming the source exactly as the story text names it");
+  expect(system).not.toContain("in page order");
+  expect(system).not.toContain("Keep version numbers");
 });
 
 test("writeScript asks for the script tool without forcing it, and returns its lines", async () => {

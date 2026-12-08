@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { renderSite } from "../render";
-import { parseEdition } from "./edition";
+import { parseEdition, storySummary } from "./edition";
 
 const TSX = `import React from 'react';
 export default function A() {
@@ -38,4 +38,10 @@ test("reads each outer data-story with its headline, text and first link from a 
 
 test("a page with no stories gives an empty list", () => {
   expect(parseEdition("<html><body><div id='root'><p>hi</p></div></body></html>")).toEqual({ stories: [], fullText: "hi" });
+});
+
+test("storySummary is the first sentence after the headline, capped for the show notes", () => {
+  expect(storySummary({ headline: "Claude Code ships", text: "Claude Code ships v2.1.337 lands plugin installs from a repo. It also fixes 12 bugs." })).toBe("v2.1.337 lands plugin installs from a repo.");
+  expect(storySummary({ headline: "H", text: "No headline prefix here. Second." })).toBe("No headline prefix here.");
+  expect(storySummary({ headline: "H", text: "H " + "x".repeat(400) })).toHaveLength(280);
 });

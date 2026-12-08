@@ -33,7 +33,8 @@ export interface EpisodeMeta {
   durationSeconds: number;
   /** When the episode was made, ISO 8601 UTC. */
   publishedAt: string;
-  stories: Array<{ headline: string; link: string | null }>;
+  /** summary is absent in sidecars written before show notes carried one. */
+  stories: Array<{ headline: string; link: string | null; summary?: string }>;
   /** Set when the MP3 is in an audio store: its public https URL and size. */
   url?: string;
   bytes?: number;
@@ -75,7 +76,10 @@ export const enclosureUrl = (ep: EpisodeMeta, siteUrl: string) => ep.url ?? `${s
 
 function renderItem(ep: Episode, siteUrl: string): string {
   const list = ep.stories
-    .map((s) => `<li>${isWebLink(s.link) ? `<a href="${xmlEscape(s.link)}">${xmlEscape(s.headline)}</a>` : xmlEscape(s.headline)}</li>`)
+    .map((s) => {
+      const head = isWebLink(s.link) ? `<a href="${xmlEscape(s.link)}">${xmlEscape(s.headline)}</a>` : xmlEscape(s.headline);
+      return `<li>${head}${s.summary ? ` — ${xmlEscape(s.summary)}` : ""}</li>`;
+    })
     .join("");
   const description = `<p>Today's stories:</p><ul>${list}</ul>`;
   return `<item>
