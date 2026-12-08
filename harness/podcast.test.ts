@@ -222,3 +222,11 @@ test("a script with a close and sign-off voices each separately, with a pause be
   expect(tail.length).toBe(END_PAD_SECONDS * 24_000 * 2);
   expect(tail.every((b) => b === 0)).toBe(true);
 });
+
+test("the spoken script is saved to PODCAST_WORK_DIR for the transcript step", async () => {
+  const siteDir = await builtSite();
+  const workDir = mkdtempSync(join(tmpdir(), "work-"));
+  await makeEpisode({ siteDir, env: { GEMINI_API_KEY: "k", PODCAST_WORK_DIR: workDir }, now: NOW, makeClient: () => fakeClient(SCRIPT), fetchImpl: fakeGemini, spawn: fakeFfmpeg });
+  const saved = JSON.parse(readFileSync(join(workDir, "2026-12-07.script.json"), "utf-8"));
+  expect(saved.map((l: ScriptLine) => l.text)).toEqual(SCRIPT.map((l) => l.text));
+});

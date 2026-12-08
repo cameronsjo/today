@@ -24,6 +24,7 @@ cat > "$T/bin/bun" <<'EOF'
 #!/usr/bin/env bash
 case "$1" in
   */podcast.ts) echo "STEP podcast"; exit "$PODCAST_RC";;
+  */transcribe.ts) echo "STEP transcribe"; exit "${TRANSCRIBE_RC:-3}";;
   */notify.ts) echo "STEP notify";;
   */push.ts) echo "STEP push";;
 esac

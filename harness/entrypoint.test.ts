@@ -19,7 +19,7 @@ function steps(podcastExit: number, publishFailOn = 0, extraEnv: Record<string, 
 }
 
 test.each([
-  ["an episode was made", 0, "build publish push podcast publish"],
+  ["an episode was made", 0, "build publish push podcast publish transcribe"],
   ["the podcast skipped (no key)", EXIT_SKIPPED, "build publish push podcast"],
   ["the podcast failed", 1, "build publish push podcast notify"],
   ["the podcast timed out", 124, "build publish push podcast notify"],
@@ -28,7 +28,7 @@ test.each([
 });
 
 test("a made episode whose second publish fails sends a ping; the page is already up", () => {
-  expect(steps(0, 2)).toBe("build publish push podcast publish notify");
+  expect(steps(0, 2)).toBe("build publish push podcast publish notify transcribe");
 });
 
 test("podcast.ts exits EXIT_SKIPPED without GEMINI_API_KEY, the code entrypoint.sh treats as a quiet skip", () => {
@@ -51,7 +51,7 @@ test("each run's output is kept in LOG_DIR/<date>.log, and logs past LOG_KEEP_DA
     };
     const stale = daysAgo("2000-01-01.log", 20);
     const recent = daysAgo("2000-01-02.log", 5);
-    expect(steps(0, 0, { PROBE_WRAP: "logged", LOG_DIR: dir })).toBe("build publish push podcast publish");
+    expect(steps(0, 0, { PROBE_WRAP: "logged", LOG_DIR: dir })).toBe("build publish push podcast publish transcribe");
     const today = spawnSync("date", ["+%F"], { encoding: "utf8" }).stdout.trim();
     expect(readFileSync(join(dir, `${today}.log`), "utf8")).toContain("STEP podcast");
     expect(existsSync(stale)).toBe(false);
@@ -62,5 +62,21 @@ test("each run's output is kept in LOG_DIR/<date>.log, and logs past LOG_KEEP_DA
 });
 
 test("an unwritable LOG_DIR still runs the build", () => {
-  expect(steps(0, 0, { PROBE_WRAP: "logged", LOG_DIR: "/dev/null/logs" })).toBe("build publish push podcast publish");
+  expect(steps(0, 0, { PROBE_WRAP: "logged", LOG_DIR: "/dev/null/logs" })).toBe("build publish push podcast publish transcribe");
+});
+
+test.each([
+  ["a transcript was written: a third publish adds it", "0", "build publish push podcast publish transcribe publish"],
+  ["the transcriber is not configured: a quiet skip", "3", "build publish push podcast publish transcribe"],
+  ["the transcript failed: transcribe.ts pings itself, nothing more", "1", "build publish push podcast publish transcribe"],
+  ["the transcript timed out: a ping, and the episode stays up", "124", "build publish push podcast publish transcribe notify"],
+])("after the episode is live, %s", (_name, rc, expected) => {
+  expect(steps(0, 0, { TRANSCRIBE_RC: rc })).toBe(expected);
+});
+
+test("transcribe.ts exits EXIT_SKIPPED without TRANSCRIBE_BASE_URL", () => {
+  const env = { ...process.env };
+  delete env.TRANSCRIBE_BASE_URL;
+  const run = spawnSync("bun", [join(root, "harness/transcribe.ts"), "/nonexistent-site"], { encoding: "utf8", env });
+  expect(run.status).toBe(EXIT_SKIPPED);
 });

@@ -1,0 +1,84 @@
+import { expect, test } from "bun:test";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { StageError, accuracySummary, makeTranscript, parseTranscription } from "./transcribe";
+
+const FIXTURES = join(import.meta.dir, "podcast", "fixtures");
+const NOW = new Date(2026, 11, 8, 5, 20);
+
+function setup(): { siteDir: string; workDir: string } {
+  const siteDir = mkdtempSync(join(tmpdir(), "transcribe-site-"));
+  const workDir = mkdtempSync(join(tmpdir(), "transcribe-work-"));
+  mkdirSync(join(siteDir, "podcast"));
+  writeFileSync(
+    join(siteDir, "podcast", "2026-12-08.json"),
+    JSON.stringify({ date: "2026-12-08", file: "2026-12-08.mp3", title: "t", durationSeconds: 482, publishedAt: "2026-12-08T11:20:00Z", stories: [], url: "https://audio.example/2026-12-08.mp3", bytes: 9 }),
+  );
+  writeFileSync(join(workDir, "2026-12-08.script.json"), readFileSync(join(FIXTURES, "2026-12-08.script.json")));
+  return { siteDir, workDir };
+}
+
+function fakes(transcriber: () => Response) {
+  const calls: Array<{ url: string; method: string }> = [];
+  const fetchImpl = (async (url: string, init?: RequestInit) => {
+    calls.push({ url, method: init?.method ?? "GET" });
+    if (url.startsWith("https://audio.example/")) return new Response(new Uint8Array([1, 2, 3]));
+    if (url.includes("/v1/audio/transcriptions")) return transcriber();
+    return new Response(null, { status: 204 }); // the notification
+  }) as unknown as typeof fetch;
+  return { calls, fetchImpl };
+}
+
+const whisper = () => new Response(readFileSync(join(FIXTURES, "2026-12-08.whisper.json")));
+
+test("writes today's VTT from the script and the heard words, and reports the one misheard figure", async () => {
+  const { siteDir, workDir } = setup();
+  const { calls, fetchImpl } = fakes(whisper);
+  const env = { TRANSCRIBE_BASE_URL: "http://speaches:8000/", PODCAST_WORK_DIR: workDir, NOTIFY_URL: "https://inbox.example/hook" };
+  const result = await makeTranscript({ siteDir, env, now: NOW, fetchImpl });
+  expect(result.status).toBe("made");
+  const vtt = readFileSync(join(siteDir, "podcast", "2026-12-08.vtt"), "utf-8");
+  expect(vtt.startsWith("WEBVTT\n\n1\n00:00:00.000 --> ")).toBe(true);
+  expect(vtt).toContain("<v Ben>Thanks for listening, and we'll see you tomorrow.");
+  expect(existsSync(join(siteDir, "podcast", "2026-12-08.vtt.part"))).toBe(false);
+  expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual([
+    "GET https://audio.example/2026-12-08.mp3",
+    "POST http://speaches:8000/v1/audio/transcriptions",
+    "POST https://inbox.example/hook",
+  ]);
+});
+
+test("skips quietly with no transcriber, no work dir, or no episode today", async () => {
+  const { siteDir, workDir } = setup();
+  const { fetchImpl } = fakes(whisper);
+  expect((await makeTranscript({ siteDir, env: { PODCAST_WORK_DIR: workDir }, now: NOW, fetchImpl })).status).toBe("skipped");
+  expect((await makeTranscript({ siteDir, env: { TRANSCRIBE_BASE_URL: "http://s" }, now: NOW, fetchImpl })).status).toBe("skipped");
+  expect((await makeTranscript({ siteDir, env: { TRANSCRIBE_BASE_URL: "http://s", PODCAST_WORK_DIR: workDir }, now: new Date(2026, 11, 9, 5), fetchImpl })).status).toBe("skipped");
+});
+
+test("a failure names its stage and writes no transcript", async () => {
+  const { siteDir, workDir } = setup();
+  const env = { TRANSCRIBE_BASE_URL: "http://speaches:8000", PODCAST_WORK_DIR: workDir };
+  const down = fakes(() => new Response("model not loaded", { status: 503 }));
+  const err = await makeTranscript({ siteDir, env, now: NOW, fetchImpl: down.fetchImpl }).catch((e) => e);
+  expect(err).toBeInstanceOf(StageError);
+  expect((err as StageError).stage).toBe("transcribe");
+  expect((err as Error).message).toContain("503");
+  expect(existsSync(join(siteDir, "podcast", "2026-12-08.vtt"))).toBe(false);
+
+  writeFileSync(join(workDir, "2026-12-08.script.json"), "not json");
+  const err2 = await makeTranscript({ siteDir, env, now: NOW, fetchImpl: fakes(whisper).fetchImpl }).catch((e) => e);
+  expect((err2 as StageError).stage).toBe("script");
+});
+
+test("a reply without word timestamps is refused", () => {
+  expect(() => parseTranscription({ text: "hi", segments: [] })).toThrow("words array");
+  expect(() => parseTranscription({ words: [{ word: "hi" }] })).toThrow("word timestamps");
+});
+
+test("the accuracy summary carries line numbers and figures, never script text", () => {
+  expect(accuracySummary({ numbersMissed: [{ line: 22, figure: "37.5" }], droppedRuns: [{ line: 11, words: 13 }], matchRatio: 0.97 })).toBe(
+    '1 figures not heard (line 22 "37.5"), 1 unheard stretches (line 11 (13 words)), 97.0% of words heard',
+  );
+});

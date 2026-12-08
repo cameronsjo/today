@@ -158,3 +158,29 @@ test("show notes carry each story's summary after its headline, escaped; older s
   expect(xml).toContain(li(`<a href="https://e.com/a">Claude Code ships</a> — ${xmlEscape("v2.1.337 adds <plugin> install & more.")}`));
   expect(xml).toContain(li("Old"));
 });
+
+test("the feed carries a transcript tag only for an episode whose .vtt is there", () => {
+  const site = mkdtempSync(join(tmpdir(), "feed-vtt-"));
+  const dir = join(site, "podcast");
+  mkdirSync(dir, { recursive: true });
+  for (const d of ["2026-12-07", "2026-12-08"]) {
+    writeFileSync(join(dir, `${d}.json`), JSON.stringify({ date: d, file: `${d}.mp3`, title: "t", durationSeconds: 1, publishedAt: `${d}T11:00:00Z`, stories: [], url: `https://audio.example/${d}.mp3`, bytes: 9 }));
+  }
+  writeFileSync(join(dir, "2026-12-08.vtt"), "WEBVTT\n");
+  buildFeed(site, { siteUrl: "https://x.example/today/", keep: 14 });
+  const xml = readFileSync(join(dir, "feed.xml"), "utf-8");
+  expect(xml).toContain('xmlns:podcast="https://podcastindex.org/namespace/1.0"');
+  expect(xml).toContain('<podcast:transcript url="https://x.example/today/podcast/2026-12-08.vtt" type="text/vtt" language="en"/>');
+  expect(xml).not.toContain("2026-12-07.vtt");
+});
+
+test("pruning removes an old episode's transcript with its MP3 and sidecar", () => {
+  const dir = mkdtempSync(join(tmpdir(), "prune-vtt-"));
+  for (const d of ["2026-12-06", "2026-12-07"]) {
+    writeFileSync(join(dir, `${d}.json`), JSON.stringify({ date: d, file: `${d}.mp3`, title: "t", durationSeconds: 1, publishedAt: `${d}T11:00:00Z`, stories: [], url: `https://audio.example/${d}.mp3`, bytes: 9 }));
+    writeFileSync(join(dir, `${d}.vtt`), "WEBVTT\n");
+  }
+  writeFileSync(join(dir, "2026-12-05.vtt"), "WEBVTT\n");
+  expect(pruneEpisodes(dir, 1)).toEqual(["2026-12-05", "2026-12-06"]);
+  expect(readdirSync(dir).sort()).toEqual(["2026-12-07.json", "2026-12-07.vtt"]);
+});

@@ -1,8 +1,8 @@
 # The hosted homepage builder: runs the daily build and publishes it to the
 # repo's gh-pages branch. Meant to run next to an RSSHub on a home server, so
 # the only connections it makes are outbound (Anthropic, the reading list,
-# GitHub over SSH, and Gemini TTS when GEMINI_API_KEY is set). ffmpeg encodes
-# the daily podcast episode.
+# GitHub over SSH, Gemini TTS when GEMINI_API_KEY is set, and the transcriber at
+# TRANSCRIBE_BASE_URL when set). ffmpeg encodes the daily podcast episode.
 FROM node:22-bookworm-slim
 
 RUN apt-get update \
@@ -26,5 +26,7 @@ COPY docker/entrypoint.sh docker/publish-pages.sh docker/github_known_hosts dock
 RUN mkdir -p /data /app/site && chown -R node:node /data /app
 USER node
 ENV AGENT_STATE_PATH=/data/agent-state.json
+# Where podcast.ts keeps the day's script for the transcript step; never published.
+ENV PODCAST_WORK_DIR=/data/podcast
 VOLUME /data
 ENTRYPOINT ["bash", "/app/docker/entrypoint.sh"]

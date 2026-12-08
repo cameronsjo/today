@@ -8,6 +8,9 @@ SITE="${SITE_DIR:-/app/site}"
 # Longest the podcast may take (script, speech, encoding) before the run gives up on today's episode.
 PODCAST_TIME_LIMIT=15m
 PODCAST_KILL_AFTER=30s
+# Longest the transcript step may take; it runs after the episode is live, so a
+# slow or failed transcript never costs the episode. 8 minutes of audio took 78 s.
+TRANSCRIBE_TIME_LIMIT=6m
 # Each run's output is also kept in LOG_DIR/<date>.log on the state volume, so the
 # podcast script (the transcript) and a failure's cause survive a redeploy, which
 # recreates the container and drops its docker log. Kept LOG_KEEP_DAYS days.
@@ -47,6 +50,30 @@ publish_episode() {
   rm -f "$elog"
 }
 
+# Today's transcript (harness/transcribe.ts), made after the episode is live.
+# Returns 0 only when a transcript was written and needs publishing. A skip (no
+# transcriber configured, or no episode today) is quiet; transcribe.ts sends its
+# own failure ping naming the stage, and a timeout is reported here.
+transcribe() {
+  local rc
+  timeout --kill-after="$PODCAST_KILL_AFTER" "$TRANSCRIBE_TIME_LIMIT" bun /app/harness/transcribe.ts "$SITE"
+  rc=$?
+  if (( rc == 124 )); then
+    echo "[transcribe] timed out after $TRANSCRIBE_TIME_LIMIT; today's episode is live without a transcript" >&2
+    echo "[transcribe] timed out after $TRANSCRIBE_TIME_LIMIT" | bun /app/harness/notify.ts "The Context: today's transcript timed out; the episode is live" || true
+  fi
+  return "$rc"
+}
+
+# Third publish, adding the transcript to the feed. A failure costs only the transcript.
+publish_transcript() {
+  if bash /app/docker/publish-pages.sh; then
+    echo "[newtab] published today's transcript $(date -Is)"
+  else
+    echo "[newtab] transcript publish failed $(date -Is); the episode is up without it" >&2
+  fi
+}
+
 publish() {
   echo "[newtab] build started $(date -Is)"
   # Keep a copy of this build's output so a failure ping can say what went wrong.
@@ -59,7 +86,7 @@ publish() {
     echo "[newtab] published $(date -Is)"
     # Web Push to the reader's devices; skips itself unless VAPID keys and PUSH_SUBSCRIPTIONS are set.
     bun /app/harness/push.ts "$SITE" || true
-    podcast && publish_episode
+    podcast && publish_episode && transcribe && publish_transcript
   else
     echo "[newtab] build failed $(date -Is); the previous page stays up" >&2
     # NOTIFY_URL (an ntfy topic or any plain-text webhook) gets the end of the log.

@@ -23,6 +23,7 @@ import { datesToPrune, episodeTitle, keepFromEnv, readEpisodes, type EpisodeMeta
 import { MIN_STORIES, groundScript } from "./podcast/ground";
 import { scriptModel, writeScript, type ScriptClient, type ScriptLine } from "./podcast/script";
 import { storeFromEnv, verifyPublic, type AudioStore } from "./podcast/store";
+import { saveScript } from "./podcast/transcript";
 import { synthesize, ttsModel } from "./podcast/tts";
 
 /** The container's local date, the same day `date +%F` gives publish-pages.sh. Pure. */
@@ -86,6 +87,15 @@ export async function makeEpisode(deps: PodcastDeps): Promise<PodcastResult> {
   log(`Grounding check passed. Kept: ${grounded.kept.length}, dropped: ${grounded.dropped.length}`);
   // The full script in the build log, so a check of the audio can be traced back to the text.
   for (const l of grounded.kept) log(`Script: ${l.speaker} (story ${l.story ?? "none"}): ${l.text}`);
+  // And on the state volume for the transcript step (harness/transcribe.ts). Losing it costs only the transcript.
+  const workDir = env.PODCAST_WORK_DIR?.trim();
+  if (workDir) {
+    try {
+      log(`Saved the script for the transcript. Path: ${saveScript(workDir, date, grounded.kept)}`);
+    } catch (err) {
+      console.error(`[podcast] Encountered ${(err as Error).message} while saving the script to ${workDir}; today's episode will have no transcript`);
+    }
+  }
 
   const tts = ttsModel(env);
   log(`Attempting speech. Model: ${tts}`);
