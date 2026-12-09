@@ -1,6 +1,6 @@
 ---
-status: in-flight
-next: "A pin bump (homelab) → B PR → B pin bump with network, transcriber and alerts → C PR → Cameron's Worker deploy"
+status: blocked
+next: "C-deploy parked by Cameron 2026-12-08: CAM-2705 (Worker deploy, token, proof C6, then homelab#2062). First live run of A+B: CAM-2708 (2026-12-09)."
 branch: plan/the-context-lift
 pr: cameronsjo/today#26
 updated: 2026-12-08
@@ -95,6 +95,11 @@ A → B → C. Each `today` PR builds an image; one homelab PR per image bump, m
 | `<date>.vtt` on gh-pages | B, each episode | B6 — pruned with its mp3/json by `pruneEpisodes` and the budget drop | automatic |
 | Accuracy / transcript-failure alerts | B7–B8, a day with misses or a failure | Cameron reads it; a real misread becomes a fix in `harness/podcast/` or a Linear issue; one-off ASR noise needs no action | Cameron |
 | Linear issue: music sting + new voices | approval (filed whether or not A0's cues land) | decided/landed | Cameron |
+| Listen-counter deploy, token and homelab#2062 (draft) | C, parked 2026-12-08 | CAM-2705 | Cameron |
+| First live run of the new format and transcript | A, B deploy | CAM-2708 (due 2026-12-09) | future session |
+| Accuracy-alert threshold | B7, alert noise on the 12-08 fixture | CAM-2698 (due 2026-12-16) | Cameron |
+| Builder fetch redirects bypass the URL allowlist (pre-existing) | B security review | CAM-2706 | future session |
+| Archive date on a run crossing midnight; deploy script config guard | B and C reviews | CAM-2707 | future session |
 
 ## Workarounds
 
@@ -148,10 +153,10 @@ Minor: a `*.workers.dev` name instead of a custom domain, because the home netwo
 - [x] **A0** Test `speechMetadata.style` on generateContent (one request). In-context.
 - [x] **A** Show format + cues PR (`script.ts`, `tts.ts`, tests). In-context. Own-it review gates; homelab pin bump; pass criteria A5 on the next 05:00 episode.
 - [x] **B0** `scripts/bench-transcribe.sh` via Cameron's `!`: word timestamps, runtime, save the 12-08 fixture.
-- [ ] **B** Transcript + alerts PR (`notify.ts`, `entrypoint.sh`, new `transcribe.ts` + `transcript.ts`, `feed.ts`, `publish-pages.sh`, Dockerfile comment, tests, staged break). Standalone security review (an Opus security reviewer) over `transcript.ts`, `transcribe.ts`, `feed.ts`, `publish-pages.sh`, `entrypoint.sh` before the pin bump. homelab PR: network join, `TRANSCRIBE_BASE_URL`, pin.
-- [ ] **C** Worker + prefix + probe + scripts + runbook PR. Standalone security review over `worker/listens/**` (incl. `wrangler.toml`), `scripts/deploy-listens.sh`, `scripts/listens.sh`, `feed.ts` (prefix, probe, latest.json), `store.ts` (`assertEpisode`, `publicUrl`) before deploy; `npm audit` on the Worker lockfile.
-- [ ] **C-deploy** Cameron: create the analytics token into the keychain, run `bash scripts/deploy-listens.sh`; proof C6; then homelab PR sets `PODCAST_ENCLOSURE_PREFIX` + `PODCAST_AUDIO_BASE`. Record the Worker version id here.
-- [ ] File Linear issues: music sting + new voices; (if A0 fails) the delivery-style API gap.
+- [x] **B** Transcript + alerts PR (`notify.ts`, `entrypoint.sh`, new `transcribe.ts` + `transcript.ts`, `feed.ts`, `publish-pages.sh`, Dockerfile comment, tests, staged break). Standalone security review (an Opus security reviewer) over `transcript.ts`, `transcribe.ts`, `feed.ts`, `publish-pages.sh`, `entrypoint.sh` before the pin bump. homelab PR: network join, `TRANSCRIBE_BASE_URL`, pin.
+- [x] **C** Worker + prefix + probe + scripts + runbook PR. Standalone security review over `worker/listens/**` (incl. `wrangler.toml`), `scripts/deploy-listens.sh`, `scripts/listens.sh`, `feed.ts` (prefix, probe, latest.json), `store.ts` (`assertEpisode`, `publicUrl`) before deploy; `npm audit` on the Worker lockfile.
+- [ ] **C-deploy** (parked 2026-12-08, CAM-2705; homelab#2062 is the draft) Cameron: create the analytics token into the keychain, run `bash scripts/deploy-listens.sh`; proof C6; then homelab PR sets `PODCAST_ENCLOSURE_PREFIX` + `PODCAST_AUDIO_BASE`. Record the Worker version id here.
+- [x] File Linear issues (CAM-2694): music sting + new voices; (if A0 fails) the delivery-style API gap.
 
 ## Panel
 
