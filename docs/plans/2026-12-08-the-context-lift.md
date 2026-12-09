@@ -1,6 +1,6 @@
 ---
 status: in-flight
-next: "C-deploy parked by Cameron 2026-12-08: CAM-2705 (Worker deploy, token, proof C6, then homelab#2062). First live run of A+B: CAM-2708 (2026-12-09)."
+next: "C-deploy parked by Cameron 2026-12-08: CAM-2705 (Worker deploy, token, proof C6, then the homelab PR). First live run of A+B: CAM-2708 (2026-12-09)."
 branch: plan/the-context-lift
 pr: cameronsjo/today#26
 updated: 2026-12-08
