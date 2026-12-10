@@ -20,6 +20,7 @@ test("server-renders the component and bundles a self-contained hydration script
   expect(html).toContain('<link rel="manifest" href="manifest.webmanifest">');
   expect(html).toContain('navigator.serviceWorker.register(root+"sw.js"');
   expect(html).toContain('[data-story][data-new]::before');
+  expect(html).toContain('.pod-seek::-webkit-slider-thumb');
   expect(html).toContain('<meta name="apple-mobile-web-app-capable" content="yes">');
   // Bundled, not imported from a CDN at view time.
   expect(script).not.toMatch(/from\s*["']react["']/);
@@ -60,8 +61,18 @@ describe("the podcast bar", () => {
     expect(bar?.querySelector("span")?.textContent).toBe("Listen \u00b7 Monday, December 7");
     expect(bar?.querySelector("audio")?.getAttribute("src")).toBe("podcast/2026-12-07.mp3");
     expect(bar?.querySelector("audio")?.getAttribute("preload")).toBe("none");
-    expect(bar?.querySelector("audio")?.hasAttribute("controls")).toBe(true);
+    // The browser's own controls are hidden; the gazette-styled ones drive the audio.
+    expect(bar?.querySelector("audio")?.hasAttribute("controls")).toBe(false);
+    expect(bar?.querySelector("audio")?.hidden).toBe(true);
     expect(bar?.querySelector("a")?.getAttribute("href")).toBe("podcast/feed.xml");
+    expect(bar?.querySelector("button.pod-play")?.getAttribute("aria-label")).toBe("Play The Context podcast, Monday, December 7");
+    expect(bar?.querySelector("input.pod-seek")?.getAttribute("type")).toBe("range");
+    expect(bar?.querySelector(".pod-time")?.textContent).toBe("0:00 / 6:40");
+  });
+
+  test("shows --:-- for the length until the episode's duration is known", async () => {
+    const { document } = await run({ date: "2026-12-07", file: "2026-12-07.mp3" });
+    expect(document.querySelector(".pod-time")?.textContent).toBe("0:00 / --:--");
   });
 
   test("plays the audio store's https url when latest.json has one, and ignores any other scheme", async () => {
