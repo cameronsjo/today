@@ -177,7 +177,8 @@ function mmss(s){s=Math.max(0,Math.floor(s||0));var m=Math.floor(s/60),r=s%60;re
 function total(){return audio.duration>0&&isFinite(audio.duration)?audio.duration:dur}
 function show(t,d){time.textContent=mmss(t)+" / "+(d?mmss(d):"--:--");seek.setAttribute("aria-valuetext",mmss(t)+(d?" of "+mmss(d):""));seek.style.setProperty("--p",(d?Math.min(100,t/d*100):0)+"%")}
 function tick(){var d=total();seek.max=String(Math.max(1,Math.round(d)));if(seek.dragging)return;var t=audio.currentTime||0;seek.value=String(Math.round(t));show(t,d)}
-function state(){var on=audio.paused===false&&!audio.ended&&!audio.error;play.innerHTML=on?PAUSE:PLAY;play.toggleAttribute("data-on",on);play.setAttribute("aria-label",(on?"Pause":"Play")+" "+audio.getAttribute("aria-label"))}
+function playing(){return audio.paused===false&&!audio.ended&&!audio.error}
+function state(){var on=playing();play.innerHTML=on?PAUSE:PLAY;play.toggleAttribute("data-on",on);play.setAttribute("aria-label",(on?"Pause":"Play")+" "+audio.getAttribute("aria-label"))}
 function build(){bar=el("div");bar.setAttribute("data-podcast","");var inner=el("div","pod-in");
 play=el("button","pod-play");play.type="button";
 audio=el("audio");audio.setAttribute("preload","none");audio.hidden=true;
@@ -185,7 +186,7 @@ var body=el("div","pod-body"),top=el("div","pod-top"),row=el("div","pod-row");la
 var feed=el("a","pod-feed");feed.href="podcast/feed.xml";feed.textContent="RSS feed";feed.setAttribute("aria-label","Podcast RSS feed");
 seek=el("input","pod-seek");seek.type="range";seek.min="0";seek.max="1";seek.step="1";seek.value="0";seek.setAttribute("aria-label","Seek");
 time=el("span","pod-time");
-play.onclick=function(){if(audio.paused||audio.ended){var p=audio.play();if(p&&p.catch)p.catch(function(){})}else audio.pause()};
+play.onclick=function(){if(playing())audio.pause();else{if(audio.error)audio.load();var p=audio.play();if(p&&p.catch)p.catch(function(){})}};
 seek.oninput=function(){seek.dragging=true;show(+seek.value,total())};
 seek.onchange=function(){seek.dragging=false;if(total())audio.currentTime=+seek.value;tick()};
 // A drag released on its start value fires input but no change; let any change run first, then resume ticking.

@@ -91,6 +91,11 @@ describe("the podcast bar", () => {
     fire(document, audio, "play", { paused: false });
     fire(document, audio, "error", { error: { code: 4 } });
     expect(play?.getAttribute("aria-label")).toBe("Play The Context podcast, Monday, December 7");
+    // After a failed load, the Play button retries instead of pausing.
+    let calls = "";
+    Object.assign(audio as object, { load: () => { calls += "load,"; }, play: () => { calls += "play,"; }, pause: () => { calls += "pause,"; } });
+    (play as unknown as { click: () => void }).click();
+    expect(calls).toBe("load,play,");
   });
 
   test("playback moves the time, fill and spoken position", async () => {
