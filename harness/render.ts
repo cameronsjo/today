@@ -172,7 +172,8 @@ var PLAY='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1v10l8.5-5z"
 function el(t,c){var n=document.createElement(t);if(c)n.className=c;return n}
 function mmss(s){s=Math.max(0,Math.floor(s||0));var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r}
 function total(){return audio.duration>0&&isFinite(audio.duration)?audio.duration:dur}
-function tick(){var t=audio.currentTime||0,d=total();time.textContent=mmss(t)+" / "+(d?mmss(d):"--:--");seek.max=String(Math.max(1,Math.round(d)));if(!seek.dragging)seek.value=String(Math.round(t));seek.style.setProperty("--p",(d?Math.min(100,t/d*100):0)+"%")}
+function show(t,d){time.textContent=mmss(t)+" / "+(d?mmss(d):"--:--");seek.style.setProperty("--p",(d?Math.min(100,t/d*100):0)+"%")}
+function tick(){var d=total();seek.max=String(Math.max(1,Math.round(d)));if(seek.dragging)return;var t=audio.currentTime||0;seek.value=String(Math.round(t));show(t,d)}
 function state(){var on=audio.paused===false&&!audio.ended;play.innerHTML=on?PAUSE:PLAY;play.toggleAttribute("data-on",on);play.setAttribute("aria-label",(on?"Pause":"Play")+" "+audio.getAttribute("aria-label"))}
 function build(){bar=el("div");bar.setAttribute("data-podcast","");var inner=el("div","pod-in");
 play=el("button","pod-play");play.type="button";
@@ -182,7 +183,7 @@ var feed=el("a","pod-feed");feed.href="podcast/feed.xml";feed.textContent="RSS f
 seek=el("input","pod-seek");seek.type="range";seek.min="0";seek.max="1";seek.step="1";seek.value="0";seek.setAttribute("aria-label","Seek");
 time=el("span","pod-time");
 play.onclick=function(){if(audio.paused||audio.ended){var p=audio.play();if(p&&p.catch)p.catch(function(){})}else audio.pause()};
-seek.oninput=function(){seek.dragging=true;var d=total();seek.style.setProperty("--p",(d?seek.value/d*100:0)+"%");time.textContent=mmss(+seek.value)+" / "+(d?mmss(d):"--:--")};
+seek.oninput=function(){seek.dragging=true;show(+seek.value,total())};
 seek.onchange=function(){seek.dragging=false;if(total())audio.currentTime=+seek.value;tick()};
 ["timeupdate","loadedmetadata","durationchange","seeked"].forEach(function(n){audio.addEventListener(n,tick)});
 ["play","pause","ended"].forEach(function(n){audio.addEventListener(n,state)});
