@@ -143,8 +143,8 @@ document.body.appendChild(box)})();`;
  *
  * The browser's own audio controls don't match the gazette, so the <audio>
  * stays hidden and a gold play button, a hairline seek bar and mono times
- * drive it. The seek bar is a native range input, so keyboard and screen
- * readers work without extra code. Styles are PODCAST_CSS, theme variables only.
+ * drive it. The seek bar is a native range input, so keyboard seeking works
+ * without extra code; aria-valuetext reads the position as m:ss. Styles are PODCAST_CSS, theme variables only.
  * Gold stays on outlines and icons; fills and focus rings stay quiet.
  */
 const PODCAST_CSS = `[data-podcast]{max-width:1200px;margin:0 auto;padding:12px clamp(16px,4vw,44px) 0;box-sizing:border-box;font:500 .68rem/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--steel)}
@@ -175,9 +175,9 @@ var PLAY='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1v10l8.5-5z"
 function el(t,c){var n=document.createElement(t);if(c)n.className=c;return n}
 function mmss(s){s=Math.max(0,Math.floor(s||0));var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r}
 function total(){return audio.duration>0&&isFinite(audio.duration)?audio.duration:dur}
-function show(t,d){time.textContent=mmss(t)+" / "+(d?mmss(d):"--:--");seek.style.setProperty("--p",(d?Math.min(100,t/d*100):0)+"%")}
+function show(t,d){time.textContent=mmss(t)+" / "+(d?mmss(d):"--:--");seek.setAttribute("aria-valuetext",mmss(t)+(d?" of "+mmss(d):""));seek.style.setProperty("--p",(d?Math.min(100,t/d*100):0)+"%")}
 function tick(){var d=total();seek.max=String(Math.max(1,Math.round(d)));if(seek.dragging)return;var t=audio.currentTime||0;seek.value=String(Math.round(t));show(t,d)}
-function state(){var on=audio.paused===false&&!audio.ended;play.innerHTML=on?PAUSE:PLAY;play.toggleAttribute("data-on",on);play.setAttribute("aria-label",(on?"Pause":"Play")+" "+audio.getAttribute("aria-label"))}
+function state(){var on=audio.paused===false&&!audio.ended&&!audio.error;play.innerHTML=on?PAUSE:PLAY;play.toggleAttribute("data-on",on);play.setAttribute("aria-label",(on?"Pause":"Play")+" "+audio.getAttribute("aria-label"))}
 function build(){bar=el("div");bar.setAttribute("data-podcast","");var inner=el("div","pod-in");
 play=el("button","pod-play");play.type="button";
 audio=el("audio");audio.setAttribute("preload","none");audio.hidden=true;
@@ -188,8 +188,11 @@ time=el("span","pod-time");
 play.onclick=function(){if(audio.paused||audio.ended){var p=audio.play();if(p&&p.catch)p.catch(function(){})}else audio.pause()};
 seek.oninput=function(){seek.dragging=true;show(+seek.value,total())};
 seek.onchange=function(){seek.dragging=false;if(total())audio.currentTime=+seek.value;tick()};
+// A drag released on its start value fires input but no change; let any change run first, then resume ticking.
+function release(){setTimeout(function(){if(seek.dragging){seek.dragging=false;tick()}},0)}
+["pointerup","pointercancel","touchend","blur"].forEach(function(n){seek.addEventListener(n,release)});
 ["timeupdate","loadedmetadata","durationchange","seeked"].forEach(function(n){audio.addEventListener(n,tick)});
-["play","pause","ended"].forEach(function(n){audio.addEventListener(n,state)});
+["play","pause","ended","error"].forEach(function(n){audio.addEventListener(n,state)});
 top.appendChild(label);top.appendChild(feed);row.appendChild(seek);row.appendChild(time);body.appendChild(top);body.appendChild(row);
 inner.appendChild(play);inner.appendChild(body);bar.appendChild(audio);bar.appendChild(inner);
 var root=document.getElementById("root");root.parentNode.insertBefore(bar,root)}

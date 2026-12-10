@@ -70,6 +70,59 @@ describe("the podcast bar", () => {
     expect(bar?.querySelector(".pod-time")?.textContent).toBe("0:00 / 6:40");
   });
 
+  /** Fire a DOM event on el, with optional property overrides on el first. */
+  function fire(document: Document, el: Element | null, type: string, props: Record<string, unknown> = {}) {
+    if (!el) throw new Error(`no element for ${type}`);
+    for (const [k, v] of Object.entries(props)) Object.defineProperty(el, k, { value: v, configurable: true, writable: true });
+    const view = document.defaultView;
+    if (!view) throw new Error("Expected linkedom to give the document a window");
+    el.dispatchEvent(new view.Event(type));
+  }
+  const EPISODE = { date: "2026-12-07", file: "2026-12-07.mp3", durationSeconds: 400 };
+
+  test("the button follows play, pause and a failed load", async () => {
+    const { document } = await run(EPISODE);
+    const audio = document.querySelector("audio"), play = document.querySelector(".pod-play");
+    fire(document, audio, "play", { paused: false });
+    expect(play?.getAttribute("aria-label")).toBe("Pause The Context podcast, Monday, December 7");
+    expect(play?.hasAttribute("data-on")).toBe(true);
+    fire(document, audio, "pause", { paused: true });
+    expect(play?.getAttribute("aria-label")).toBe("Play The Context podcast, Monday, December 7");
+    fire(document, audio, "play", { paused: false });
+    fire(document, audio, "error", { error: { code: 4 } });
+    expect(play?.getAttribute("aria-label")).toBe("Play The Context podcast, Monday, December 7");
+  });
+
+  test("playback moves the time, fill and spoken position", async () => {
+    const { document } = await run(EPISODE);
+    const seek = document.querySelector(".pod-seek") as HTMLInputElement;
+    fire(document, document.querySelector("audio"), "timeupdate", { currentTime: 133 });
+    expect(document.querySelector(".pod-time")?.textContent).toBe("2:13 / 6:40");
+    expect(seek.getAttribute("aria-valuetext")).toBe("2:13 of 6:40");
+    expect(seek.style.getPropertyValue("--p")).toBe(`${(133 / 400) * 100}%`);
+  });
+
+  test("a drag holds its preview over playback, then commits on change", async () => {
+    const { document } = await run(EPISODE);
+    const audio = document.querySelector("audio"), seek = document.querySelector(".pod-seek") as HTMLInputElement;
+    seek.value = "120";
+    fire(document, seek, "input");
+    fire(document, audio, "timeupdate", { currentTime: 30 });
+    expect(document.querySelector(".pod-time")?.textContent).toBe("2:00 / 6:40");
+    fire(document, seek, "change");
+    expect((audio as unknown as { currentTime: number }).currentTime).toBe(120);
+  });
+
+  test("a drag released with no change resumes the playback clock", async () => {
+    const { document } = await run(EPISODE);
+    const audio = document.querySelector("audio"), seek = document.querySelector(".pod-seek") as HTMLInputElement;
+    fire(document, seek, "input");
+    fire(document, seek, "pointerup");
+    await new Promise((r) => setTimeout(r, 0));
+    fire(document, audio, "timeupdate", { currentTime: 30 });
+    expect(document.querySelector(".pod-time")?.textContent).toBe("0:30 / 6:40");
+  });
+
   test("shows --:-- for the length until the episode's duration is known", async () => {
     const { document } = await run({ date: "2026-12-07", file: "2026-12-07.mp3" });
     expect(document.querySelector(".pod-time")?.textContent).toBe("0:00 / --:--");
