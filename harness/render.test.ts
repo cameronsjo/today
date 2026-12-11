@@ -298,7 +298,7 @@ describe("masthead date line phone fit", () => {
     .map((r) => r.trim())
     .filter(Boolean)
     .map((r) => [r.slice(0, r.lastIndexOf("{")), r.slice(r.lastIndexOf("{") + 1)] as const);
-  const ids = (document: Document, selector: string) => [...document.querySelectorAll(selector)].map((e) => e.id).sort();
+  const ids = (document: Document, selector: string) => Array.from(document.querySelectorAll(selector)).map((e) => e.id).sort();
   const rule = (declaration: string) => {
     const found = rules.filter(([, d]) => d.includes(declaration));
     expect(found).toHaveLength(1);
