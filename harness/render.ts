@@ -85,9 +85,9 @@ details>summary::after{content:" +"}details[open]>summary::after{content:" \\221
 #root [data-theme-toggle]{display:none!important}`;
 /** Runs before first paint so a saved choice doesn't flash the other edition. */
 const THEME_BOOT = `try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}`;
-/** Wires any [data-theme-toggle] button; delegated, so hydration can't drop it. */
+/** Wires the shell's [data-theme-toggle] button; delegated, so hydration can't drop it. Skips any inside #root (hidden, the agent's own): rewriting its text before hydration would mismatch the server markup. */
 const THEME_TOGGLE = `(function(){var r=document.documentElement;function night(){return r.dataset.theme?r.dataset.theme==="night":matchMedia("(prefers-color-scheme: dark)").matches}
-function label(){document.querySelectorAll("[data-theme-toggle]").forEach(function(b){b.textContent=night()?"Day":"Night";b.setAttribute("aria-pressed",String(night()))})}
+function label(){document.querySelectorAll("[data-theme-toggle]").forEach(function(b){if(b.closest("#root"))return;b.textContent=night()?"Day":"Night";b.setAttribute("aria-pressed",String(night()))})}
 document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest("[data-theme-toggle]"))return;r.dataset.theme=night()?"ivory":"night";try{localStorage.setItem("theme",r.dataset.theme)}catch(x){}label()});
 label();setTimeout(label,1500)})();`;
 

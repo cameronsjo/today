@@ -74,6 +74,23 @@ export default function P() {
   }
 });
 
+describe("the theme button script", () => {
+  test("labels the shell's button, and leaves an agent-written toggle inside #root alone", async () => {
+    const { html } = await renderSite(GAZETTE, new Date("2026-12-11T06:00:00Z"), {});
+    const { document } = parseHTML(html);
+    const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((s) => s.includes("localStorage.setItem"));
+    if (!script) throw new Error("no theme script in the page");
+    document.documentElement.setAttribute("data-theme", "night");
+    new Function("document", "matchMedia", "localStorage", "setTimeout", script)(document, () => ({ matches: true }), { setItem() {} }, () => 0);
+    const shell = document.querySelector("#shell-bar [data-theme-toggle]");
+    const agent = document.querySelector("#root [data-theme-toggle]");
+    expect(shell?.textContent).toBe("Day");
+    expect(shell?.getAttribute("aria-pressed")).toBe("true");
+    expect(agent?.textContent).toBe("Night");
+    expect(agent?.hasAttribute("aria-pressed")).toBe(false);
+  });
+});
+
 describe("the podcast bar", () => {
   async function run(latestIn: unknown, pathname = "/today/", opts: { component?: string; hydrated?: boolean; setTimeout?: (f: () => void, ms?: number) => unknown } = {}) {
     let latest = latestIn;
