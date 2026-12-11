@@ -27,13 +27,25 @@ test("server-renders the component and bundles a self-contained hydration script
   expect(script).toContain("Hacker News!");
 });
 
+// A page shaped like the gazette: masthead (date line with the theme toggle, title), then the rail and the stories.
+const GAZETTE = `import React from 'react';
+export default function Gazette() {
+  return (
+    <div>
+      <header id="masthead"><p>Monday <button data-theme-toggle>Night</button></p><h1>The Context</h1></header>
+      <div><aside><nav>In this edition</nav></aside><main><article data-story><a href="https://example.com/">Lead</a></article></main></div>
+    </div>
+  );
+}`;
+
 describe("the podcast bar", () => {
-  async function run(latestIn: unknown, pathname = "/today/") {
+  async function run(latestIn: unknown, pathname = "/today/", opts: { component?: string; hydrated?: boolean } = {}) {
     let latest = latestIn;
-    const { html } = await renderSite(COMPONENT, new Date("2026-12-07T06:00:00Z"), {});
+    const { html } = await renderSite(opts.component ?? GAZETTE, new Date("2026-12-07T06:00:00Z"), {});
     const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((s) => s.includes("podcast/latest.json"));
     if (!script) throw new Error("no podcast script in the page");
     const { document } = parseHTML(html);
+    if (opts.hydrated ?? true) document.documentElement.setAttribute("data-hydrated", "");
     const fetched: string[] = [];
     const fakeFetch = async (url: string) => {
       fetched.push(url);
@@ -57,7 +69,11 @@ describe("the podcast bar", () => {
     const { document, fetched } = await run({ date: "2026-12-07", file: "2026-12-07.mp3", title: "The Context · Monday, December 7", durationSeconds: 400 });
     expect(fetched).toEqual(["podcast/latest.json"]);
     const bar = document.querySelector("[data-podcast]");
-    expect(bar?.nextElementSibling?.id).toBe("root");
+    // Directly after the masthead, before the rail and the first story, inside the page's own column.
+    expect(bar?.previousElementSibling?.id).toBe("masthead");
+    expect(bar?.nextElementSibling?.querySelector("aside")).not.toBeNull();
+    expect(bar?.parentElement?.parentElement?.id).toBe("root");
+    expect(bar?.getAttribute("data-podcast")).toBe("");
     expect(bar?.querySelector("span")?.textContent).toBe("Listen \u00b7 Monday, December 7");
     expect(bar?.querySelector("audio")?.getAttribute("src")).toBe("podcast/2026-12-07.mp3");
     expect(bar?.querySelector("audio")?.getAttribute("preload")).toBe("none");
@@ -161,6 +177,24 @@ describe("the podcast bar", () => {
     Object.defineProperty(document.querySelector("audio"), "currentTime", { value: 42, configurable: true });
     await revisit({ date: "2026-12-07", file: "2026-12-07.mp3" });
     expect(document.querySelector("audio")?.getAttribute("src")).toBe("podcast/2026-12-06.mp3");
+  });
+
+  test("waits for hydration before going inside #root, then places the bar under the masthead", async () => {
+    const { document } = await run({ date: "2026-12-07", file: "2026-12-07.mp3" }, "/today/", { hydrated: false });
+    expect(document.querySelector("[data-podcast]")).toBeNull();
+    document.documentElement.setAttribute("data-hydrated", "");
+    const view = document.defaultView;
+    if (!view) throw new Error("Expected linkedom to give the document a window");
+    document.dispatchEvent(new view.Event("hydrated"));
+    expect(document.querySelector("#masthead")?.nextElementSibling?.hasAttribute("data-podcast")).toBe(true);
+    expect(document.querySelectorAll("[data-podcast]").length).toBe(1);
+  });
+
+  test("falls back to a strip above #root when the page has no theme toggle to find the masthead by", async () => {
+    const { document } = await run({ date: "2026-12-07", file: "2026-12-07.mp3" }, "/today/", { component: COMPONENT, hydrated: false });
+    const bar = document.querySelector("[data-podcast]");
+    expect(bar?.nextElementSibling?.id).toBe("root");
+    expect(bar?.getAttribute("data-podcast")).toBe("top");
   });
 
   test("shows nothing with no episode, a missing file, an odd file name, or on an archived edition", async () => {

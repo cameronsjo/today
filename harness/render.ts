@@ -38,7 +38,15 @@ async function bundleHydration(tsx: string): Promise<string> {
       `import React from "react";
 import { hydrateRoot } from "react-dom/client";
 import Homepage from "./homepage";
-hydrateRoot(document.getElementById("root")!, React.createElement(Homepage));
+// Tells the page scripts that React has finished hydrating, so they can add nodes inside #root without a mismatch.
+function Hydrated() {
+  React.useEffect(() => {
+    document.documentElement.setAttribute("data-hydrated", "");
+    document.dispatchEvent(new Event("hydrated"));
+  }, []);
+  return null;
+}
+hydrateRoot(document.getElementById("root")!, React.createElement(React.Fragment, null, React.createElement(Homepage), React.createElement(Hydrated)));
 `,
     );
     const result = await Bun.build({
@@ -132,7 +140,13 @@ document.body.appendChild(box)})();`;
 
 /**
  * The podcast bar: today's episode, when podcast/latest.json names one (see
- * podcast/feed.ts), as a slim strip above the masthead with a link to the feed.
+ * podcast/feed.ts), as a slim strip directly below the masthead, before the
+ * first story, with a link to the feed. The masthead is the component's own
+ * markup, so it is found as the outermost ancestor of [data-theme-toggle] that
+ * holds no [data-story]; the bar goes in after it, and only once React has
+ * hydrated (see Hydrated in bundleHydration), because an extra node inside
+ * #root during hydration makes React discard the server markup. Without a
+ * toggle, or if hydration never reports, it falls back to a strip above #root.
  * It plays latest.json's url (an audio store) when that is https, else
  * podcast/<file>. The episode can publish after the page, so latest.json is
  * fetched again whenever the tab becomes visible; a newer episode replaces the
@@ -147,8 +161,10 @@ document.body.appendChild(box)})();`;
  * without extra code; aria-valuetext reads the position as m:ss. Styles are PODCAST_CSS, theme variables only.
  * Gold stays on outlines and icons; fills and focus rings stay quiet.
  */
-const PODCAST_CSS = `[data-podcast]{max-width:1200px;margin:0 auto;padding:12px clamp(16px,4vw,44px) 0;box-sizing:border-box;font:500 .68rem/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--steel)}
-.pod-in{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+const PODCAST_CSS = `[data-podcast]{margin:0 0 clamp(20px,3vw,32px);box-sizing:border-box;font:500 .68rem/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--steel)}
+[data-podcast=top]{max-width:1200px;margin:0 auto;padding:12px clamp(16px,4vw,44px) 0}
+.pod-in{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--border)}
+[data-podcast=top] .pod-in{padding:0 0 12px}
 .pod-play{flex:none;width:36px;height:36px;padding:0;border:1px solid var(--accent);border-radius:50%;background:none;color:var(--accent);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pod-play[data-on]{background:var(--raised)}
 .pod-play:focus-visible{outline:1px solid var(--steel);outline-offset:3px}
@@ -170,7 +186,7 @@ const PODCAST_CSS = `[data-podcast]{max-width:1200px;margin:0 auto;padding:12px 
 .pod-seek:focus{outline:none}
 .pod-seek:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--steel)}
 .pod-seek:focus-visible::-moz-range-thumb{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--steel)}`;
-const PODCAST = `(function(){if(/\\/archive\\//.test(location.pathname)||!window.fetch)return;var bar=null,label=null,audio=null,play=null,seek=null,time=null,shown="",dur=0;
+const PODCAST = `(function(){if(/\\/archive\\//.test(location.pathname)||!window.fetch)return;var bar=null,label=null,audio=null,play=null,seek=null,time=null,shown="",dur=0,wait=false,late=false;
 var PLAY='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1v10l8.5-5z"/></svg>',PAUSE='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>';
 function el(t,c){var n=document.createElement(t);if(c)n.className=c;return n}
 function mmss(s){s=Math.max(0,Math.floor(s||0));var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r}
@@ -196,7 +212,11 @@ function release(){setTimeout(function(){if(seek.dragging){seek.dragging=false;t
 ["play","pause","ended","error"].forEach(function(n){audio.addEventListener(n,state)});
 top.appendChild(label);top.appendChild(feed);row.appendChild(seek);row.appendChild(time);body.appendChild(top);body.appendChild(row);
 inner.appendChild(play);inner.appendChild(body);bar.appendChild(audio);bar.appendChild(inner);
-var root=document.getElementById("root");root.parentNode.insertBefore(bar,root)}
+place()}
+function place(){if(bar.parentNode)return;var root=document.getElementById("root"),t=document.querySelector("[data-theme-toggle]");
+if(!t||!root.contains(t)){bar.setAttribute("data-podcast","top");root.parentNode.insertBefore(bar,root);return}
+if(!document.documentElement.hasAttribute("data-hydrated")&&!late){if(!wait){wait=true;document.addEventListener("hydrated",place);setTimeout(function(){late=true;place()},5000)}return}
+var m=t;while(m.parentNode!==root&&!m.parentNode.querySelector("[data-story]"))m=m.parentNode;m.parentNode.insertBefore(bar,m.nextSibling)}
 function load(){fetch("podcast/latest.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(e){if(!e||!/^\\d{4}-\\d{2}-\\d{2}\\.mp3$/.test(e.file)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(e.date)||e.file===shown)return;
 if(audio&&audio.currentTime>0&&!audio.ended)return;
 var src=typeof e.url==="string"&&/^https:\\/\\/[^\\s"<>]+$/.test(e.url)?e.url:"podcast/"+e.file;
