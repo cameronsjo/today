@@ -19,12 +19,13 @@ type Step = { type: "event"; event: any } | { type: "throw"; error: unknown } | 
  * A fake client whose Nth stream plays script[N] and whose history list returns
  * history[N] (the server's log as of the Nth attach). No network, no browser.
  */
-function fakeClient(script: Step[][], history: any[][], signal?: AbortSignal) {
+function fakeClient(script: Step[][], history: (any[] | Error)[], signal?: AbortSignal, failSend?: (events: any[]) => Error | undefined) {
   const sent: any[] = [];
   let streams = 0;
   let lists = 0;
   const order: string[] = [];
   let closed = 0;
+  const closedStreams: number[] = [];
   const client = { beta: {
     agents: { retrieve: async () => ({}), update: async () => ({}) },
     environments: { retrieve: async () => ({}) },
@@ -35,8 +36,9 @@ function fakeClient(script: Step[][], history: any[][], signal?: AbortSignal) {
       events: {
         stream: async () => {
           const steps = script[streams++] ?? [];
+          const n = streams;
           order.push(`stream${streams}`);
-          return (async function* () {
+          const gen = (async function* () {
             try {
               for (const step of steps) {
                 if (step.type === "event") yield step.event;
@@ -51,9 +53,22 @@ function fakeClient(script: Step[][], history: any[][], signal?: AbortSignal) {
               closed++;
             }
           })();
+          // Record return() itself: a generator that never started skips its finally.
+          const close = gen.return.bind(gen);
+          gen.return = (value?: any) => { closedStreams.push(n); return close(value); };
+          return gen;
         },
-        list: async function* () { order.push(`list${lists + 1}`); yield* history[lists++] ?? []; },
-        send: async (_id: string, body: any) => { sent.push(...body.events); },
+        list: async function* () {
+          order.push(`list${lists + 1}`);
+          const page = history[lists++] ?? [];
+          if (page instanceof Error) throw page;
+          yield* page;
+        },
+        send: async (_id: string, body: any) => {
+          const failure = failSend?.(body.events);
+          if (failure) throw failure;
+          sent.push(...body.events);
+        },
       },
     },
     files: {
@@ -63,7 +78,7 @@ function fakeClient(script: Step[][], history: any[][], signal?: AbortSignal) {
       delete: async () => {},
     },
   } } as unknown as Anthropic;
-  return { client, sent, order, streamCount: () => streams, closedCount: () => closed };
+  return { client, sent, order, streamCount: () => streams, closedCount: () => closed, closedStreams };
 }
 
 const store: KVStore = {
@@ -78,23 +93,35 @@ const bridge: BrowserBridge = {
 // Collapse the reattach backoff so the suite stays fast; record what it asked for.
 const realSetTimeout = globalThis.setTimeout;
 let delays: number[] = [];
+/** When true, backoff sleeps (>= 1s) never fire on their own: only an abort ends them. */
+let freezeBackoff = false;
 beforeEach(() => {
   delays = [];
+  freezeBackoff = false;
   globalThis.setTimeout = ((fn: () => void, ms?: number) => {
     delays.push(ms ?? 0);
-    return realSetTimeout(fn, 0);
+    if (!(freezeBackoff && (ms ?? 0) >= 1000)) return realSetTimeout(fn, 0);
+    // Unref'd, so a sleep that ignores the abort fails the test instead of hanging the run.
+    const frozen = realSetTimeout(fn, 2 ** 31 - 1);
+    (frozen as unknown as { unref?: () => void }).unref?.();
+    return frozen;
   }) as typeof setTimeout;
 });
 afterEach(() => { globalThis.setTimeout = realSetTimeout; });
 
-async function run(script: Step[][], history: any[][], signal?: AbortSignal) {
-  const fake = fakeClient(script, history, signal);
+async function run(
+  script: Step[][],
+  history: (any[] | Error)[],
+  signal?: AbortSignal,
+  opts: { failSend?: (events: any[]) => Error | undefined; onLog?: (line: string) => void } = {},
+) {
+  const fake = fakeClient(script, history, signal, opts.failSend);
   const logs: string[] = [];
   const phases: string[] = [];
   const texts: string[] = [];
   const build = runHomepageBuild({
     client: fake.client, store, bridge, signal, resumeSessionId: "session",
-    callbacks: { onLog: (l) => logs.push(l), onPhase: (p, d) => phases.push(d ? `${p}:${d}` : p), onText: (t) => texts.push(t) },
+    callbacks: { onLog: (l) => { logs.push(l); opts.onLog?.(l); }, onPhase: (p, d) => phases.push(d ? `${p}:${d}` : p), onText: (t) => texts.push(t) },
   });
   return { build, logs, phases, texts, ...fake };
 }
@@ -162,14 +189,17 @@ test("a terminated session in history also ends the build", async () => {
   expect(r.streamCount()).toBe(2);
 });
 
-test("backs off 1s, 2s, 4s and rethrows the fourth drop's error unwrapped", async () => {
-  const fourth = econnreset();
+test("backs off 1s, 2s, 4s and rethrows the latest error unwrapped", async () => {
+  // One drop, then every reattach fails at the history list: the last failure is what surfaces.
+  const last = econnreset();
   const r = await run(
-    [[drop()], [drop()], [drop()], [{ type: "throw", error: fourth }]],
-    [[kickoff], [kickoff], [kickoff], [kickoff]],
+    [[drop()], [], [], []],
+    [[kickoff], econnreset(), econnreset(), last],
   );
-  await expect(r.build).rejects.toBe(fourth);
+  await expect(r.build).rejects.toBe(last);
   expect(r.streamCount()).toBe(4);
+  // Every stream opened is closed, including the ones whose history list failed.
+  expect(r.closedStreams.sort()).toEqual([1, 2, 3, 4]);
   expect(r.logs.filter((l) => l.startsWith("stream dropped"))).toEqual([
     "stream dropped (ECONNRESET); reattaching 1/3",
     "stream dropped (ECONNRESET); reattaching 2/3",
@@ -211,5 +241,58 @@ test("an ECONNRESET after abort is not retried either", async () => {
     controller.signal,
   );
   await expect(r.build).rejects.toThrow("The socket connection was closed unexpectedly.");
+  expect(r.streamCount()).toBe(1);
+});
+
+test("an idle for retries_exhausted during the gap ends the build, like it would live", async () => {
+  const exhausted = { id: "exhausted", type: "session.status_idle", stop_reason: { type: "retries_exhausted" } };
+  const r = await run([[ev(write), drop()], [{ type: "hang" }]], [[kickoff], [kickoff, write, exhausted]]);
+  await r.build;
+  expect(r.streamCount()).toBe(2);
+});
+
+test("a tool call answered live is not answered again when history lacks its result", async () => {
+  const r = await run(
+    // The result was sent before the drop but is not listed yet at reattach.
+    [[ev(orphan), drop()], [ev(idle)]],
+    [[kickoff], [kickoff, orphan]],
+  );
+  await r.build;
+  expect(r.sent.filter((e) => e.type === "user.custom_tool_result").map((e) => e.custom_tool_use_id)).toEqual(["orphan"]);
+  expect(r.logs.some((l) => l.startsWith("re-answering"))).toBe(false);
+});
+
+test("a failure answering a tool call during replay fails the build instead of retrying", async () => {
+  const sendFailure = econnreset();
+  const r = await run(
+    // Were the failure retried, the call would count as answered and the build would wait forever.
+    [[ev(write), drop()], [{ type: "hang" }], [{ type: "hang" }]],
+    [[kickoff], [kickoff, write, orphan], [kickoff, write, orphan]],
+    undefined,
+    { failSend: (events) => (events.some((e) => e.type === "user.custom_tool_result") ? sendFailure : undefined) },
+  );
+  await expect(r.build).rejects.toBe(sendFailure);
+  expect(r.streamCount()).toBe(2);
+});
+
+test("a TypeError without a connection code is not retried", async () => {
+  const bug = new TypeError("cannot read properties of undefined");
+  const r = await run([[{ type: "throw", error: bug }], [ev(idle)]], [[kickoff], [kickoff]]);
+  await expect(r.build).rejects.toBe(bug);
+  expect(r.streamCount()).toBe(1);
+});
+
+test("an abort during the backoff ends the wait at once", async () => {
+  freezeBackoff = true;
+  const controller = new AbortController();
+  const r = await run([[drop()], [ev(idle)]], [[kickoff], [kickoff]], controller.signal, {
+    onLog: (line) => { if (line.startsWith("stream dropped")) controller.abort(); },
+  });
+  // Race a real timer: a sleep that ignores the abort never settles the build.
+  const outcome = await Promise.race([
+    r.build.then(() => "resolved", (err: Error) => err.message),
+    new Promise((resolve) => realSetTimeout(() => resolve("still sleeping"), 500)),
+  ]);
+  expect(outcome).toBe("aborted");
   expect(r.streamCount()).toBe(1);
 });
