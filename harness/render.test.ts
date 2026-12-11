@@ -15,6 +15,9 @@ test("server-renders the component and bundles a self-contained hydration script
   expect(html).toContain('static.cloudflareinsights.com/beacon.min.js');
   expect(html).toContain(':root[data-theme="night"]');
   expect(html).toContain('[data-theme-toggle]');
+  // Phone fit for the masthead date line: the toggle's wrapper can't shrink below the pill, and phones stack the row.
+  expect(html).toContain('>:has([data-theme-toggle]){min-width:max-content!important;flex-shrink:0!important}');
+  expect(html).toContain('@media (max-width:640px){');
   expect(html).toContain('<link rel="apple-touch-icon" href="apple-touch-icon.png">');
   expect(html).toContain('<link rel="icon" href="icon.svg" type="image/svg+xml">');
   expect(html).toContain('<link rel="manifest" href="manifest.webmanifest">');

@@ -76,7 +76,15 @@ const THEME_CSS = `:root{${IVORY}}
 html,body{margin:0;background:var(--bg);color:var(--fg)}
 details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}
 details>summary::after{content:" +"}details[open]>summary::after{content:" \\2212"}
-[data-story][data-new]::before{content:"new";display:inline-block;margin:0 0 6px;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--bg);font:600 .68rem/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}`;
+[data-story][data-new]::before{content:"new";display:inline-block;margin:0 0 6px;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--bg);font:600 .68rem/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+/* Phone fit for the masthead date line. The agent writes it as a flex row (spacer, date, wrapper around the toggle) with inline flex:1 1 0;min-width:0 on the wrappers, which lets the toggle's wrapper shrink to 0 and the pill spill past the column. Inline styles need !important. Wide screens keep the agent's layout: the pill's wrapper only refuses to shrink below the pill. Phones stack: date line centered (wrapping if long), pill centered on its own row. */
+:not(:has([data-story])):has(>*>[data-theme-toggle])>:has([data-theme-toggle]){min-width:max-content!important;flex-shrink:0!important}
+@media (max-width:640px){
+:not(:has([data-story])):has(>*>[data-theme-toggle]){justify-content:center!important}
+:not(:has([data-story])):has(>*>[data-theme-toggle])>[aria-hidden="true"]:empty{display:none!important}
+:not(:has([data-story])):has(>*>[data-theme-toggle])>:not(:has([data-theme-toggle])){flex:1 1 100%!important;min-width:0!important;text-align:center!important}
+:not(:has([data-story])):has(>*>[data-theme-toggle])>:has([data-theme-toggle]){flex:0 0 auto!important;text-align:center!important}
+}`;
 /** Runs before first paint so a saved choice doesn't flash the other edition. */
 const THEME_BOOT = `try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}`;
 /** Wires any [data-theme-toggle] button; delegated, so hydration can't drop it. */
