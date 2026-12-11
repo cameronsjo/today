@@ -76,12 +76,18 @@ const THEME_CSS = `:root{${IVORY}}
 html,body{margin:0;background:var(--bg);color:var(--fg)}
 details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}
 details>summary::after{content:" +"}details[open]>summary::after{content:" \\2212"}
-[data-story][data-new]::before{content:"new";display:inline-block;margin:0 0 6px;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--bg);font:600 .68rem/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}`;
+[data-story][data-new]::before{content:"new";display:inline-block;margin:0 0 6px;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--bg);font:600 .68rem/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+/* The shell owns the Night button: one pill in its own row above #root, so the agent's masthead markup can't push it off the column. An agent-written toggle inside #root is hidden. */
+#shell-bar{box-sizing:border-box;max-width:1200px;margin:0 auto;padding:clamp(10px,2vw,20px) clamp(16px,4vw,44px) 0;display:flex;justify-content:flex-end}
+#shell-bar button{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.7rem;line-height:1.4;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;color:var(--accent);background:transparent;border:1px solid var(--border);border-radius:999px;padding:3px 12px;cursor:pointer;transition:border-color .15s ease,color .15s ease}
+#shell-bar button:hover{border-color:var(--accent)}
+#shell-bar button:focus-visible{outline:2px solid var(--steel);outline-offset:2px}
+#root [data-theme-toggle]{display:none!important}`;
 /** Runs before first paint so a saved choice doesn't flash the other edition. */
 const THEME_BOOT = `try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}`;
-/** Wires any [data-theme-toggle] button; delegated, so hydration can't drop it. */
+/** Wires the shell's [data-theme-toggle] button; delegated, so hydration can't drop it. Skips any inside #root (hidden, the agent's own): rewriting its text before hydration would mismatch the server markup. */
 const THEME_TOGGLE = `(function(){var r=document.documentElement;function night(){return r.dataset.theme?r.dataset.theme==="night":matchMedia("(prefers-color-scheme: dark)").matches}
-function label(){document.querySelectorAll("[data-theme-toggle]").forEach(function(b){b.textContent=night()?"Day":"Night";b.setAttribute("aria-pressed",String(night()))})}
+function label(){document.querySelectorAll("[data-theme-toggle]").forEach(function(b){if(b.closest("#root"))return;b.textContent=night()?"Day":"Night";b.setAttribute("aria-pressed",String(night()))})}
 document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest("[data-theme-toggle]"))return;r.dataset.theme=night()?"ivory":"night";try{localStorage.setItem("theme",r.dataset.theme)}catch(x){}label()});
 label();setTimeout(label,1500)})();`;
 
@@ -143,11 +149,12 @@ document.body.appendChild(box)})();`;
  * The podcast bar: today's episode, when podcast/latest.json names one (see
  * podcast/feed.ts), as a slim strip directly below the masthead, before the
  * first story, with a link to the feed. The masthead is the component's own
- * markup, so it is found as the outermost ancestor of [data-theme-toggle] that
- * holds no [data-story]; the bar goes in after it, and only once React has
+ * markup, so it is found as the outermost ancestor, inside #root, of the
+ * agent's [data-theme-toggle] if it wrote one (the shell's own button sits outside
+ * #root and is ignored), else of the page's title h1, that holds no [data-story]; the bar goes in after it, and only once React has
  * hydrated (see Hydrated in bundleHydration), because an extra node inside
  * #root during hydration makes React discard the server markup. Without a
- * toggle it is a strip above #root. If hydration hasn't reported after 5s it
+ * toggle or title it is a strip above #root. If hydration hasn't reported after 5s it
  * shows there too, outside #root, and moves under the masthead once it does.
  * It plays latest.json's url (an audio store) when that is https, else
  * podcast/<file>. The episode can publish after the page, so latest.json is
@@ -216,7 +223,7 @@ top.appendChild(label);top.appendChild(feed);row.appendChild(seek);row.appendChi
 inner.appendChild(play);inner.appendChild(body);bar.appendChild(audio);bar.appendChild(inner);
 place()}
 function above(root){bar.setAttribute("data-podcast","top");root.parentNode.insertBefore(bar,root)}
-function place(){var root=document.getElementById("root"),t=document.querySelector("[data-theme-toggle]");
+function place(){var root=document.getElementById("root"),t=root.querySelector("[data-theme-toggle]")||[].filter.call(root.querySelectorAll("h1"),function(h){return!h.closest("[data-story]")})[0];
 if(!t||!root.contains(t)){if(!bar.parentNode)above(root);return}
 if(!document.documentElement.hasAttribute("data-hydrated")){if(!wait){wait=true;document.addEventListener("hydrated",place);setTimeout(function(){if(!bar.parentNode)above(root)},5000)}return}
 if(bar.parentNode&&bar.getAttribute("data-podcast")!=="top")return;bar.setAttribute("data-podcast","");
@@ -266,6 +273,7 @@ ${PODCAST_CSS}</style>
 <script>${THEME_BOOT}</script>
 </head>
 <body>
+<div id="shell-bar"><button type="button" data-theme-toggle>Night</button></div>
 <div id="root">${markup}</div>
 <!-- The page above is complete on its own; hydrating only adds hover states and other interactivity. -->
 <script src="homepage.js?v=${builtAt.getTime()}" defer></script>
