@@ -38,6 +38,35 @@ export default function Gazette() {
   );
 }`;
 
+test("the bundle reports hydration, and its wrapper keeps useId values equal to the server's", async () => {
+  // The component records the client's useId next to the server-rendered one.
+  const tsx = `import React from 'react';
+export default function P() {
+  const id = React.useId();
+  React.useEffect(() => { document.getElementById(id)?.setAttribute("data-client-id", id); }, [id]);
+  return <div id="masthead"><input id={id} /><button data-theme-toggle>Night</button></div>;
+}`;
+  const { html, script } = await renderSite(tsx, new Date("2026-12-11T06:00:00Z"), {});
+  const { window, document } = parseHTML(html);
+  const g = globalThis as Record<string, unknown>;
+  const keys = ["window", "document", "Event", "navigator", "HTMLElement", "Node"] as const;
+  const saved = keys.map((k) => [k, Object.getOwnPropertyDescriptor(g, k)] as const);
+  const view = window as unknown as Record<string, unknown>;
+  for (const k of keys) Object.defineProperty(g, k, { value: k === "window" ? window : k === "document" ? document : k === "navigator" ? { userAgent: "test" } : view[k], configurable: true, writable: true });
+  try {
+    let fired = false;
+    document.addEventListener("hydrated", () => (fired = true));
+    new Function(script)();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(fired).toBe(true);
+    expect(document.documentElement.hasAttribute("data-hydrated")).toBe(true);
+    const input = document.querySelector("input");
+    expect(input?.getAttribute("data-client-id")).toBe(input?.getAttribute("id"));
+  } finally {
+    for (const [k, d] of saved) d ? Object.defineProperty(g, k, d) : delete g[k];
+  }
+});
+
 describe("the podcast bar", () => {
   async function run(latestIn: unknown, pathname = "/today/", opts: { component?: string; hydrated?: boolean; setTimeout?: (f: () => void, ms?: number) => unknown } = {}) {
     let latest = latestIn;

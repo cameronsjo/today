@@ -39,14 +39,15 @@ async function bundleHydration(tsx: string): Promise<string> {
 import { hydrateRoot } from "react-dom/client";
 import Homepage from "./homepage";
 // Tells the page scripts that React has finished hydrating, so they can add nodes inside #root without a mismatch.
+// It wraps Homepage as its only child, so useId values match the server render.
 function Hydrated() {
   React.useEffect(() => {
     document.documentElement.setAttribute("data-hydrated", "");
     document.dispatchEvent(new Event("hydrated"));
   }, []);
-  return null;
+  return React.createElement(Homepage);
 }
-hydrateRoot(document.getElementById("root")!, React.createElement(React.Fragment, null, React.createElement(Homepage), React.createElement(Hydrated)));
+hydrateRoot(document.getElementById("root")!, React.createElement(Hydrated));
 `,
     );
     const result = await Bun.build({
