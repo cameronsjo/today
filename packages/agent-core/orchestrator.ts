@@ -159,62 +159,128 @@ export async function runHomepageBuild(opts: RunOptions): Promise<HomepageBuildR
   };
 
   try {
+    const seen = new Set<string>();
+    const answered = new Set<string>();
+    let kickedOff = false;
+
+    const listHistory = async (): Promise<SessionEvent[]> => {
+      const history: SessionEvent[] = [];
+      for await (const event of client.beta.sessions.events.list(sessionId)) {
+        history.push(event);
+      }
+      return history;
+    };
+
+    /**
+     * Replay the session's history: observe what this run hasn't seen yet and
+     * re-answer any tool call nobody answered. Returns true when history shows
+     * the turn already ended. Runs on the first attach and after every reattach.
+     */
+    const replayHistory = async (history: SessionEvent[]): Promise<boolean> => {
+      for (const event of history) {
+        if (event.type === "user.custom_tool_result") answered.add(event.custom_tool_use_id);
+        if (event.type === "user.message") kickedOff = true;
+      }
+      const done = history.some(isTurnOver);
+
+      for (const event of history) {
+        if (seen.has(event.id)) continue;
+        seen.add(event.id);
+        observe(event);
+      }
+
+      if (!done) {
+        // Re-answer any tool call that was left hanging when the stream dropped.
+        for (const event of history) {
+          if (event.type === "agent.custom_tool_use" && !answered.has(event.id)) {
+            emit.log(`re-answering orphaned tool call ${event.id}`);
+            await dispatch(event);
+            answered.add(event.id);
+          }
+        }
+      }
+      return done;
+    };
+
     // ---- Open the stream BEFORE anything else. It only delivers events emitted
     // ---- after it opens; send first and the early transitions are gone.
-    let stream = await client.beta.sessions.events.stream(sessionId, undefined, { signal });
+    const openStream = async () =>
+      (await client.beta.sessions.events.stream(sessionId, undefined, { signal }))[Symbol.asyncIterator]();
+    let stream = await openStream();
+    const closeStream = async () => {
+      // Stepping the iterator by hand skips the implicit return() a `for await`
+      // break makes. Call it, so the SDK aborts the SSE request.
+      await stream.return?.(undefined).catch(() => {});
+    };
 
     // ---- Then replay history. Covers the gap before the stream attached, and
     // ---- is what makes a reattach lossless.
-    const history: SessionEvent[] = [];
-    for await (const event of client.beta.sessions.events.list(sessionId)) {
-      history.push(event);
+    let done = await replayHistory(await listHistory());
+
+    if (!done && !kickedOff) {
+      await client.beta.sessions.events.send(sessionId, {
+        events: [
+          {
+            type: "user.message",
+            content: [
+              {
+                type: "text",
+                text: buildKickoffMessage({
+                  now: opts.now ?? new Date(),
+                  userSystemPrompt: opts.userSystemPrompt,
+                  readingList: await allowedReadingList(opts),
+                }),
+              },
+            ],
+          },
+        ],
+      });
     }
 
-    const seen = new Set(history.map((e) => e.id));
-    const answered = new Set(
-      history
-        .filter((e): e is Extract<SessionEvent, { type: "user.custom_tool_result" }> =>
-          e.type === "user.custom_tool_result",
-        )
-        .map((e) => e.custom_tool_use_id),
-    );
-    const kickedOff = history.some((e) => e.type === "user.message");
-    const alreadyDone = history.some(
-      (e) => e.type === "session.status_idle" && e.stop_reason.type === "end_turn",
-    );
-
-    for (const event of history) observe(event);
-
-    if (!alreadyDone) {
-      // Re-answer any tool call that was left hanging when the stream dropped.
-      for (const event of history) {
-        if (event.type === "agent.custom_tool_use" && !answered.has(event.id)) {
-          emit.log(`re-answering orphaned tool call ${event.id}`);
-          await dispatch(event);
+    /**
+     * The stream dropped mid-build. Reopen it, then replay history (same order
+     * as the first attach), so nothing emitted during the gap is lost. Bounded:
+     * past STREAM_REATTACH_LIMIT the latest error is rethrown.
+     */
+    let reattaches = 0;
+    const reattach = async (dropped: unknown): Promise<boolean> => {
+      let err = dropped;
+      for (;;) {
+        if (!isTransientStreamError(err, signal)) throw err;
+        if (reattaches >= STREAM_REATTACH_LIMIT) throw err;
+        reattaches++;
+        emit.log(`stream dropped (${errorCode(err)}); reattaching ${reattaches}/${STREAM_REATTACH_LIMIT}`);
+        await sleep(STREAM_REATTACH_BASE_MS * 2 ** (reattaches - 1), signal);
+        if (signal?.aborted) throw new Error("aborted");
+        let history: SessionEvent[];
+        try {
+          // Close the stream being replaced (the dropped one, or one this loop
+          // just opened before the history list failed) so no request leaks.
+          await closeStream();
+          stream = await openStream();
+          history = await listHistory();
+        } catch (next) {
+          err = next;
+          continue;
         }
+        // Outside the retry: a failure while observing or answering history
+        // is not a dropped stream, and fails the build like it would live.
+        return replayHistory(history);
       }
+    };
 
-      if (!kickedOff) {
-        await client.beta.sessions.events.send(sessionId, {
-          events: [
-            {
-              type: "user.message",
-              content: [
-                {
-                  type: "text",
-                  text: buildKickoffMessage({
-                    now: opts.now ?? new Date(),
-                    userSystemPrompt: opts.userSystemPrompt,
-                    readingList: await allowedReadingList(opts),
-                  }),
-                },
-              ],
-            },
-          ],
-        });
-      }
+    try {
+      while (!done) {
+        let next: Awaited<ReturnType<typeof stream.next>>;
+        try {
+          next = await stream.next();
+        } catch (err) {
+          done = await reattach(err);
+          continue;
+        }
+        if (next.done) break;
+        const event = next.value;
 
-      for await (const event of stream) {
         if (signal?.aborted) throw new Error("aborted");
 
         // Live-preview events carry no `id` and are never terminal. They only
@@ -225,20 +291,23 @@ export async function runHomepageBuild(opts: RunOptions): Promise<HomepageBuildR
         if (!seen.has(event.id)) {
           seen.add(event.id);
           observe(event);
-          if (event.type === "agent.custom_tool_use") {
+          if (event.type === "agent.custom_tool_use" && !answered.has(event.id)) {
             await dispatch(event);
+            // A replay after a drop may list this call before its result.
+            answered.add(event.id);
           }
         }
 
         // Terminal checks run for *every* event, including ones we've already
         // seen. `continue`-ing on a duplicate above would skip the terminal
         // event that arrived in the history fetch, and the loop would never end.
-        if (event.type === "session.status_terminated") break;
-        if (event.type === "session.status_idle" && event.stop_reason.type !== "requires_action") {
-          emit.log(`idle: ${event.stop_reason.type}`);
+        if (isTurnOver(event)) {
+          if (event.type === "session.status_idle") emit.log(`idle: ${event.stop_reason.type}`);
           break;
         }
       }
+    } finally {
+      await closeStream();
     }
 
     emit.phase("writing");
@@ -258,6 +327,75 @@ export async function runHomepageBuild(opts: RunOptions): Promise<HomepageBuildR
     }
     await store.remove(STORAGE_KEYS.activeSessionId);
   }
+}
+
+// ---------------------------------------------------------------------------
+// stream reattach
+// ---------------------------------------------------------------------------
+
+/** Reconnects allowed per run when the event stream drops; backoff doubles from the base. */
+const STREAM_REATTACH_LIMIT = 3;
+const STREAM_REATTACH_BASE_MS = 1000;
+
+const TRANSIENT_CODES = new Set([
+  "ECONNRESET",
+  "ECONNREFUSED",
+  "ECONNABORTED",
+  "EPIPE",
+  "ETIMEDOUT",
+  "ENETUNREACH",
+  "EAI_AGAIN",
+  "UND_ERR_SOCKET",
+  "ConnectionClosed",
+]);
+
+/** One rule for live events and history: terminated, or idle for any reason but a pending tool call. */
+function isTurnOver(event: SessionEvent): boolean {
+  return (
+    event.type === "session.status_terminated" ||
+    (event.type === "session.status_idle" && event.stop_reason.type !== "requires_action")
+  );
+}
+
+/** Resolves after `ms`, or as soon as `signal` aborts. */
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    if (signal?.aborted) return resolve();
+    const done = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", done);
+      resolve();
+    };
+    const timer = setTimeout(done, ms);
+    signal?.addEventListener("abort", done, { once: true });
+  });
+}
+
+function errorCode(err: unknown): string {
+  const e = err as { code?: unknown; name?: unknown; cause?: { code?: unknown } } | undefined;
+  const code = e?.code ?? e?.cause?.code;
+  if (typeof code === "string") return code;
+  return typeof e?.name === "string" ? e.name : "unknown";
+}
+
+/**
+ * A dropped connection is worth reattaching to; an abort, an HTTP error, or any
+ * other error is not. Fetch reports a dropped body as a TypeError that carries
+ * the socket code itself (Bun: `code: "ECONNRESET"`) or on its cause (undici:
+ * `UND_ERR_SOCKET`); the SDK wraps request-time failures as APIConnectionError.
+ */
+function isTransientStreamError(err: unknown, signal?: AbortSignal): boolean {
+  if (signal?.aborted) return false;
+  if (!(err instanceof Error)) return false;
+  if (err.name === "AbortError" || err.name === "APIUserAbortError") return false;
+  if (typeof (err as { status?: unknown }).status === "number") return false;
+  if (TRANSIENT_CODES.has(errorCode(err))) return true;
+  return (
+    err.name === "APIConnectionError" ||
+    err.name === "APIConnectionTimeoutError" ||
+    err.constructor?.name === "APIConnectionError" ||
+    err.constructor?.name === "APIConnectionTimeoutError"
+  );
 }
 
 // ---------------------------------------------------------------------------
