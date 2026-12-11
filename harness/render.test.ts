@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { parseHTML } from "linkedom";
-import { renderSite, THEME_CSS } from "./render";
+import { renderSite } from "./render";
 
 const COMPONENT = `import React from 'react';
 export default function PersonalizedHomepage() {
@@ -15,7 +15,13 @@ test("server-renders the component and bundles a self-contained hydration script
   expect(html).toContain('static.cloudflareinsights.com/beacon.min.js');
   expect(html).toContain(':root[data-theme="night"]');
   expect(html).toContain('[data-theme-toggle]');
-  expect(html).toContain('min-width:max-content!important');
+  // The shell owns the theme button: one outside #root (hydration can't touch it), and any the agent writes inside #root is hidden.
+  const page = parseHTML(html).document;
+  expect(page.querySelectorAll('[data-theme-toggle]')).toHaveLength(1);
+  expect(page.querySelector('#shell-bar > button[type="button"][data-theme-toggle]')).not.toBeNull();
+  expect(page.querySelector('#root #shell-bar')).toBeNull();
+  expect(page.querySelector('#shell-bar')?.nextElementSibling?.id).toBe('root');
+  expect(html).toContain('#root [data-theme-toggle]{display:none!important}');
   expect(html).toContain('<link rel="apple-touch-icon" href="apple-touch-icon.png">');
   expect(html).toContain('<link rel="icon" href="icon.svg" type="image/svg+xml">');
   expect(html).toContain('<link rel="manifest" href="manifest.webmanifest">');
@@ -237,12 +243,26 @@ describe("the podcast bar", () => {
     expect(document.querySelectorAll("[data-podcast]").length).toBe(1);
   });
 
-  test("falls back to a strip above #root when the page has no theme toggle to find the masthead by", async () => {
+  test("falls back to a strip above #root when the page has neither a theme toggle nor a title to find the masthead by", async () => {
     const { document } = await run({ date: "2026-12-07", file: "2026-12-07.mp3" }, "/today/", { component: COMPONENT, hydrated: false });
     const bar = document.querySelector("[data-podcast]");
     expect(bar?.nextElementSibling?.id).toBe("root");
+    expect(bar?.previousElementSibling?.id).toBe("shell-bar");
     expect(bar?.getAttribute("data-podcast")).toBe("top");
   });
+
+  // The agent no longer writes the toggle, so the masthead is found by its title; one that still does is found by the toggle.
+  const GAZETTE_NO_TOGGLE = GAZETTE.replace("<button data-theme-toggle>Night</button>", "");
+  for (const [name, component] of [["an agent-written toggle", GAZETTE], ["no agent toggle", GAZETTE_NO_TOGGLE]] as const) {
+    test(`places the bar under the masthead, not at the shell's button: ${name}`, async () => {
+      const { document } = await run({ date: "2026-12-07", file: "2026-12-07.mp3" }, "/today/", { component });
+      const bar = document.querySelector("[data-podcast]");
+      expect(bar?.previousElementSibling?.id).toBe("masthead");
+      expect(bar?.getAttribute("data-podcast")).toBe("");
+      expect(bar?.parentElement?.parentElement?.id).toBe("root");
+      expect(document.querySelectorAll("[data-podcast]")).toHaveLength(1);
+    });
+  }
 
   test("shows nothing with no episode, a missing file, an odd file name, or on an archived edition", async () => {
     for (const latest of [null, 404, { date: "2026-12-07", file: "../../evil.mp3" }]) {
@@ -275,65 +295,4 @@ test("offers push only when the build has a VAPID key", async () => {
   const withKey = await renderSite(COMPONENT, new Date(), { vapidPublicKey: "BPub_key-1" });
   expect(withKey.html).toContain('<meta name="vapid-key" content="BPub_key-1">');
   expect(withKey.html).toContain("pushManager.subscribe");
-});
-
-// The masthead phone-fit rules, applied to the shapes the agent can give the date line. A string check would stay
-// green if a selector matched nothing, so each rule's selector is run against markup and must hit exactly its targets.
-describe("masthead date line phone fit", () => {
-  const DATE_TEXT = "Friday · December 11, 2026";
-  const SPACER = '<span id="spacer" style="flex:1 1 0;min-width:0" aria-hidden="true"></span>';
-  const DATE = `<span id="date" style="flex:0 1 auto">${DATE_TEXT}</span>`;
-  const BTN = '<button id="btn" type="button" data-theme-toggle="true">Night</button>';
-  const row = (inner: string) => `<div id="row" style="display:flex">${inner}</div>`;
-  // holder: the element that must not shrink (null: no holder rule may fire); row: the flex row the centering acts on.
-  const SHAPES: Record<string, { markup: string; holder: string | null; row: string }> = {
-    "button directly in the row": { markup: row(SPACER + DATE + BTN), holder: "btn", row: "row" },
-    "button in a wrapper": { markup: row(SPACER + DATE + `<span id="wrap">${BTN}</span>`), holder: "wrap", row: "row" },
-    "button two wrappers deep": { markup: row(SPACER + DATE + `<span id="wrap"><span id="inner">${BTN}</span></span>`), holder: "wrap", row: "row" },
-    "row inside a heading-free wrapper": { markup: `<div id="outer">${row(SPACER + DATE + `<span id="wrap">${BTN}</span>`)}</div>`, holder: "wrap", row: "row" },
-    "date text and button in one span": { markup: row(SPACER + `<span id="both">${DATE_TEXT}${BTN}</span>`), holder: null, row: "row" },
-  };
-  const page = (mast: string) => `<div id="root"><div id="page"><div id="mast">${mast}<h1>The Context</h1></div>
-    <div data-story id="story"><div><span id="s-date">Not a date line</span><span id="s-empty" aria-hidden="true"></span><span id="s-wrap"><a href="#">link</a></span></div></div></div></div>`;
-
-  // [selector, declarations] for every rule after the comment, with the @media wrapper removed.
-  const rules = THEME_CSS.slice(THEME_CSS.indexOf("*/", THEME_CSS.indexOf("Phone fit")) + 2)
-    .replace(/@media[^{]*\{/, "")
-    .split(/\}\s*/)
-    .map((r) => r.trim())
-    .filter(Boolean)
-    .map((r) => [r.slice(0, r.lastIndexOf("{")), r.slice(r.lastIndexOf("{") + 1)] as const);
-  const hits = (document: Document, selector: string) => Array.from(document.querySelectorAll(selector));
-  const rule = (declaration: string) => {
-    const found = rules.filter(([, d]) => d.includes(declaration));
-    expect(found).toHaveLength(1);
-    return found[0]![0];
-  };
-
-  test("the rules do not nest :has(), which browsers reject", () => {
-    for (const [selector] of rules) expect(selector).not.toMatch(/:has\([^)]*:has\(/);
-  });
-
-  for (const [name, { markup, holder, row: rowId }] of Object.entries(SHAPES)) {
-    test(`acts on the row and the toggle's holder only: ${name}`, () => {
-      const { document } = parseHTML(page(markup));
-      const ids = (declaration: string) => hits(document, rule(declaration)).map((e) => e.id).sort();
-      const holders = ids("min-width:max-content");
-      const phoneHolders = ids("flex:0 0 auto");
-      expect(holders).toEqual(holder ? [holder] : []);
-      expect(phoneHolders).toEqual(holders);
-      expect(ids("justify-content:center")).toEqual([rowId]);
-      expect(ids("display:none")).toEqual(["spacer"]);
-      expect(ids("flex:1 1 100%")).toEqual(holder ? ["date"] : []);
-      // No rule that shrinks the room around the pill may reach an element that holds the date, nor anything in a story.
-      for (const [selector] of rules) {
-        for (const el of hits(document, selector)) {
-          expect(["mast", "page", "root", "outer", "story", "s-date", "s-empty", "s-wrap"]).not.toContain(el.id);
-        }
-      }
-      for (const el of [...hits(document, rule("min-width:max-content")), ...hits(document, rule("flex:0 0 auto"))]) {
-        expect(el.textContent).not.toContain(DATE_TEXT);
-      }
-    });
-  }
 });

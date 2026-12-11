@@ -70,34 +70,19 @@ hydrateRoot(document.getElementById("root")!, React.createElement(Hydrated));
  */
 const IVORY = "--bg:#f5ead0;--raised:#eddcc0;--fg:#20203e;--fg2:#3d3424;--border:#cbb88a;--accent:#7a5a10;--steel:#2e4a5a;--purple:#5a35b0;--urgent:#8a2418;--good:#2d6644;color-scheme:light";
 const NIGHT = "--bg:#292c33;--raised:#313540;--fg:#e8e6e1;--fg2:#c5c8c6;--border:#4a4f5c;--accent:#dbbb6f;--steel:#b8cad4;--purple:#b095e0;--urgent:#e6a8a2;--good:#8fc7a0;color-scheme:dark";
-/**
- * The masthead date line, as a flex row: [spacer], date text, and a holder for the toggle (the button itself, or a
- * wrapper that holds nothing else, one or two levels down). The date is any text-only element. A holder only counts
- * when a date element comes before it, so a span that holds the date text and the button together is left alone.
- * The row is any heading-free, story-free element with two or more children that has the toggle or its holder as a
- * direct child; its centering and spacer-hiding are harmless on any shape. No selector
- * nests :has() (browsers reject that).
- */
-const TOGGLE = "[data-theme-toggle]";
-const DATE = ":not(:empty):not(:has(*)):not([data-theme-toggle])";
-const HOLDER = `:is(${TOGGLE},:has(>${TOGGLE}:only-child),:has(>:only-child>${TOGGLE}:only-child))`;
-const AFTER_DATE = `${DATE}~${HOLDER}`;
-const ROW = `:not(:has(h1,h2,h3,[data-story])):not(:has(>:only-child)):is(:has(>${TOGGLE}),:has(>*>${TOGGLE}:only-child),:has(>*>:only-child>${TOGGLE}:only-child))`;
-export const THEME_CSS = `:root{${IVORY}}
+const THEME_CSS = `:root{${IVORY}}
 @media (prefers-color-scheme: dark){:root:not([data-theme="ivory"]){${NIGHT}}}
 :root[data-theme="night"]{${NIGHT}}
 html,body{margin:0;background:var(--bg);color:var(--fg)}
 details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}
 details>summary::after{content:" +"}details[open]>summary::after{content:" \\2212"}
 [data-story][data-new]::before{content:"new";display:inline-block;margin:0 0 6px;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--bg);font:600 .68rem/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
-/* Phone fit for the masthead date line. The agent writes it as a flex row (spacer, date, wrapper around the toggle) with inline flex:1 1 0;min-width:0 on the wrappers, which lets the toggle's wrapper shrink to 0 and the pill spill past the column. Inline styles need !important. The holder rule only touches an element that holds nothing but the toggle and follows a date element; the phone rules only touch the row's own spacer, date and holder. Any other shape keeps the agent's layout. Phones stack: date line centered (wrapping if long), pill centered on its own row. */
-${AFTER_DATE}{min-width:max-content!important;flex-shrink:0!important}
-@media (max-width:640px){
-${ROW}{justify-content:center!important}
-${ROW}>[aria-hidden="true"]:empty{display:none!important}
-${ROW}>${DATE}{flex:1 1 100%!important;min-width:0!important;text-align:center!important}
-${AFTER_DATE}{flex:0 0 auto!important;text-align:center!important}
-}`;
+/* The shell owns the Night button: one pill in its own row above #root, so the agent's masthead markup can't push it off the column. An agent-written toggle inside #root is hidden. */
+#shell-bar{box-sizing:border-box;max-width:1200px;margin:0 auto;padding:clamp(10px,2vw,20px) clamp(16px,4vw,44px) 0;display:flex;justify-content:flex-end}
+#shell-bar button{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.7rem;line-height:1.4;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;color:var(--accent);background:transparent;border:1px solid var(--border);border-radius:999px;padding:3px 12px;cursor:pointer;transition:border-color .15s ease,color .15s ease}
+#shell-bar button:hover{border-color:var(--accent)}
+#shell-bar button:focus-visible{outline:2px solid var(--steel);outline-offset:2px}
+#root [data-theme-toggle]{display:none!important}`;
 /** Runs before first paint so a saved choice doesn't flash the other edition. */
 const THEME_BOOT = `try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}`;
 /** Wires any [data-theme-toggle] button; delegated, so hydration can't drop it. */
@@ -164,11 +149,12 @@ document.body.appendChild(box)})();`;
  * The podcast bar: today's episode, when podcast/latest.json names one (see
  * podcast/feed.ts), as a slim strip directly below the masthead, before the
  * first story, with a link to the feed. The masthead is the component's own
- * markup, so it is found as the outermost ancestor of [data-theme-toggle] that
- * holds no [data-story]; the bar goes in after it, and only once React has
+ * markup, so it is found as the outermost ancestor, inside #root, of the
+ * agent's [data-theme-toggle] if it wrote one (the shell's own button sits outside
+ * #root and is ignored), else of the page's title h1, that holds no [data-story]; the bar goes in after it, and only once React has
  * hydrated (see Hydrated in bundleHydration), because an extra node inside
  * #root during hydration makes React discard the server markup. Without a
- * toggle it is a strip above #root. If hydration hasn't reported after 5s it
+ * toggle or title it is a strip above #root. If hydration hasn't reported after 5s it
  * shows there too, outside #root, and moves under the masthead once it does.
  * It plays latest.json's url (an audio store) when that is https, else
  * podcast/<file>. The episode can publish after the page, so latest.json is
@@ -237,7 +223,7 @@ top.appendChild(label);top.appendChild(feed);row.appendChild(seek);row.appendChi
 inner.appendChild(play);inner.appendChild(body);bar.appendChild(audio);bar.appendChild(inner);
 place()}
 function above(root){bar.setAttribute("data-podcast","top");root.parentNode.insertBefore(bar,root)}
-function place(){var root=document.getElementById("root"),t=document.querySelector("[data-theme-toggle]");
+function place(){var root=document.getElementById("root"),t=root.querySelector("[data-theme-toggle]")||[].filter.call(root.querySelectorAll("h1"),function(h){return!h.closest("[data-story]")})[0];
 if(!t||!root.contains(t)){if(!bar.parentNode)above(root);return}
 if(!document.documentElement.hasAttribute("data-hydrated")){if(!wait){wait=true;document.addEventListener("hydrated",place);setTimeout(function(){if(!bar.parentNode)above(root)},5000)}return}
 if(bar.parentNode&&bar.getAttribute("data-podcast")!=="top")return;bar.setAttribute("data-podcast","");
@@ -287,6 +273,7 @@ ${PODCAST_CSS}</style>
 <script>${THEME_BOOT}</script>
 </head>
 <body>
+<div id="shell-bar"><button type="button" data-theme-toggle>Night</button></div>
 <div id="root">${markup}</div>
 <!-- The page above is complete on its own; hydrating only adds hover states and other interactivity. -->
 <script src="homepage.js?v=${builtAt.getTime()}" defer></script>
