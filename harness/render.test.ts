@@ -39,7 +39,7 @@ export default function Gazette() {
 }`;
 
 describe("the podcast bar", () => {
-  async function run(latestIn: unknown, pathname = "/today/", opts: { component?: string; hydrated?: boolean } = {}) {
+  async function run(latestIn: unknown, pathname = "/today/", opts: { component?: string; hydrated?: boolean; setTimeout?: (f: () => void, ms?: number) => unknown } = {}) {
     let latest = latestIn;
     const { html } = await renderSite(opts.component ?? GAZETTE, new Date("2026-12-07T06:00:00Z"), {});
     const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((s) => s.includes("podcast/latest.json"));
@@ -51,7 +51,7 @@ describe("the podcast bar", () => {
       fetched.push(url);
       return latest === 404 ? { ok: false, json: async () => null } : { ok: true, json: async () => latest };
     };
-    new Function("document", "location", "fetch", "window", script)(document, { pathname }, fakeFetch, { fetch: fakeFetch });
+    new Function("document", "location", "fetch", "window", "setTimeout", script)(document, { pathname }, fakeFetch, { fetch: fakeFetch }, opts.setTimeout ?? setTimeout);
     await new Promise((r) => setTimeout(r, 0));
     /** The tab comes back into view after latest.json changed to next. */
     const revisit = async (next: unknown) => {
@@ -187,6 +187,23 @@ describe("the podcast bar", () => {
     if (!view) throw new Error("Expected linkedom to give the document a window");
     document.dispatchEvent(new view.Event("hydrated"));
     expect(document.querySelector("#masthead")?.nextElementSibling?.hasAttribute("data-podcast")).toBe(true);
+    expect(document.querySelectorAll("[data-podcast]").length).toBe(1);
+  });
+
+  test("shows above #root, not inside it, when hydration is late, then moves under the masthead", async () => {
+    const timers: (() => void)[] = [];
+    const later = (f: () => void, ms?: number) => (ms === 5000 ? timers.push(f) : setTimeout(f, ms));
+    const { document } = await run({ date: "2026-12-07", file: "2026-12-07.mp3" }, "/today/", { hydrated: false, setTimeout: later });
+    expect(document.querySelector("[data-podcast]")).toBeNull();
+    timers.forEach((f) => f());
+    const bar = document.querySelector("[data-podcast]");
+    expect(bar?.nextElementSibling?.id).toBe("root");
+    expect(bar?.getAttribute("data-podcast")).toBe("top");
+    document.documentElement.setAttribute("data-hydrated", "");
+    const view = document.defaultView;
+    if (!view) throw new Error("Expected linkedom to give the document a window");
+    document.dispatchEvent(new view.Event("hydrated"));
+    expect(document.querySelector("#masthead")?.nextElementSibling?.getAttribute("data-podcast")).toBe("");
     expect(document.querySelectorAll("[data-podcast]").length).toBe(1);
   });
 

@@ -146,7 +146,8 @@ document.body.appendChild(box)})();`;
  * holds no [data-story]; the bar goes in after it, and only once React has
  * hydrated (see Hydrated in bundleHydration), because an extra node inside
  * #root during hydration makes React discard the server markup. Without a
- * toggle, or if hydration never reports, it falls back to a strip above #root.
+ * toggle it is a strip above #root. If hydration hasn't reported after 5s it
+ * shows there too, outside #root, and moves under the masthead once it does.
  * It plays latest.json's url (an audio store) when that is https, else
  * podcast/<file>. The episode can publish after the page, so latest.json is
  * fetched again whenever the tab becomes visible; a newer episode replaces the
@@ -186,7 +187,7 @@ const PODCAST_CSS = `[data-podcast]{margin:0 0 clamp(20px,3vw,32px);box-sizing:b
 .pod-seek:focus{outline:none}
 .pod-seek:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--steel)}
 .pod-seek:focus-visible::-moz-range-thumb{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--steel)}`;
-const PODCAST = `(function(){if(/\\/archive\\//.test(location.pathname)||!window.fetch)return;var bar=null,label=null,audio=null,play=null,seek=null,time=null,shown="",dur=0,wait=false,late=false;
+const PODCAST = `(function(){if(/\\/archive\\//.test(location.pathname)||!window.fetch)return;var bar=null,label=null,audio=null,play=null,seek=null,time=null,shown="",dur=0,wait=false;
 var PLAY='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1v10l8.5-5z"/></svg>',PAUSE='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>';
 function el(t,c){var n=document.createElement(t);if(c)n.className=c;return n}
 function mmss(s){s=Math.max(0,Math.floor(s||0));var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r}
@@ -213,9 +214,11 @@ function release(){setTimeout(function(){if(seek.dragging){seek.dragging=false;t
 top.appendChild(label);top.appendChild(feed);row.appendChild(seek);row.appendChild(time);body.appendChild(top);body.appendChild(row);
 inner.appendChild(play);inner.appendChild(body);bar.appendChild(audio);bar.appendChild(inner);
 place()}
-function place(){if(bar.parentNode)return;var root=document.getElementById("root"),t=document.querySelector("[data-theme-toggle]");
-if(!t||!root.contains(t)){bar.setAttribute("data-podcast","top");root.parentNode.insertBefore(bar,root);return}
-if(!document.documentElement.hasAttribute("data-hydrated")&&!late){if(!wait){wait=true;document.addEventListener("hydrated",place);setTimeout(function(){late=true;place()},5000)}return}
+function above(root){bar.setAttribute("data-podcast","top");root.parentNode.insertBefore(bar,root)}
+function place(){var root=document.getElementById("root"),t=document.querySelector("[data-theme-toggle]");
+if(!t||!root.contains(t)){if(!bar.parentNode)above(root);return}
+if(!document.documentElement.hasAttribute("data-hydrated")){if(!wait){wait=true;document.addEventListener("hydrated",place);setTimeout(function(){if(!bar.parentNode)above(root)},5000)}return}
+if(bar.parentNode&&bar.getAttribute("data-podcast")!=="top")return;bar.setAttribute("data-podcast","");
 var m=t;while(m.parentNode!==root&&!m.parentNode.querySelector("[data-story]"))m=m.parentNode;m.parentNode.insertBefore(bar,m.nextSibling)}
 function load(){fetch("podcast/latest.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(e){if(!e||!/^\\d{4}-\\d{2}-\\d{2}\\.mp3$/.test(e.file)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(e.date)||e.file===shown)return;
 if(audio&&audio.currentTime>0&&!audio.ended)return;
