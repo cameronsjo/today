@@ -38,7 +38,16 @@ async function bundleHydration(tsx: string): Promise<string> {
       `import React from "react";
 import { hydrateRoot } from "react-dom/client";
 import Homepage from "./homepage";
-hydrateRoot(document.getElementById("root")!, React.createElement(Homepage));
+// Tells the page scripts that React has finished hydrating, so they can add nodes inside #root without a mismatch.
+// It wraps Homepage as its only child, so useId values match the server render.
+function Hydrated() {
+  React.useEffect(() => {
+    document.documentElement.setAttribute("data-hydrated", "");
+    document.dispatchEvent(new Event("hydrated"));
+  }, []);
+  return React.createElement(Homepage);
+}
+hydrateRoot(document.getElementById("root")!, React.createElement(Hydrated));
 `,
     );
     const result = await Bun.build({
@@ -132,7 +141,14 @@ document.body.appendChild(box)})();`;
 
 /**
  * The podcast bar: today's episode, when podcast/latest.json names one (see
- * podcast/feed.ts), as a compact player above the page with a link to the feed.
+ * podcast/feed.ts), as a slim strip directly below the masthead, before the
+ * first story, with a link to the feed. The masthead is the component's own
+ * markup, so it is found as the outermost ancestor of [data-theme-toggle] that
+ * holds no [data-story]; the bar goes in after it, and only once React has
+ * hydrated (see Hydrated in bundleHydration), because an extra node inside
+ * #root during hydration makes React discard the server markup. Without a
+ * toggle it is a strip above #root. If hydration hasn't reported after 5s it
+ * shows there too, outside #root, and moves under the masthead once it does.
  * It plays latest.json's url (an audio store) when that is https, else
  * podcast/<file>. The episode can publish after the page, so latest.json is
  * fetched again whenever the tab becomes visible; a newer episode replaces the
@@ -140,18 +156,79 @@ document.body.appendChild(box)})();`;
  * The publish step always writes latest.json (null with no episode), so the
  * page never asks for a missing file; any other failure just shows nothing.
  * Skipped on archived editions, whose podcast/ path doesn't exist.
+ *
+ * The browser's own audio controls don't match the gazette, so the <audio>
+ * stays hidden and a gold play button, a hairline seek bar and mono times
+ * drive it. The seek bar is a native range input, so keyboard seeking works
+ * without extra code; aria-valuetext reads the position as m:ss. Styles are PODCAST_CSS, theme variables only.
+ * Gold stays on outlines and icons; fills and focus rings stay quiet.
  */
-const PODCAST = `(function(){if(/\\/archive\\//.test(location.pathname)||!window.fetch)return;var bar=null,label=null,audio=null,shown="";
+const PODCAST_CSS = `[data-podcast]{margin:0 0 clamp(20px,3vw,32px);box-sizing:border-box;font:500 .68rem/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--steel)}
+[data-podcast=top]{max-width:1200px;margin:0 auto;padding:12px clamp(16px,4vw,44px) 0}
+.pod-in{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--border)}
+[data-podcast=top] .pod-in{padding:0 0 12px}
+.pod-play{flex:none;width:36px;height:36px;padding:0;border:1px solid var(--accent);border-radius:50%;background:none;color:var(--accent);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pod-play[data-on]{background:var(--raised)}
+.pod-play:focus-visible{outline:1px solid var(--steel);outline-offset:3px}
+@media (hover:hover){.pod-play:hover{background:var(--raised)}}
+.pod-play svg{display:block;width:12px;height:12px;fill:currentColor}
+.pod-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.pod-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.pod-top>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod-top b{font-weight:700;color:var(--accent)}
+.pod-feed{flex:none;color:var(--accent);text-decoration:none}
+.pod-feed:hover,.pod-feed:focus-visible{text-decoration:underline;text-underline-offset:3px;outline:none}
+.pod-row{display:flex;align-items:center;gap:10px}
+.pod-time{flex:none;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.pod-seek{--p:0%;flex:1;min-width:0;height:18px;margin:0;padding:0;background:linear-gradient(var(--accent) 0 0) 0 50%/var(--p) 2px no-repeat,linear-gradient(var(--border) 0 0) 0 50%/100% 1px no-repeat;-webkit-appearance:none;appearance:none;cursor:pointer}
+.pod-seek::-webkit-slider-runnable-track{background:none;height:18px}
+.pod-seek::-moz-range-track{background:none}
+.pod-seek::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;margin-top:4px;border:0;border-radius:50%;background:var(--accent)}
+.pod-seek::-moz-range-thumb{width:10px;height:10px;border:0;border-radius:50%;background:var(--accent)}
+.pod-seek:focus{outline:none}
+.pod-seek:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--steel)}
+.pod-seek:focus-visible::-moz-range-thumb{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--steel)}`;
+const PODCAST = `(function(){if(/\\/archive\\//.test(location.pathname)||!window.fetch)return;var bar=null,label=null,audio=null,play=null,seek=null,time=null,shown="",dur=0,wait=false;
+var PLAY='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1v10l8.5-5z"/></svg>',PAUSE='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>';
+function el(t,c){var n=document.createElement(t);if(c)n.className=c;return n}
+function mmss(s){s=Math.max(0,Math.floor(s||0));var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r}
+function total(){return audio.duration>0&&isFinite(audio.duration)?audio.duration:dur}
+function show(t,d){time.textContent=mmss(t)+" / "+(d?mmss(d):"--:--");seek.setAttribute("aria-valuetext",mmss(t)+(d?" of "+mmss(d):""));seek.style.setProperty("--p",(d?Math.min(100,t/d*100):0)+"%")}
+function tick(){var d=total();seek.max=String(Math.max(1,Math.round(d)));if(seek.dragging)return;var t=audio.currentTime||0;seek.value=String(Math.round(t));show(t,d)}
+function playing(){return audio.paused===false&&!audio.ended&&!audio.error}
+function state(){var on=playing();play.innerHTML=on?PAUSE:PLAY;play.toggleAttribute("data-on",on);play.setAttribute("aria-label",(on?"Pause":"Play")+" "+audio.getAttribute("aria-label"))}
+function build(){bar=el("div");bar.setAttribute("data-podcast","");var inner=el("div","pod-in");
+play=el("button","pod-play");play.type="button";
+audio=el("audio");audio.setAttribute("preload","none");audio.hidden=true;
+var body=el("div","pod-body"),top=el("div","pod-top"),row=el("div","pod-row");label=el("span");
+var feed=el("a","pod-feed");feed.href="podcast/feed.xml";feed.textContent="RSS feed";feed.setAttribute("aria-label","Podcast RSS feed");
+seek=el("input","pod-seek");seek.type="range";seek.min="0";seek.max="1";seek.step="1";seek.value="0";seek.setAttribute("aria-label","Seek");
+time=el("span","pod-time");
+play.onclick=function(){if(playing())audio.pause();else{if(audio.error)audio.load();var p=audio.play();if(p&&p.catch)p.catch(function(){})}};
+seek.oninput=function(){seek.dragging=true;show(+seek.value,total())};
+seek.onchange=function(){seek.dragging=false;if(total())audio.currentTime=+seek.value;tick()};
+// A drag released on its start value fires input but no change; let any change run first, then resume ticking.
+function release(){setTimeout(function(){if(seek.dragging){seek.dragging=false;tick()}},0)}
+["pointerup","pointercancel","touchend","blur"].forEach(function(n){seek.addEventListener(n,release)});
+["timeupdate","loadedmetadata","durationchange","seeked"].forEach(function(n){audio.addEventListener(n,tick)});
+["play","pause","ended","error"].forEach(function(n){audio.addEventListener(n,state)});
+top.appendChild(label);top.appendChild(feed);row.appendChild(seek);row.appendChild(time);body.appendChild(top);body.appendChild(row);
+inner.appendChild(play);inner.appendChild(body);bar.appendChild(audio);bar.appendChild(inner);
+place()}
+function above(root){bar.setAttribute("data-podcast","top");root.parentNode.insertBefore(bar,root)}
+function place(){var root=document.getElementById("root"),t=document.querySelector("[data-theme-toggle]");
+if(!t||!root.contains(t)){if(!bar.parentNode)above(root);return}
+if(!document.documentElement.hasAttribute("data-hydrated")){if(!wait){wait=true;document.addEventListener("hydrated",place);setTimeout(function(){if(!bar.parentNode)above(root)},5000)}return}
+if(bar.parentNode&&bar.getAttribute("data-podcast")!=="top")return;bar.setAttribute("data-podcast","");
+var m=t;while(m.parentNode!==root&&!m.parentNode.querySelector("[data-story]"))m=m.parentNode;m.parentNode.insertBefore(bar,m.nextSibling)}
 function load(){fetch("podcast/latest.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(e){if(!e||!/^\\d{4}-\\d{2}-\\d{2}\\.mp3$/.test(e.file)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(e.date)||e.file===shown)return;
 if(audio&&audio.currentTime>0&&!audio.ended)return;
 var src=typeof e.url==="string"&&/^https:\\/\\/[^\\s"<>]+$/.test(e.url)?e.url:"podcast/"+e.file;
 var day=new Date(e.date+"T12:00:00Z").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:"UTC"});
-if(!bar){bar=document.createElement("div");bar.setAttribute("data-podcast","");bar.style.cssText="max-width:1200px;margin:0 auto;padding:8px clamp(16px,4vw,44px) 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font:500 .72rem/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--steel)";
-label=document.createElement("span");
-audio=document.createElement("audio");audio.setAttribute("controls","");audio.setAttribute("preload","none");audio.style.cssText="height:32px;flex:1 1 220px;min-width:0;max-width:420px";
-var feed=document.createElement("a");feed.href="podcast/feed.xml";feed.textContent="Podcast feed";feed.style.cssText="color:var(--accent);text-decoration:none";
-bar.appendChild(label);bar.appendChild(audio);bar.appendChild(feed);var root=document.getElementById("root");root.parentNode.insertBefore(bar,root)}
-label.textContent="Listen \\u00b7 "+day;audio.setAttribute("src",src);audio.setAttribute("aria-label","The Context podcast, "+day);shown=e.file}).catch(function(){})}
+if(!bar)build();
+var b=el("b");b.textContent="Listen";label.textContent="";label.appendChild(b);label.appendChild(document.createTextNode(" \\u00b7 "+day));
+dur=typeof e.durationSeconds==="number"&&e.durationSeconds>0?e.durationSeconds:0;
+audio.setAttribute("src",src);audio.setAttribute("aria-label","The Context podcast, "+day);shown=e.file;tick();state()}).catch(function(){})}
 load();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")load()})})();`;
 
 /** index.html (server-rendered) plus homepage.js, which hydrates it. */
@@ -184,7 +261,8 @@ ${lead ? `<meta name="lead" content="${escapeHtml(lead)}">\n` : ""}${vapid ? `<m
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,700&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<style>${THEME_CSS}</style>
+<style>${THEME_CSS}
+${PODCAST_CSS}</style>
 <script>${THEME_BOOT}</script>
 </head>
 <body>
