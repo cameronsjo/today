@@ -240,8 +240,9 @@ export async function runHomepageBuild(opts: RunOptions): Promise<HomepageBuildR
     /**
      * The stream dropped, or ended cleanly, before the turn was over. Reopen it,
      * then replay history (same order as the first attach), so nothing emitted
-     * during the gap is lost. Bounded: past STREAM_REATTACH_LIMIT the latest
-     * error is rethrown, or for clean ends, STREAM_KEPT_ENDING.
+     * during the gap is lost. Bounded: past STREAM_REATTACH_LIMIT attempts with
+     * no new event in between, the latest error is rethrown, or for clean ends,
+     * STREAM_KEPT_ENDING.
      */
     let reattaches = 0;
     const reattach = async (dropped: unknown): Promise<boolean> => {
@@ -303,6 +304,9 @@ export async function runHomepageBuild(opts: RunOptions): Promise<HomepageBuildR
 
         if (!seen.has(event.id)) {
           seen.add(event.id);
+          // New events mean the stream is making progress: the reattach limit
+          // caps consecutive attempts without progress, not reattaches per run.
+          reattaches = 0;
           observe(event);
           if (event.type === "agent.custom_tool_use" && !answered.has(event.id)) {
             await dispatch(event);

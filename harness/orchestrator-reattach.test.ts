@@ -13,7 +13,7 @@ const write = { id: "write", type: "agent.tool_use", name: "write" };
 const orphan = { id: "orphan", type: "agent.custom_tool_use", name: "getPageHtml", input: { urls: [] } };
 const idle = { id: "idle", type: "session.status_idle", stop_reason: { type: "end_turn" } };
 
-type Step = { type: "event"; event: any } | { type: "throw"; error: unknown } | { type: "hang" };
+type Step = { type: "event"; event: any } | { type: "throw"; error: unknown } | { type: "hang" } | { type: "call"; fn: () => void };
 
 /**
  * A fake client whose Nth stream plays script[N] and whose history list returns
@@ -43,6 +43,7 @@ function fakeClient(script: Step[][], history: (any[] | Error)[], signal?: Abort
               for (const step of steps) {
                 if (step.type === "event") yield step.event;
                 else if (step.type === "throw") throw step.error;
+                else if (step.type === "call") step.fn();
                 else await new Promise((_, reject) => {
                   const abort = () => reject(Object.assign(new Error("aborted"), { name: "AbortError" }));
                   if (signal?.aborted) abort();
@@ -341,6 +342,36 @@ test("a stream that ends because the caller aborted is not reattached", async ()
   const controller = new AbortController();
   controller.abort();
   const r = await run([[], [ev(idle)]], [[kickoff], [kickoff]], controller.signal);
+  await expect(r.build).rejects.toThrow("aborted");
+  expect(r.streamCount()).toBe(1);
+  expect(r.logs.some((l) => l.startsWith("stream ended"))).toBe(false);
+});
+
+test("the reattach limit resets once a reattached stream delivers new events", async () => {
+  const steps = ["a", "b", "c", "d", "e"].map((id) => ({ id, type: "agent.thinking" }));
+  const r = await run(
+    // Five clean ends, each after one new event, then the turn ends: more ends than the limit.
+    [[ev(steps[0])], [ev(steps[1])], [ev(steps[2])], [ev(steps[3])], [ev(steps[4])], [ev(idle)]],
+    [[kickoff], [kickoff], [kickoff], [kickoff], [kickoff], [kickoff]],
+  );
+  const result = await r.build;
+  expect(result.source).toBe("session-output");
+  expect(r.streamCount()).toBe(6);
+  expect(r.logs.filter((l) => l.startsWith("stream ended"))).toEqual(
+    Array(5).fill("stream ended before the turn finished; reattaching 1/3"),
+  );
+  // Progress resets the backoff too.
+  expect(delays.filter((ms) => ms >= 1000)).toEqual([1000, 1000, 1000, 1000, 1000]);
+});
+
+test("a stream that ends quietly after an abort mid-stream is not reattached", async () => {
+  const controller = new AbortController();
+  // The SDK ends the iterator without throwing when the signal aborts it.
+  const r = await run(
+    [[ev(thinking), ev(write), { type: "call", fn: () => controller.abort() }], [ev(idle)]],
+    [[kickoff], [kickoff]],
+    controller.signal,
+  );
   await expect(r.build).rejects.toThrow("aborted");
   expect(r.streamCount()).toBe(1);
   expect(r.logs.some((l) => l.startsWith("stream ended"))).toBe(false);
