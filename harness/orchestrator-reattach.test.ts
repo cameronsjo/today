@@ -296,3 +296,52 @@ test("an abort during the backoff ends the wait at once", async () => {
   expect(outcome).toBe("aborted");
   expect(r.streamCount()).toBe(1);
 });
+
+test("a stream that ends cleanly mid-turn reattaches and finishes", async () => {
+  const message = { id: "msg", type: "agent.message", content: [{ type: "text", text: "done" }] };
+  const r = await run(
+    // The first stream ends with no turn-over event; the second replays one event and ends the turn.
+    [[ev(thinking), ev(write)], [ev(write), ev(message), ev(idle)]],
+    // Nothing yet at first attach (the build sends the kickoff); the server lists it after.
+    [[], [kickoff, thinking, write]],
+  );
+  const result = await r.build;
+
+  expect(result.source).toBe("session-output");
+  expect(r.order).toEqual(["stream1", "list1", "stream2", "list2"]);
+  expect(r.logs).toContain("stream ended before the turn finished; reattaching 1/3");
+  expect(r.logs.some((l) => l.startsWith("stream dropped"))).toBe(false);
+  expect(r.phases.filter((p) => p === "thinking")).toHaveLength(1);
+  expect(r.phases.filter((p) => p === "analyzing:write")).toHaveLength(1);
+  expect(r.texts).toEqual(["done"]);
+  expect(r.sent.filter((e) => e.type === "user.message")).toHaveLength(1);
+  expect(r.closedStreams.sort()).toEqual([1, 2]);
+});
+
+test("a clean end whose history shows the turn over finishes from history", async () => {
+  const r = await run([[ev(write)], [{ type: "hang" }]], [[kickoff], [kickoff, write, idle]]);
+  const result = await r.build;
+  expect(result.sessionId).toBe("session");
+  expect(r.streamCount()).toBe(2);
+});
+
+test("a stream that keeps ending cleanly fails after the limit instead of collecting nothing", async () => {
+  const r = await run([[], [], [], []], [[kickoff], [kickoff], [kickoff], [kickoff]]);
+  await expect(r.build).rejects.toThrow("event stream kept ending before the turn finished");
+  expect(r.streamCount()).toBe(4);
+  expect(r.logs.filter((l) => l.startsWith("stream ended"))).toEqual([
+    "stream ended before the turn finished; reattaching 1/3",
+    "stream ended before the turn finished; reattaching 2/3",
+    "stream ended before the turn finished; reattaching 3/3",
+  ]);
+  expect(r.phases).not.toContain("writing");
+});
+
+test("a stream that ends because the caller aborted is not reattached", async () => {
+  const controller = new AbortController();
+  controller.abort();
+  const r = await run([[], [ev(idle)]], [[kickoff], [kickoff]], controller.signal);
+  await expect(r.build).rejects.toThrow("aborted");
+  expect(r.streamCount()).toBe(1);
+  expect(r.logs.some((l) => l.startsWith("stream ended"))).toBe(false);
+});

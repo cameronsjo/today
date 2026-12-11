@@ -32,7 +32,11 @@ async function runTools(urls: string[], blockedSites?: string[] | (() => Promise
     { id: "history", type: "agent.custom_tool_use", name: "getHistory", input: { maxResults: 1 } },
     { id: "pages", type: "agent.custom_tool_use", name: "getPageHtml", input: { urls } },
   ];
-  async function* stream() { if (!resume) yield* events; }
+  // A real turn ends with an idle; without it the build reads the stream as lost and reattaches.
+  async function* stream() {
+    if (!resume) yield* events;
+    yield { id: "idle", type: "session.status_idle", stop_reason: { type: "end_turn" } };
+  }
   const client = { beta: {
     agents: { retrieve: async () => ({}), update: async () => ({}) },
     environments: { retrieve: async () => ({}) },

@@ -238,18 +238,24 @@ export async function runHomepageBuild(opts: RunOptions): Promise<HomepageBuildR
     }
 
     /**
-     * The stream dropped mid-build. Reopen it, then replay history (same order
-     * as the first attach), so nothing emitted during the gap is lost. Bounded:
-     * past STREAM_REATTACH_LIMIT the latest error is rethrown.
+     * The stream dropped, or ended cleanly, before the turn was over. Reopen it,
+     * then replay history (same order as the first attach), so nothing emitted
+     * during the gap is lost. Bounded: past STREAM_REATTACH_LIMIT the latest
+     * error is rethrown, or for clean ends, STREAM_KEPT_ENDING.
      */
     let reattaches = 0;
     const reattach = async (dropped: unknown): Promise<boolean> => {
       let err = dropped;
       for (;;) {
-        if (!isTransientStreamError(err, signal)) throw err;
-        if (reattaches >= STREAM_REATTACH_LIMIT) throw err;
+        const ended = err === STREAM_ENDED;
+        if (!ended && !isTransientStreamError(err, signal)) throw err;
+        if (reattaches >= STREAM_REATTACH_LIMIT) throw ended ? new Error(STREAM_KEPT_ENDING) : err;
         reattaches++;
-        emit.log(`stream dropped (${errorCode(err)}); reattaching ${reattaches}/${STREAM_REATTACH_LIMIT}`);
+        emit.log(
+          ended
+            ? `stream ended before the turn finished; reattaching ${reattaches}/${STREAM_REATTACH_LIMIT}`
+            : `stream dropped (${errorCode(err)}); reattaching ${reattaches}/${STREAM_REATTACH_LIMIT}`,
+        );
         await sleep(STREAM_REATTACH_BASE_MS * 2 ** (reattaches - 1), signal);
         if (signal?.aborted) throw new Error("aborted");
         let history: SessionEvent[];
@@ -278,7 +284,14 @@ export async function runHomepageBuild(opts: RunOptions): Promise<HomepageBuildR
           done = await reattach(err);
           continue;
         }
-        if (next.done) break;
+        if (next.done) {
+          // The SDK ends the stream quietly when `signal` aborts it.
+          if (signal?.aborted) throw new Error("aborted");
+          // A clean end before the turn is over is still a lost stream: the
+          // session keeps running, and the deliverable isn't written yet.
+          done = await reattach(STREAM_ENDED);
+          continue;
+        }
         const event = next.value;
 
         if (signal?.aborted) throw new Error("aborted");
@@ -336,6 +349,9 @@ export async function runHomepageBuild(opts: RunOptions): Promise<HomepageBuildR
 /** Reconnects allowed per run when the event stream drops; backoff doubles from the base. */
 const STREAM_REATTACH_LIMIT = 3;
 const STREAM_REATTACH_BASE_MS = 1000;
+/** Stands in for an error when the stream ends cleanly before the turn is over. */
+const STREAM_ENDED = Symbol("stream ended");
+const STREAM_KEPT_ENDING = "event stream kept ending before the turn finished";
 
 const TRANSIENT_CODES = new Set([
   "ECONNRESET",
