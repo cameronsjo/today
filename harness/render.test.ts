@@ -277,18 +277,23 @@ test("offers push only when the build has a VAPID key", async () => {
   expect(withKey.html).toContain("pushManager.subscribe");
 });
 
-// The masthead phone-fit rules, applied to the three shapes the agent can give the date line. A string check would stay
-// green if a selector matched nothing, so each rule's selector is run against the markup and must hit exactly its targets.
+// The masthead phone-fit rules, applied to the shapes the agent can give the date line. A string check would stay
+// green if a selector matched nothing, so each rule's selector is run against markup and must hit exactly its targets.
 describe("masthead date line phone fit", () => {
+  const DATE_TEXT = "Friday · December 11, 2026";
   const SPACER = '<span id="spacer" style="flex:1 1 0;min-width:0" aria-hidden="true"></span>';
-  const DATE = '<span id="date" style="flex:0 1 auto">Friday · December 11, 2026</span>';
+  const DATE = `<span id="date" style="flex:0 1 auto">${DATE_TEXT}</span>`;
   const BTN = '<button id="btn" type="button" data-theme-toggle="true">Night</button>';
-  const SHAPES: Record<string, { markup: string; holder: string }> = {
-    "button directly in the row": { markup: SPACER + DATE + BTN, holder: "btn" },
-    "button in a wrapper": { markup: SPACER + DATE + `<span id="wrap" style="flex:1 1 0;min-width:0;text-align:right">${BTN}</span>`, holder: "wrap" },
-    "button two wrappers deep": { markup: SPACER + DATE + `<span id="wrap" style="flex:1 1 0;min-width:0"><span id="inner">${BTN}</span></span>`, holder: "wrap" },
+  const row = (inner: string) => `<div id="row" style="display:flex">${inner}</div>`;
+  // holder: the element that must not shrink (null: no holder rule may fire); row: the flex row the centering acts on.
+  const SHAPES: Record<string, { markup: string; holder: string | null; row: string }> = {
+    "button directly in the row": { markup: row(SPACER + DATE + BTN), holder: "btn", row: "row" },
+    "button in a wrapper": { markup: row(SPACER + DATE + `<span id="wrap">${BTN}</span>`), holder: "wrap", row: "row" },
+    "button two wrappers deep": { markup: row(SPACER + DATE + `<span id="wrap"><span id="inner">${BTN}</span></span>`), holder: "wrap", row: "row" },
+    "row inside a heading-free wrapper": { markup: `<div id="outer">${row(SPACER + DATE + `<span id="wrap">${BTN}</span>`)}</div>`, holder: "wrap", row: "row" },
+    "date text and button in one span": { markup: row(SPACER + `<span id="both">${DATE_TEXT}${BTN}</span>`), holder: null, row: "row" },
   };
-  const page = (rowMarkup: string) => `<div id="root"><div id="page"><div id="mast"><div id="row" style="display:flex">${rowMarkup}</div><h1>The Context</h1></div>
+  const page = (mast: string) => `<div id="root"><div id="page"><div id="mast">${mast}<h1>The Context</h1></div>
     <div data-story id="story"><div><span id="s-date">Not a date line</span><span id="s-empty" aria-hidden="true"></span><span id="s-wrap"><a href="#">link</a></span></div></div></div></div>`;
 
   // [selector, declarations] for every rule after the comment, with the @media wrapper removed.
@@ -298,28 +303,37 @@ describe("masthead date line phone fit", () => {
     .map((r) => r.trim())
     .filter(Boolean)
     .map((r) => [r.slice(0, r.lastIndexOf("{")), r.slice(r.lastIndexOf("{") + 1)] as const);
-  const ids = (document: Document, selector: string) => Array.from(document.querySelectorAll(selector)).map((e) => e.id).sort();
+  const hits = (document: Document, selector: string) => Array.from(document.querySelectorAll(selector));
   const rule = (declaration: string) => {
     const found = rules.filter(([, d]) => d.includes(declaration));
     expect(found).toHaveLength(1);
     return found[0]![0];
   };
 
-  for (const [name, { markup, holder }] of Object.entries(SHAPES)) {
-    test(`selects the row and the toggle's holder, nothing else: ${name}`, () => {
+  test("the rules do not nest :has(), which browsers reject", () => {
+    for (const [selector] of rules) expect(selector).not.toMatch(/:has\([^)]*:has\(/);
+  });
+
+  for (const [name, { markup, holder, row: rowId }] of Object.entries(SHAPES)) {
+    test(`acts on the row and the toggle's holder only: ${name}`, () => {
       const { document } = parseHTML(page(markup));
-      const row = ids(document, rule("justify-content:center"));
-      expect(row).toContain("row");
-      // Only the row, not the masthead around it or anything in a story.
-      expect(row).not.toContain("mast");
-      expect(row).not.toContain("page");
-      // Wrappers that sit on the path down to the toggle may match too; they are not flex rows, so it is a no-op.
-      expect(row.every((id) => ["row", "wrap", "inner"].includes(id))).toBe(true);
-      expect(ids(document, rule("min-width:max-content"))).toContain(holder);
-      expect(ids(document, rule("min-width:max-content"))).not.toContain("row");
-      expect(ids(document, rule("display:none"))).toEqual(["spacer"]);
-      expect(ids(document, rule("flex:1 1 100%"))).toEqual(["date"]);
-      expect(ids(document, rule("flex:0 0 auto"))).toContain(holder);
+      const ids = (declaration: string) => hits(document, rule(declaration)).map((e) => e.id).sort();
+      const holders = ids("min-width:max-content");
+      const phoneHolders = ids("flex:0 0 auto");
+      expect(holders).toEqual(holder ? [holder] : []);
+      expect(phoneHolders).toEqual(holders);
+      expect(ids("justify-content:center")).toEqual([rowId]);
+      expect(ids("display:none")).toEqual(["spacer"]);
+      expect(ids("flex:1 1 100%")).toEqual(holder ? ["date"] : []);
+      // No rule that shrinks the room around the pill may reach an element that holds the date, nor anything in a story.
+      for (const [selector] of rules) {
+        for (const el of hits(document, selector)) {
+          expect(["mast", "page", "root", "outer", "story", "s-date", "s-empty", "s-wrap"]).not.toContain(el.id);
+        }
+      }
+      for (const el of [...hits(document, rule("min-width:max-content")), ...hits(document, rule("flex:0 0 auto"))]) {
+        expect(el.textContent).not.toContain(DATE_TEXT);
+      }
     });
   }
 });

@@ -70,8 +70,19 @@ hydrateRoot(document.getElementById("root")!, React.createElement(Hydrated));
  */
 const IVORY = "--bg:#f5ead0;--raised:#eddcc0;--fg:#20203e;--fg2:#3d3424;--border:#cbb88a;--accent:#7a5a10;--steel:#2e4a5a;--purple:#5a35b0;--urgent:#8a2418;--good:#2d6644;color-scheme:light";
 const NIGHT = "--bg:#292c33;--raised:#313540;--fg:#e8e6e1;--fg2:#c5c8c6;--border:#4a4f5c;--accent:#dbbb6f;--steel:#b8cad4;--purple:#b095e0;--urgent:#e6a8a2;--good:#8fc7a0;color-scheme:dark";
-/** The masthead date line: the toggle sits 1 to 3 levels below it, and neither a heading nor a story is inside it. */
-const MAST_ROW = ":not(:has(h1,h2,h3,[data-story])):is(:has(>[data-theme-toggle]),:has(>*>[data-theme-toggle]),:has(>*>*>[data-theme-toggle]))";
+/**
+ * The masthead date line, as a flex row: [spacer], date text, and a holder for the toggle (the button itself, or a
+ * wrapper that holds nothing else, one or two levels down). The date is any text-only element. A holder only counts
+ * when a date element comes before it, so a span that holds the date text and the button together is left alone.
+ * The row is any heading-free, story-free element with two or more children that has the toggle or its holder as a
+ * direct child; its centering and spacer-hiding are harmless on any shape. No selector
+ * nests :has() (browsers reject that).
+ */
+const TOGGLE = "[data-theme-toggle]";
+const DATE = ":not(:empty):not(:has(*)):not([data-theme-toggle])";
+const HOLDER = `:is(${TOGGLE},:has(>${TOGGLE}:only-child),:has(>:only-child>${TOGGLE}:only-child))`;
+const AFTER_DATE = `${DATE}~${HOLDER}`;
+const ROW = `:not(:has(h1,h2,h3,[data-story])):not(:has(>:only-child)):is(:has(>${TOGGLE}),:has(>*>${TOGGLE}:only-child),:has(>*>:only-child>${TOGGLE}:only-child))`;
 export const THEME_CSS = `:root{${IVORY}}
 @media (prefers-color-scheme: dark){:root:not([data-theme="ivory"]){${NIGHT}}}
 :root[data-theme="night"]{${NIGHT}}
@@ -79,13 +90,13 @@ html,body{margin:0;background:var(--bg);color:var(--fg)}
 details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}
 details>summary::after{content:" +"}details[open]>summary::after{content:" \\2212"}
 [data-story][data-new]::before{content:"new";display:inline-block;margin:0 0 6px;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--bg);font:600 .68rem/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
-/* Phone fit for the masthead date line. The agent writes it as a flex row (spacer, date, wrapper around the toggle) with inline flex:1 1 0;min-width:0 on the wrappers, which lets the toggle's wrapper shrink to 0 and the pill spill past the column. Inline styles need !important. The row is any element that holds the toggle as a child, grandchild or great-grandchild and holds no heading or story (the whole masthead does). Wide screens keep the agent's layout: the toggle's holder only refuses to shrink below the pill. Phones stack: date line centered (wrapping if long), pill centered on its own row. */
-${MAST_ROW}>:is([data-theme-toggle],:has([data-theme-toggle])){min-width:max-content!important;flex-shrink:0!important}
+/* Phone fit for the masthead date line. The agent writes it as a flex row (spacer, date, wrapper around the toggle) with inline flex:1 1 0;min-width:0 on the wrappers, which lets the toggle's wrapper shrink to 0 and the pill spill past the column. Inline styles need !important. The holder rule only touches an element that holds nothing but the toggle and follows a date element; the phone rules only touch the row's own spacer, date and holder. Any other shape keeps the agent's layout. Phones stack: date line centered (wrapping if long), pill centered on its own row. */
+${AFTER_DATE}{min-width:max-content!important;flex-shrink:0!important}
 @media (max-width:640px){
-${MAST_ROW}{justify-content:center!important}
-${MAST_ROW}>[aria-hidden="true"]:empty{display:none!important}
-${MAST_ROW}>:not(:empty):not(:has(*)):not([data-theme-toggle]){flex:1 1 100%!important;min-width:0!important;text-align:center!important}
-${MAST_ROW}>:is([data-theme-toggle],:has([data-theme-toggle])){flex:0 0 auto!important;text-align:center!important}
+${ROW}{justify-content:center!important}
+${ROW}>[aria-hidden="true"]:empty{display:none!important}
+${ROW}>${DATE}{flex:1 1 100%!important;min-width:0!important;text-align:center!important}
+${AFTER_DATE}{flex:0 0 auto!important;text-align:center!important}
 }`;
 /** Runs before first paint so a saved choice doesn't flash the other edition. */
 const THEME_BOOT = `try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}`;
