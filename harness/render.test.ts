@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { parseHTML } from "linkedom";
-import { renderSite } from "./render";
+import { renderSite, THEME_CSS } from "./render";
 
 const COMPONENT = `import React from 'react';
 export default function PersonalizedHomepage() {
@@ -15,9 +15,7 @@ test("server-renders the component and bundles a self-contained hydration script
   expect(html).toContain('static.cloudflareinsights.com/beacon.min.js');
   expect(html).toContain(':root[data-theme="night"]');
   expect(html).toContain('[data-theme-toggle]');
-  // Phone fit for the masthead date line: the toggle's wrapper can't shrink below the pill, and phones stack the row.
-  expect(html).toContain('>:has([data-theme-toggle]){min-width:max-content!important;flex-shrink:0!important}');
-  expect(html).toContain('@media (max-width:640px){');
+  expect(html).toContain('min-width:max-content!important');
   expect(html).toContain('<link rel="apple-touch-icon" href="apple-touch-icon.png">');
   expect(html).toContain('<link rel="icon" href="icon.svg" type="image/svg+xml">');
   expect(html).toContain('<link rel="manifest" href="manifest.webmanifest">');
@@ -277,4 +275,51 @@ test("offers push only when the build has a VAPID key", async () => {
   const withKey = await renderSite(COMPONENT, new Date(), { vapidPublicKey: "BPub_key-1" });
   expect(withKey.html).toContain('<meta name="vapid-key" content="BPub_key-1">');
   expect(withKey.html).toContain("pushManager.subscribe");
+});
+
+// The masthead phone-fit rules, applied to the three shapes the agent can give the date line. A string check would stay
+// green if a selector matched nothing, so each rule's selector is run against the markup and must hit exactly its targets.
+describe("masthead date line phone fit", () => {
+  const SPACER = '<span id="spacer" style="flex:1 1 0;min-width:0" aria-hidden="true"></span>';
+  const DATE = '<span id="date" style="flex:0 1 auto">Friday · December 11, 2026</span>';
+  const BTN = '<button id="btn" type="button" data-theme-toggle="true">Night</button>';
+  const SHAPES: Record<string, { markup: string; holder: string }> = {
+    "button directly in the row": { markup: SPACER + DATE + BTN, holder: "btn" },
+    "button in a wrapper": { markup: SPACER + DATE + `<span id="wrap" style="flex:1 1 0;min-width:0;text-align:right">${BTN}</span>`, holder: "wrap" },
+    "button two wrappers deep": { markup: SPACER + DATE + `<span id="wrap" style="flex:1 1 0;min-width:0"><span id="inner">${BTN}</span></span>`, holder: "wrap" },
+  };
+  const page = (rowMarkup: string) => `<div id="root"><div id="page"><div id="mast"><div id="row" style="display:flex">${rowMarkup}</div><h1>The Context</h1></div>
+    <div data-story id="story"><div><span id="s-date">Not a date line</span><span id="s-empty" aria-hidden="true"></span><span id="s-wrap"><a href="#">link</a></span></div></div></div></div>`;
+
+  // [selector, declarations] for every rule after the comment, with the @media wrapper removed.
+  const rules = THEME_CSS.slice(THEME_CSS.indexOf("*/", THEME_CSS.indexOf("Phone fit")) + 2)
+    .replace(/@media[^{]*\{/, "")
+    .split(/\}\s*/)
+    .map((r) => r.trim())
+    .filter(Boolean)
+    .map((r) => [r.slice(0, r.lastIndexOf("{")), r.slice(r.lastIndexOf("{") + 1)] as const);
+  const ids = (document: Document, selector: string) => [...document.querySelectorAll(selector)].map((e) => e.id).sort();
+  const rule = (declaration: string) => {
+    const found = rules.filter(([, d]) => d.includes(declaration));
+    expect(found).toHaveLength(1);
+    return found[0]![0];
+  };
+
+  for (const [name, { markup, holder }] of Object.entries(SHAPES)) {
+    test(`selects the row and the toggle's holder, nothing else: ${name}`, () => {
+      const { document } = parseHTML(page(markup));
+      const row = ids(document, rule("justify-content:center"));
+      expect(row).toContain("row");
+      // Only the row, not the masthead around it or anything in a story.
+      expect(row).not.toContain("mast");
+      expect(row).not.toContain("page");
+      // Wrappers that sit on the path down to the toggle may match too; they are not flex rows, so it is a no-op.
+      expect(row.every((id) => ["row", "wrap", "inner"].includes(id))).toBe(true);
+      expect(ids(document, rule("min-width:max-content"))).toContain(holder);
+      expect(ids(document, rule("min-width:max-content"))).not.toContain("row");
+      expect(ids(document, rule("display:none"))).toEqual(["spacer"]);
+      expect(ids(document, rule("flex:1 1 100%"))).toEqual(["date"]);
+      expect(ids(document, rule("flex:0 0 auto"))).toContain(holder);
+    });
+  }
 });
