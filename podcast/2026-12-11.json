@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-11",
+  "file": "2026-12-11.mp3",
+  "title": "The Context · Friday, December 11",
+  "durationSeconds": 381.19,
+  "publishedAt": "2026-12-11T21:25:17.952Z",
+  "stories": [
+    {
+      "headline": "Critical orjson flaws have no patch, and vLLM, DSPy and Streamlit depend on it",
+      "link": "https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/",
+      "summary": "Trail of Bits and OpenAI independently found code-execution and cache-poisoning bugs in the Python JSON library, and the maintainer never answered."
+    },
+    {
+      "headline": "Apache httpd 2.4.72 fixes a critical mod_http2 heap bug, but only if you have HTTP/2 and reverse-DNS rules",
+      "link": "https://thehackernews.com/2026/12/apache-patches-critical-http2-flaw-that.html",
+      "summary": "CVE-2026-137827 can crash a child process and possibly run code, and it only bites when HTTP/2 is on and the server does reverse DNS lookups, as with “Require host” or “HostnameLookups On”."
+    },
+    {
+      "headline": "GitHub says attackers took about 4,300 internal repositories in its May incident",
+      "link": "https://www.bleepingcomputer.com/news/security/github-says-hackers-breached-4-300-internal-repos-in-may-incident/",
+      "summary": "An update published Thursday puts the number of internal repositories breached in the May 2026 incident at approximately 4,300."
+    },
+    {
+      "headline": "Agents running in Claude Code picked quantum-vulnerable crypto in 67% of encryption tests",
+      "link": "https://www.ox.security/blog/ai-coding-agents-choose-quantum-vulnerable-cryptography-in-67-of-encryption-tests",
+      "summary": "OX Security ran 120 tasks through Claude Code across four models."
+    },
+    {
+      "headline": "Mozilla found 146 Firefox bugs in three weeks with GPT-6 Cyber, 17 of them high-severity",
+      "link": "https://openai.com/business/customer-stories/mozilla-firefox-security",
+      "summary": "The useful part is the pipeline, not the count: two agents gate each finding on a crashing test case before a human engineer reviews the patch."
+    },
+    {
+      "headline": "GPT-6.3 Astra lands, and its launch table is a head-to-head with Claude and Gemini",
+      "link": "https://openai.com/index/introducing-gpt-6-3-astra",
+      "summary": "OpenAI’s new flagship ships in ChatGPT, Codex and the API as gpt-6.3-astra, understands audio and video natively, and adds a “persistent mode” for runs that last hours."
+    },
+    {
+      "headline": "Gemini API changelog: Lyria RealTime dies Dec 15, and Gemini 4 cache writes cost more from Jan 12",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog",
+      "summary": "Two dated breakages and one repricing."
+    },
+    {
+      "headline": "Anthropic merged 7x as many changes with a revert rate down two-thirds; here is how it decides who reviews what",
+      "link": "https://x.com/ClaudeDevs/status/2130803209757458886",
+      "summary": "From June to October, merged changes across Claude Code and the apps rose 7x while reverts fell by two-thirds."
+    },
+    {
+      "headline": "Pocket ID v3 is out: a redesigned UI, device sessions, a built-in MCP server and a Terraform provider",
+      "link": "https://pocket-id.org/blog/pocket-id-v3",
+      "summary": "The self-hosted passkey OIDC provider got a ground-up redesign plus the features that matter to a homelab: see and kill sessions per device, an MCP server for your assistant, and official Terraform/OpenTofu support."
+    },
+    {
+      "headline": "The TRACE Act is aimed at Chinese hackers but would hit cheap open-weight models",
+      "link": "https://thenewstack.io/trace-act-chinese-open-weight/",
+      "summary": "A new bill in Congress would make anyone downloading some open-weight LLMs provide their name, per The New Stack."
+    },
+    {
+      "headline": "Claude Code 2.1.346: sandbox tightening, redacted MCP secrets, and an exit-code change to check",
+      "link": "https://github.com/anthropics/claude-code/releases/tag/v2.1.346",
+      "summary": "A big fix list, but the changes that can bite are behavioural: the sandbox now keeps Claude Code’s own program read-only, auto mode checks edits to your hook scripts, and failed turns show as errors in OpenTelemetry."
+    },
+    {
+      "headline": "Gemini CLI 0.73.0 is a hardening release: shell-wrapper policy checks, MCP OAuth origins, extension consent",
+      "link": "https://github.com/google-gemini/gemini-cli/releases/tag/v0.73.0",
+      "summary": "Stable 0.73.0 (Dec 8) tightens how the agent’s shell guardrails and MCP sign-in behave, and the Dec 11 nightly (0.75.0) goes further on Git policy checks."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-11.mp3",
+  "bytes": 3050157
+}

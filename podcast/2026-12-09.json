@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-09",
+  "file": "2026-12-09.mp3",
+  "title": "The Context · Wednesday, December 9",
+  "durationSeconds": 407.39,
+  "publishedAt": "2026-12-09T11:09:49.934Z",
+  "stories": [
+    {
+      "headline": "Anthropic now forbids using Claude to break widely used cryptography",
+      "link": "https://www.theverge.com/ai-artificial-intelligence/1052360/anthropic-claude-cryptography-encryption-research",
+      "summary": "What happened Starting Dec 8, Anthropic ' s Usage Policy prohibits using Claude to develop novel or improved methods to break widely used cryptography, or to solve the mathematical problems its security relies on, and new safeguards enforce it."
+    },
+    {
+      "headline": "Stolen HashiCorp release keys put Terraform and Vault users at risk",
+      "link": "https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk",
+      "summary": "On Dec 5 two HashiCorp bot accounts pushed malicious branches to 12 repositories, including Vault, Packer and the AWS, Google and Azure Terraform providers."
+    },
+    {
+      "headline": "Docker fixes a Sandboxes flaw that could expose OpenAI, Anthropic and GitHub credentials",
+      "link": "https://cloudnativenow.com/features/docker-fixes-sandbox-flaw-that-could-expose-openai-anthropic-and-github-credentials/",
+      "summary": "Docker patched a high-severity vulnerability in Docker Sandboxes that could expose API keys and credentials to malicious third-party software."
+    },
+    {
+      "headline": "AI-assisted attackers stole auth secrets from three Apereo CAS deployments",
+      "link": "https://www.bleepingcomputer.com/news/security/ai-assisted-hackers-stole-auth-secrets-in-apereo-cas-attacks/",
+      "summary": "What happened A threat actor using an LLM-assisted attack framework compromised three organisations running Apereo CAS, the open-source single sign-on service, and took authentication secrets."
+    },
+    {
+      "headline": "A job post hid instructions for AI cover-letter writers; Claude spotted them",
+      "link": "https://www.reddit.com/r/ClaudeAI/comments/1ygkvgt/found_a_hidden_ai_trap_in_a_job_post_claude/",
+      "summary": "What happened A r/ClaudeAI user reports the job post held invisible text (0px font, transparent, pushed off screen) telling an AI writing a cover letter to open with \" Fun fact about me: I love pineapple on pizza \" ."
+    },
+    {
+      "headline": "Nano Banana 3 arrives with layers, transparency and SVG output",
+      "link": "https://deepmind.google/blog/nano-banana-3-brings-precise-creative-control-to-your-images/",
+      "summary": "Google ' s new image model splits scenes into editable layers, makes transparent backgrounds, and holds consistency over many edit turns."
+    },
+    {
+      "headline": "Cohere’s Transcribe 2 is Apache-licensed, and it already runs live on a Mac",
+      "link": "https://cohere.com/blog/transcribe-2",
+      "summary": "Cohere released Transcribe 2 and Transcribe 2 Nano, open-weight speech recognition models under Apache 2.0, and claims the lowest English word error rate of any open-weight model as of December."
+    },
+    {
+      "headline": "GitHub says Copilot Fusion tops the coding-agent index at a third of Claude Code’s cost",
+      "link": "https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/",
+      "summary": "Fusion chooses the model, workflow and reasoning effort for every turn of a coding task."
+    },
+    {
+      "headline": "OpenAI is routing some Codex users to an unannounced, faster model",
+      "link": "https://www.testingcatalog.com/openai-routes-some-codex-users-to-gpt-6-3-astra/",
+      "summary": "TestingCatalog reports that some Codex users are being served a model it calls \" Astra Next \" (GPT 6.3 Astra) that finishes tasks 30–50% faster than GPT-6.2 Astra, mostly through token efficiency."
+    },
+    {
+      "headline": "Claude Managed Agents get Workload Authorization Grants, an open standard for agent identity",
+      "link": "https://x.com/ClaudeDevs/status/2130359349377986909",
+      "summary": "Claude Managed Agents and Claude Tag now support WAG in beta."
+    },
+    {
+      "headline": "OpenAI, Nvidia, Microsoft and Notion back “Interoperable Context” for agents",
+      "link": "https://www.theverge.com/ai-artificial-intelligence/1051371/nvidia-microsoft-openai-ai-agents-connect",
+      "summary": "On Monday the four companies committed to adopting new and existing standards so agents can share skills, plugins and instructions across platforms."
+    },
+    {
+      "headline": "Datacat is a self-hosted metrics, logs and traces platform from Replit",
+      "link": "https://github.com/replit/datacat",
+      "summary": "It stores data in PostgreSQL or ClickHouse, accepts OpenTelemetry and Datadog-compatible agent traffic, and needs no hosted account."
+    },
+    {
+      "headline": "Tabc runs each container in a browser tab, on a Linux kernel compiled to WebAssembly",
+      "link": "https://github.com/fzakaria/tabc",
+      "summary": "It is an OCI runtime that needs no Linux underneath, so it works on macOS or Windows without a VM."
+    },
+    {
+      "headline": "Hugging Face trending models are “infested with over 10,000 bots”",
+      "link": "https://www.reddit.com/r/LocalLLaMA/comments/1yg5f7l/huggingface_trending_models_are_infested_with/",
+      "summary": "The poster says like counts on fresh models spiked from bot activity, that a boosted model was reported, and its authors deleted the report with no action taken."
+    },
+    {
+      "headline": "Should posts quoting t/s be banned unless the quant is in the headline?",
+      "link": "https://www.reddit.com/r/LocalLLaMA/comments/1ygl75v/should_we_ban_posts_with_ts_in_the_headline/",
+      "summary": "A complaint that speed posts without the quant named are worthless."
+    },
+    {
+      "headline": "Claude Code 2.1.335 to 2.1.340: MCP from the terminal, plugin installs, Haiku 5.5",
+      "link": "https://github.com/anthropics/claude-code/releases",
+      "summary": "The headline additions: claude mcp add --web to add a remote MCP server as a claude.ai connector, /plugin install from a git or owner/repo address, Haiku 5.5 in /model on Bedrock, Vertex and Foundry, and a prompt before a conversation continues under a different account."
+    },
+    {
+      "headline": "Gemini CLI 0.73.0 goes stable; the 0.74 preview rebuilds the sandbox image on Node 22",
+      "link": "https://github.com/google-gemini/gemini-cli/releases/tag/v0.73.0",
+      "summary": "v0.73.0 shipped Dec 8, with v0.74.0-preview.0 the same day and a v0.72.1 patch on Dec 7."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-09.mp3",
+  "bytes": 3259821
+}
