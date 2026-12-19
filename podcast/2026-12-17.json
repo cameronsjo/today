@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-17",
+  "file": "2026-12-17.mp3",
+  "title": "The Context · Thursday, December 17",
+  "durationSeconds": 365.49,
+  "publishedAt": "2026-12-17T11:09:03.727Z",
+  "stories": [
+    {
+      "headline": "An AI agent that logs in as you is indistinguishable from you — Tailscale on Meta’s Muse",
+      "link": "https://tailscale.com/blog/ai-agents-tailscale-identity-tags-policy",
+      "summary": "That gives it unrestricted access to the network, and its actions are indistinguishable from the user’s in audit logs."
+    },
+    {
+      "headline": "orjson has unpatched critical vulnerabilities, and the maintainer will not ship a fix",
+      "link": "https://simonwillison.net/2026/Dec/11/unpatched-critical-vulnerabilities-in-orjson/",
+      "summary": "Trail of Bits found critical flaws in the orjson JSON library and could not get the maintainer to release a patched version."
+    },
+    {
+      "headline": "Linux privilege escalation on every kernel from v4.20",
+      "link": "https://seclists.org/oss-sec/2026/q4/1214",
+      "summary": "An oss-security post, trending on Hacker News, claims a local privilege escalation across every kernel since v4.20."
+    },
+    {
+      "headline": "DOJ and Allstate both blame “AI-driven” cyberattacks; the DOJ hit used the NemesIIS flaw",
+      "link": "https://www.bleepingcomputer.com/news/security/us-justice-department-confirms-cyberattack-amid-ai-hacking-wave/",
+      "summary": "What happened BleepingComputer says the DOJ is investigating a breach of its emergency communications system in an AI-powered attack exploiting the critical NemesIIS vulnerability."
+    },
+    {
+      "headline": "OpenAI: AI may make “too hard to exploit” bugs reliably exploitable, shown on an NGINX HTTP/2 flaw",
+      "link": "https://openai.com/index/dynamic-weird-machine-programming",
+      "summary": "What happened OpenAI used GPT-6 Cyber and dynamic weird machine programming to assess an NGINX HTTP/2 vulnerability."
+    },
+    {
+      "headline": "A new kind of attack targets coding agents through their configuration files",
+      "link": "https://techcrunch.com/2026/12/15/a-new-kind-of-cyberattack-is-targeting-coding-agents/",
+      "summary": "What happened TechCrunch reports a virus that works by altering a target’s configuration files, which are read every time an AI agent begins a session."
+    },
+    {
+      "headline": "Gemini Titanium: Google’s first dedicated frontier cyber model, handed to defenders first",
+      "link": "https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/",
+      "summary": "DeepMind reports state-of-the-art results on CWE-Bench v2 (patching code) and WebExploitBench v1.2 (penetration testing)."
+    },
+    {
+      "headline": "GPT-6.3 Astra posts a Terminal-Bench win at a tenth of Claude Fable’s cost per task",
+      "link": "https://simonwillison.net/2026/Dec/11/gpt-63-astra/",
+      "summary": "On OpenAI’s own numbers, GPT-6.3 Astra beats Gemini 4 Neon and Claude Fable 5.2 on Terminal-Bench 4.1 at one-tenth of Fable’s cost per task."
+    },
+    {
+      "headline": "Gemini API changelog: gemini-4-argon now reroutes, Lyria RealTime is gone, caching prices change January 12",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog",
+      "summary": "Since 12-15 existing-project calls to gemini-4-argon automatically run on gemini-4-carbon, which can burn more thinking tokens."
+    },
+    {
+      "headline": "The Gemini agent goes free, the Mac app gets free computer use, Windows gets Alt+G",
+      "link": "https://x.com/GeminiApp/status/2133306860241571960",
+      "summary": "You are on macOS: Gemini’s computer use is now free there, working in a background window with a live preview."
+    },
+    {
+      "headline": "Huawei AR180 firmware silently drops IPv6 forwarding over WLAN",
+      "link": "https://www.reddit.com/r/homelab/comments/1yms1p0/psa_latest_firmware_for_huawei_ar180_silently/",
+      "summary": "The poster used an AR180 Pro as an access point with its DHCP server disabled, since it only switched IPv6 and did not route it."
+    },
+    {
+      "headline": "A homelab as a dial-up ISP for old mobile phones",
+      "link": "https://www.reddit.com/r/homelab/comments/1ymm0x2/my_homelab_is_now_a_dialup_isp_for_old_mobile/",
+      "summary": "Phones from before GPRS only speak circuit-switched data (CSD), which most UK networks killed years ago."
+    },
+    {
+      "headline": "Most companies don’t need Kubernetes",
+      "link": "https://www.reddit.com/r/devops/comments/1ym8ish/most_companies_dont_need_kubernetes/",
+      "summary": "The argument: most firms run a handful of services, and a couple of servers with docker compose handle that."
+    },
+    {
+      "headline": "Retries at five layers turned one request into 243 calls",
+      "link": "https://www.reddit.com/r/devops/comments/1ymgea6/retries_at_5_layers_turned_1_request_into_243/",
+      "summary": "Three attempts with backoff at each of five layers looks sensible until the database fails and the retries multiply."
+    },
+    {
+      "headline": "Claude Code 2.1.345 to 2.1.351: MCP server events land in opt-in beta",
+      "link": "https://github.com/anthropics/claude-code/releases",
+      "summary": "Seven releases in a week."
+    },
+    {
+      "headline": "Gemini CLI 0.74.0 is stable; the nightlies are mostly prompt-injection and shell-safety hardening",
+      "link": "https://github.com/google-gemini/gemini-cli/releases",
+      "summary": "v0.74.0 shipped 12-15 with a Docker image on a clean multi-stage Node 22 runtime."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-17.mp3",
+  "bytes": 2924589
+}

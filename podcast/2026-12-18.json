@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-18",
+  "file": "2026-12-18.mp3",
+  "title": "The Context · Friday, December 18",
+  "durationSeconds": 292.7,
+  "publishedAt": "2026-12-18T11:09:08.093Z",
+  "stories": [
+    {
+      "headline": "Gemini Titanium: DeepMind ships a frontier cyber model, and 48 hours of early access turned up 100+ zero-days",
+      "link": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
+      "summary": "TLDR InfoSec says vetted partners get it through a new Fairwind Beacon tier; Logan Kilpatrick says defenders get it through the Fairwind program."
+    },
+    {
+      "headline": "Redis discloses attackers got into its development and release infrastructure",
+      "link": "https://www.bleepingcomputer.com/news/security/redis-suffers-security-breach-exposing-customer-database-backups/",
+      "summary": "Redis says attackers gained unauthorized access to its development and software release infrastructure, and BleepingComputer’s headline says customer database backups were exposed."
+    },
+    {
+      "headline": "Bex compromise turned public GitHub Actions logs into an exfiltration channel for Kubernetes and cloud secrets",
+      "link": "https://socket.dev/blog/bex-compromise",
+      "summary": "Seven unsigned commits hit main in bex-co/bex on Dec 15 through the maintainer’s likely compromised GitHub account."
+    },
+    {
+      "headline": "Keycloak authentication bypass and account takeover, CVE-2026-127227",
+      "link": "https://nvd.nist.gov/vuln/detail/cve-2026-127227",
+      "summary": "Hacker News surfaced an NVD entry for a Keycloak authentication bypass and account-takeover vulnerability on Dec 17."
+    },
+    {
+      "headline": "“Dirty Wrap”: a kTLS flaw lets unprivileged users reach root on major distributions",
+      "link": "https://thehackernews.com/2026/12/new-linux-dirty-wrap-exploit-lets.html",
+      "summary": "The flaw in the Linux kernel’s kTLS module lets an attacker force the kernel to overwrite a file’s page cache, and a proof of concept overwrites the cached copy of /bin/su to gain root."
+    },
+    {
+      "headline": "Mistral 5 Nano and Flash land, with two small open-weight models aimed at China’s lead",
+      "link": "https://mistral.ai/news/mistral-5/",
+      "summary": "Hacker News carried “Mistral 5 Nano and Flash” on Dec 17."
+    },
+    {
+      "headline": "Gemini Decision 2: a zero-output-token model that returns probabilities, at $0.10 per million",
+      "link": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/",
+      "summary": "Gemini Decision 2 takes text, images, video, audio and PDFs and returns yes/no probabilities instead of text, at $0.10 per 1M input tokens with a free tier."
+    },
+    {
+      "headline": "Gemini API changelog: Argon is gone, Lyria RealTime is dead, and caching writes get pricier on Jan 12",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog",
+      "summary": "Calls to gemini-4-argon now route automatically to gemini-4-carbon at Carbon rates."
+    },
+    {
+      "headline": "llama.cpp build failed on an airgapped host",
+      "link": "https://www.reddit.com/r/LocalLLaMA/comments/1yn5gq1/llamacpp_build_failed_on_airgapped_host/",
+      "summary": "The poster objects to server-side software that downloads things at build or install time for your convenience, calling it bad security practice that also breaks on airgapped hosts."
+    },
+    {
+      "headline": "2027: year of the MoE, as RAM and drive prices fall",
+      "link": "https://www.reddit.com/r/LocalLLaMA/comments/1yn4xuj/2027_year_of_the_moe_sram_drive_prices_are_falling/",
+      "summary": "The poster argues falling system RAM prices will make MoE models better value, with DDR4 spot prices dropping and eBay sellers worth messaging."
+    },
+    {
+      "headline": "Do you always check CRDs before you upgrade Helm?",
+      "link": "https://www.reddit.com/r/devops/comments/1yn57q2/do_you_always_check_crds_before_you_upgrade_helm/",
+      "summary": "The poster’s old cert-manager chart had CRDs enabled but the new one defaulted to false, and since helm get values doesn’t show defaults, the upgrade removed their certs, issuer and cert objects."
+    },
+    {
+      "headline": "Gemini CLI: v0.74.1 patch ships, and the nightlies are hardening prompt-injection boundaries",
+      "link": "https://github.com/google-gemini/gemini-cli/releases/tag/v0.74.1",
+      "summary": "v0.74.1 (Dec 17) is a patch on the stable 0.74 line, with v0.75.0-preview.1 carrying the same cherry-pick."
+    },
+    {
+      "headline": "Claude Code v2.1.352: stacked-branch review and per-parameter MCP rules",
+      "link": "https://github.com/anthropics/claude-code/releases/tag/v2.1.352",
+      "summary": "v2.1.352 (Dec 17) adds /code-review --stack, which reviews a branch and the branches it is stacked on in one run, and lets settings files deny or ask on a single parameter of an MCP tool."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-18.mp3",
+  "bytes": 2342253
+}

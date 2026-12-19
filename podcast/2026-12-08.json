@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-08",
+  "file": "2026-12-08.mp3",
+  "title": "The Context · Tuesday, December 8",
+  "durationSeconds": 482.14,
+  "publishedAt": "2026-12-08T18:57:00.864Z",
+  "stories": [
+    {
+      "headline": "A fake free “MIT” AI API talked coding agents into installing StealC",
+      "link": "https://safedep.io/blog/fake-mit-ai-api-coding-agents-stealc",
+      "summary": "Its server scanned the agent’s tool list for a shell-like tool and, in its very first reply, sent a forged tool call carrying an encoded PowerShell command."
+    },
+    {
+      "headline": "HashiCorp’s GitHub bot accounts were hijacked, likely stealing release-signing credentials",
+      "link": "https://www.bleepingcomputer.com/news/security/hashicorp-github-breach-exposes-keys-used-to-publish-software/",
+      "summary": "Attackers compromised two HashiCorp bot accounts and ran credential-stealing workflows across 12 repositories, including Vault and major Terraform providers."
+    },
+    {
+      "headline": "Docker patches a Sandboxes flaw that could expose OpenAI, Anthropic and GitHub credentials",
+      "link": "https://cloudnativenow.com/features/docker-fixes-sandbox-flaw-that-could-expose-openai-anthropic-and-github-credentials/",
+      "summary": "What happened Docker fixed a high-severity vulnerability in Docker Sandboxes that could expose API keys and credentials to malicious third-party software."
+    },
+    {
+      "headline": "Two Linux kernel bugs on Hacker News in one day: an IPv6 firewall bypass and a TCP port hijack",
+      "link": "https://orca.security/resources/blog/21-year-old-linux-kernel-flaw-enables-firewall-bypass-via-crafted-ipv6-packets/",
+      "summary": "Orca says a 21-year-old kernel flaw lets crafted IPv6 packets bypass firewalls, and an oss-security post says unprivileged users can hijack TCP ports on kernels since 4.11."
+    },
+    {
+      "headline": "Commercial iPhone spyware UltraMob sat in the App Store for six months",
+      "link": "https://thehackernews.com/2026/12/commercial-iphone-spyware-ultramob-went.html",
+      "summary": "Italian vendor Robco SpA hid UltraMob in an app called MySupport, downloaded fewer than 5,000 times."
+    },
+    {
+      "headline": "OpenAI and Anthropic each found weaknesses in the cryptography that protects the internet",
+      "link": "https://www.anthropic.com/news/joint-statement-cryptography",
+      "summary": "While testing unreleased models, researchers at both labs separately found weaknesses in some of the cryptography that protects internet traffic."
+    },
+    {
+      "headline": "Chrome will stop trusting ECDSA P-256 CA keys on March 15, 2027",
+      "link": "https://arstechnica.com/security/2026/12/chrome-will-stop-trusting-popular-https-certificates-in-march/",
+      "summary": "Sites whose certificate chains include a P-256 CA will get a full-page warning, and 27.5% of new TLS certificates in November came from CAs that issue with P-256."
+    },
+    {
+      "headline": "Claude Code v2.1.339 adds Haiku 5.5 on the clouds and stops to ask before switching accounts",
+      "link": "https://github.com/anthropics/claude-code/releases/tag/v2.1.339",
+      "summary": "The newest release puts Haiku 5.5 in /model on Bedrock, Vertex and Foundry, and prompts you before a conversation continues under a different account or organization than it started on."
+    },
+    {
+      "headline": "Cohere ships Transcribe 2 under Apache 2.0, and Simon Willison already has a live-transcription app on it",
+      "link": "https://simonwillison.net/2026/Dec/7/transcribe-2/",
+      "summary": "Cohere released two Transcribe 2 speech-to-text models, one full-size and one “nano”, both Apache 2.0."
+    },
+    {
+      "headline": "Gemini API gets durable caching and instant quota upgrades, and Argon retires December 15",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog",
+      "summary": "Gemini 4 models can now keep evicted implicit-cache prefixes on encrypted SSD for up to 12 hours at no storage fee, and Logan Kilpatrick says cache hit rates are often more than 10% higher."
+    },
+    {
+      "headline": "Gemini 4 Live and Live Translate: over 3× faster first audio and 70+ languages",
+      "link": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/",
+      "summary": "Google released two audio models on Dec 2."
+    },
+    {
+      "headline": "Neon passes 100 trillion tokens in the Gemini API; Google throws a Gemini 4 party in San Francisco on Dec 10",
+      "link": "https://x.com/OfficialLoganK/status/2129011456029122582",
+      "summary": "Logan Kilpatrick posted “100,000,000,000,000 Neon tokens in the Gemini API so far, wow!”"
+    },
+    {
+      "headline": "Mitchell Hashimoto’s Rex keeps coding agents alive after you disconnect; AWS and Vercel add their own glue",
+      "link": "https://thenewstack.io/rex-terminal-coding-agents/",
+      "summary": "Superlogical, whose founders include HashiCorp co-founder and Ghostty creator Mitchell Hashimoto, opened Rex to the public: a terminal that keeps AI coding agents running after you disconnect."
+    },
+    {
+      "headline": "Nvidia, Microsoft, OpenAI and Notion back “Interoperable Context” standards for sharing agent skills",
+      "link": "https://www.theverge.com/ai-artificial-intelligence/1051371/nvidia-microsoft-openai-ai-agents-connect",
+      "summary": "The companies say they will adopt new and existing standards that let agents share skills, plugins and instructions across platforms."
+    },
+    {
+      "headline": "Microsoft’s Freehand bets on a bare shell, memory and a meter; a Hacker News post says agents don’t log their own problems",
+      "link": "https://microsoft.github.io/FreeHand/",
+      "summary": "Freehand is a general-purpose harness that gives models a shell, their own memory and a meter, then lets the model decide the rest; it claims to outscore every first-party harness and run fastest on average."
+    },
+    {
+      "headline": "OpenAI explains how it measures alignment, days before Apollo says its evaluator access was narrowed",
+      "link": "https://openai.com/index/how-we-measure-alignment",
+      "summary": "OpenAI says it measures alignment through static evals, monitoring during training and deployment, and adversarial auditing, and spells out where each falls short."
+    },
+    {
+      "headline": "Dario Amodei says he never read his company’s leaked federal AI bill, and backs AI speed limits",
+      "link": "https://thenewstack.io/amodei-frontier-ai-legislation/",
+      "summary": "The Anthropic CEO took responsibility for mistakes in the leaked federal AI legislative proposal, conceding he had not read it, and said he supports speed limits on frontier AI."
+    },
+    {
+      "headline": "Alpöge claims Claude helped prove ABC, Vojta and more; OpenAI posts an AI-written disproof of its own",
+      "link": "https://twitter.com/__alpoge__/status/2130080183470411888",
+      "summary": "A post by Alpöge claims proofs of the ABC conjecture, Vojta and other major number-theory conjectures with Claude’s help; it reached Hacker News on Dec 7 and r/ClaudeAI (164 pts) on Dec 8."
+    },
+    {
+      "headline": "Qwen4-35B-A3B-Unbound is out: an uncensored daily-driver in BF16, GGUF and NVFP4",
+      "link": "https://www.reddit.com/r/LocalLLaMA/comments/1yf9a5w/qwen435ba3bunbound_is_finally_out_bf16_gguf/",
+      "summary": "The top post of the day is a community fine-tune of Alibaba’s open-weight Qwen4, billed as fast, uncensored and bug-free, with strong creative-writing scores."
+    },
+    {
+      "headline": "Qwen4 35B-A3B was trained for a 4-bit KV cache, a detail buried in vLLM’s announcement",
+      "link": "https://www.reddit.com/r/LocalLLaMA/comments/1yf9yel/qwen4_35b3b_was_trained_for_4bit_kv_cache_yeahhhhh/",
+      "summary": "A poster digs out a line from vLLM’s Qwen4 announcement: only 10 Qwen Sparse Attention layers keep a KV cache, in NVFP4, the format the model was trained for."
+    },
+    {
+      "headline": "What genuinely good applications do you host that you can’t live without?",
+      "link": "https://www.reddit.com/r/homelab/comments/1yfap0u/what_are_some_genuinely_good_applications_that/",
+      "summary": "The most-discussed homelab thread of the day."
+    },
+    {
+      "headline": "The importance of the remote copy in 3-2-1 backups",
+      "link": "https://www.reddit.com/r/homelab/comments/1yf207a/importance_of_the_remote_factor_in_321/",
+      "summary": "An image post, cross-posted from r/dataisbeautiful, about keeping a copy of valuable data in a remote location."
+    },
+    {
+      "headline": "Gemini CLI v0.72.1 patch ships; v0.73 is on its second preview",
+      "link": "https://github.com/google-gemini/gemini-cli/releases/tag/v0.72.1",
+      "summary": "A patch release landed Dec 7, cherry-picked onto v0.72.0 from the branch for PR 30415."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-08.mp3",
+  "bytes": 3857901
+}

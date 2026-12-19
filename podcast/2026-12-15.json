@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-15",
+  "file": "2026-12-15.mp3",
+  "title": "The Context · Tuesday, December 15",
+  "durationSeconds": 344.45,
+  "publishedAt": "2026-12-15T11:09:03.370Z",
+  "stories": [
+    {
+      "headline": "A Vite dev-server backdoor is going after your Claude Code, Codex and Gemini logins first",
+      "link": "https://www.lupovis.io/blog/vite-sw-rpc-backdoor-claude-codex-antigravity",
+      "summary": "It hides a /_sw_rpc endpoint inside the running dev server and its payload reads the Claude Code login (including the macOS Keychain copy), Codex tokens, and Google OAuth tokens held by Antigravity and the Gemini CLI before it looks at anything else."
+    },
+    {
+      "headline": "orjson has unpatched critical vulnerabilities, and its maintainer has not shipped a fix",
+      "link": "https://simonwillison.net/2026/Dec/11/unpatched-critical-vulnerabilities-in-orjson/",
+      "summary": "Trail of Bits found critical bugs in the JSON library orjson and could not get the maintainer to release a patch."
+    },
+    {
+      "headline": "A critical flaw in Python’s fastcore is still unpatched five months after disclosure",
+      "link": "https://www.bleepingcomputer.com/news/security/critical-python-fastcore-flaw-unpatched-5-months-after-disclosure/",
+      "summary": "A critical vulnerability in the widely used fastcore library remains unpatched months after it was disclosed to the maintainer, and proof-of-concept exploit code is available."
+    },
+    {
+      "headline": "GitHub Actions now blocks pull_request_target by default in affected public repos",
+      "link": "https://blog.github.com/changelog/2026-12-02-github-actions-will-block-pull-request-target-by-default-in-affected-public-repo/",
+      "summary": "Enforcement began December 2 for public repositories on Free, Team and Enterprise Cloud; private and internal repos are not affected."
+    },
+    {
+      "headline": "Google ships a Gemini agent that lives in one continuous chat",
+      "link": "https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/",
+      "summary": "Gemini’s new Agent tab folds quick questions, long plans and background errands into a single thread across Android, iOS, web, macOS and Windows, with proactive pings from your inbox and calendar."
+    },
+    {
+      "headline": "OpenAI’s Skydive lets ChatGPT see and drive your Mac in real time",
+      "link": "https://openai.com/index/meet-skydive",
+      "summary": "Skydive is an upgrade to the ChatGPT macOS app that clicks through apps for you from typed or voice instructions, which OpenAI says takes a fraction of the time a human would."
+    },
+    {
+      "headline": "GPT-6.3 Astra undercuts Claude on cost per task, by OpenAI’s own numbers",
+      "link": "https://openai.com/index/introducing-gpt-6-3-astra",
+      "summary": "OpenAI’s new flagship scores 67.3% on Terminal-Bench 4.1 against 65.8% for Claude Fable 5.2, at $4.40 a task versus $49.98."
+    },
+    {
+      "headline": "DeepSeek V4.1 Flash 1214 beats GPT-6.2 Sol and Claude Opus 5.5 on a coding benchmark",
+      "link": "https://thenewstack.io/deepseek-flash-parallel-calls/",
+      "summary": "DeepSeek’s cheapest model reportedly outscores GPT-6.2 Sol and Claude Opus 5.5 on a coding benchmark, and developers running coding agents through its API get the upgrade today without changing a line."
+    },
+    {
+      "headline": "/eval-builder turns your past pull requests into a code-review eval",
+      "link": "https://x.com/ClaudeDevs/status/2132635379463537078",
+      "summary": "The account says /eval-builder in Claude Code replays /code-review on PRs with known bugs and shows which it caught and missed."
+    },
+    {
+      "headline": "Cloudflare pulls its 1.1.1.1 resolver from Belgium on January 2",
+      "link": "https://www.bleepingcomputer.com/news/security/cloudflare-to-stop-its-1111-dns-service-in-belgium-on-january-2/",
+      "summary": "A court order to block copyright-infringing sites makes Cloudflare withdraw its public DNS resolver from Belgium on January 2, 2027."
+    },
+    {
+      "headline": "Lyria RealTime shuts down today; Gemini 4 cache writes get pricier on January 12",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog",
+      "summary": "lyria-realtime-exp and the whole Live Music API retire on December 15, with no drop-in real-time replacement."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-15.mp3",
+  "bytes": 2756397
+}

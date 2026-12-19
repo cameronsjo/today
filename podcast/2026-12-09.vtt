@@ -1,0 +1,217 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.400
+<v Ada>Good morning, and welcome to The Context. It's Wednesday, December 9th.
+
+2
+00:00:04.480 --> 00:00:11.220
+<v Ada>Today's deep dive: Anthropic has fenced off a whole area of research, because its own models got that good at it.
+
+3
+00:00:11.680 --> 00:00:17.200
+<v Ben>Claude can no longer be used to break cryptography. That's a sentence I did not expect to say this morning.
+
+4
+00:00:17.780 --> 00:00:31.240
+<v Ada>Starting December 8th, Anthropic's usage policy prohibits using Claude to develop new or improved ways to break widely used cryptography, or to solve the math problems its security relies on. New safeguards enforce it.
+
+5
+00:00:31.820 --> 00:00:43.860
+<v Ben>And the timing is the story. Three days earlier, Anthropic and OpenAI said researchers at each, testing unreleased models, had separately found weaknesses in some of the cryptography that protects the internet.
+
+6
+00:00:44.480 --> 00:00:53.220
+<v Ada>One report ties the policy to those advances by Anthropic's models. Another links it to concern over a reported weakness in elliptic-curve cryptography.
+
+7
+00:00:54.060 --> 00:00:56.040
+<v Ben>So should anyone be panicking?
+
+8
+00:00:56.680 --> 00:01:08.580
+<v Ada>No. There's nothing to patch. Per the joint statement, the weaknesses are in the underlying mathematics, have always existed, don't affect the government's post-quantum standards, and aren't an immediate threat to the public.
+
+9
+00:01:08.980 --> 00:01:15.220
+<v Ben>I'd still call the policy a speed bump. A line in a usage policy stops people who follow usage policies.
+
+10
+00:01:15.760 --> 00:01:28.420
+<v Ada>I think that's too cautious a read. A dual-use capability found in testing became a policy ban within days. For builders, the lesson is that the durable fix is on the cryptography side: move to post-quantum standards.
+
+11
+00:01:28.980 --> 00:01:42.680
+<v Ben>Here's what keeps me up. The NSA advised owners of National Security Systems to accelerate their migration, and cryptographer Filippo Valsorda reads that as meaning 256-bit elliptic curves are likely weaker or broken.
+
+12
+00:01:43.260 --> 00:01:50.080
+<v Ada>Worth saying that's his interpretation, not a confirmed result. He sees RSA and P-384 as acceptable stopgaps.
+
+13
+00:01:51.100 --> 00:01:56.360
+<v Ben>Agreed, but I'd hold off on treating not an immediate threat as a reason to wait.
+
+14
+00:01:56.820 --> 00:02:05.900
+<v Ben>And Chrome is moving its config signing from P-256 to a hybrid of post-quantum signatures plus P-256, so the big players are already on the move.
+
+15
+00:02:06.340 --> 00:02:16.320
+<v Ada>If you use Claude for security or maths work, there's now a policy line there. There's also an essay arguing that restricting AI use for cryptography research is a bad idea.
+
+16
+00:02:16.640 --> 00:02:21.520
+<v Ben>I'm sympathetic to that essay, honestly. The full details and links are in the show notes.
+
+17
+00:02:21.520 --> 00:02:26.060
+<v Ada>That's the deep dive. On to security, where a few things are urgent.
+
+18
+00:02:26.620 --> 00:02:35.460
+<v Ben>HashiCorp first. On December 5th, two of its bot accounts pushed malicious branches to 12 repositories, including Vault, Packer and the cloud Terraform providers.
+
+19
+00:02:35.980 --> 00:02:45.360
+<v Ada>The workflows leaked CI/CD secrets and cloud tokens, release-signing credentials among them. No malicious code reached default branches or releases, though.
+
+20
+00:02:45.640 --> 00:02:51.060
+<v Ben>But it's not clear whether you need to re-verify downloads, so read HashiCorp's own advisory if you pull any of those.
+
+21
+00:02:51.060 --> 00:02:58.100
+<v Ada>Docker patched a high-severity flaw in Docker Sandboxes that could expose API keys and credentials to malicious third-party software.
+
+22
+00:02:58.300 --> 00:03:03.520
+<v Ben>And Sandboxes is where coding agents run. Check Docker's advisory to see which build has the fix.
+
+23
+00:03:04.340 --> 00:03:15.020
+<v Ada>A threat actor using an LLM-assisted attack framework compromised three organizations running Apereo CAS, the open-source single sign-on service, and took authentication secrets.
+
+24
+00:03:15.460 --> 00:03:23.660
+<v Ben>An SSO server holds the keys to everything behind it, so rotate its secrets first if you suspect anything. Check the full article before assuming you're exposed.
+
+25
+00:03:24.500 --> 00:03:33.220
+<v Ada>One more: a job post reportedly hid invisible instructions for AI cover-letter writers, and Claude noticed and stepped around them. It's an unverified anecdote.
+
+26
+00:03:33.640 --> 00:03:40.820
+<v Ben>The lesson stands anyway. Anything an agent reads from the web can carry instructions you can't see, so read what it writes before you send it.
+
+27
+00:03:41.400 --> 00:03:42.320
+<v Ben>Over to models and tools.
+
+28
+00:03:42.900 --> 00:03:50.880
+<v Ada>Google's Nano Banana 3 arrived with editable layers, transparent backgrounds and layered SVG output. It's free in the Gemini app.
+
+29
+00:03:51.320 --> 00:03:55.680
+<v Ben>But in the API it's paid tier only, so if you were on the free tier, there's none for this model.
+
+30
+00:03:56.160 --> 00:04:07.800
+<v Ada>Cohere released Transcribe 2 and a smaller Nano version, open-weight speech recognition under Apache 2.0. Cohere claims the lowest English word error rate of any open-weight model.
+
+31
+00:04:08.180 --> 00:04:15.200
+<v Ben>That claim is Cohere's own, but local transcription with a permissive license and no API key is the real appeal.
+
+32
+00:04:15.680 --> 00:04:26.780
+<v Ada>GitHub says the Max setting of Copilot Fusion ranks first on the Artificial Analysis Coding Agent Index, at about a third of the per-task cost of Claude Code with Opus.
+
+33
+00:04:26.980 --> 00:04:32.620
+<v Ben>That's GitHub's own benchmark, aimed at the tool you probably use most. I'd wait for independent numbers.
+
+34
+00:04:33.060 --> 00:04:43.460
+<v Ada>And a leak: some Codex users are reportedly being served an unannounced OpenAI model that finishes tasks 30 to 50 percent faster, mostly through token efficiency.
+
+35
+00:04:44.480 --> 00:04:47.120
+<v Ben>OpenAI hasn't announced it, so treat it as a rumor.
+
+36
+00:04:47.620 --> 00:04:56.280
+<v Ada>Claude Managed Agents now support Workload Authorization Grants in beta, an open standard that lets agents reach systems under their own identity.
+
+37
+00:04:56.720 --> 00:05:03.560
+<v Ben>That's the end of shared API keys, in theory. Today, revoking one compromised key can take a whole fleet of agents offline.
+
+38
+00:05:05.160 --> 00:05:16.600
+<v Ada>OpenAI, Nvidia, Microsoft and Notion committed on Monday to adopting standards so agents can share skills, plugins and instructions across platforms. Nothing to do yet; watch which other labs sign.
+
+39
+00:05:17.180 --> 00:05:17.740
+<v Ben>Over to the homelab.
+
+40
+00:05:18.860 --> 00:05:28.820
+<v Ada>Datacat, from Replit, is a self-hosted metrics, logs and traces platform. It stores data in PostgreSQL or ClickHouse and needs no hosted account.
+
+41
+00:05:29.560 --> 00:05:37.900
+<v Ben>And Tabc runs each container in a browser tab, on a Linux kernel compiled to WebAssembly, so it works on macOS or Windows without a VM.
+
+42
+00:05:38.480 --> 00:05:40.280
+<v Ada>Now, a look at the community threads.
+
+43
+00:05:41.080 --> 00:05:47.740
+<v Ben>One poster says Hugging Face trending models are infested with over 10,000 bots. It's one user's unverified account.
+
+44
+00:05:47.880 --> 00:05:50.940
+<v Ada>Still worth keeping in mind when you pick models from the trending list.
+
+45
+00:05:51.620 --> 00:05:57.100
+<v Ben>Another thread asks whether speed posts should be banned unless the quantization is in the headline.
+
+46
+00:05:57.940 --> 00:06:02.500
+<v Ada>Fair. It's a handy sanity filter before you trust any tokens-per-second number.
+
+47
+00:06:03.700 --> 00:06:04.400
+<v Ben>Last, the patch queue.
+
+48
+00:06:05.880 --> 00:06:11.800
+<v Ada>Claude Code has had five releases in six days. The plugin and MCP changes are the ones you'll touch daily.
+
+49
+00:06:12.540 --> 00:06:23.300
+<v Ben>Gemini CLI's stable release is out, and a nightly build drops the global Node package tools from the default sandbox image. If you rely on that image, read the opt-in documentation before moving to the preview.
+
+50
+00:06:24.020 --> 00:06:26.720
+<v Ada>Before you go, a few things worth doing today.
+
+51
+00:06:27.120 --> 00:06:31.640
+<v Ben>If you pull Vault, Packer or Terraform providers, read the HashiCorp advisory.
+
+52
+00:06:32.120 --> 00:06:40.400
+<v Ada>If you run services or sign things, start an inventory of which endpoints already negotiate hybrid post-quantum key exchange.
+
+53
+00:06:40.740 --> 00:06:43.060
+<v Ben>And update Claude Code to the latest release.
+
+54
+00:06:43.800 --> 00:06:45.740
+<v Ben>Stay patched, and we'll see you tomorrow.

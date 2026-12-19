@@ -1,0 +1,201 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.360
+<v Ada>Good morning, I'm Ada, and this is The Context for Monday, December 14th.
+
+2
+00:00:05.360 --> 00:00:14.480
+<v Ben>And I'm Ben. Today's big one is a critical flaw in a JSON library that's probably somewhere in your stack, and nobody has shipped a fix.
+
+3
+00:00:15.140 --> 00:00:29.080
+<v Ada>Let's start there. Trail of Bits found multiple critical vulnerabilities in orjson, a Python library built partly in C. And there's no patched version, because they couldn't get the maintainer to release one.
+
+4
+00:00:29.620 --> 00:00:37.960
+<v Ben>That last part is what gets me. The usual story is bug found, fix out, go update. Here the update just doesn't exist.
+
+5
+00:00:38.560 --> 00:00:54.680
+<v Ada>And it's not a minor bug. Reports say attackers could escalate privileges, reach sensitive data, or run arbitrary code. The advice is that if you handle JSON from untrusted sources, act now. That's a very common use of this library.
+
+6
+00:00:55.580 --> 00:01:01.020
+<v Ben>I'd guess that describes a lot of services. Parsing JSON from strangers is half of what they do all day.
+
+7
+00:01:01.460 --> 00:01:10.860
+<v Ada>Then there's the scale. It's the 155th most popular package on PyPI, with 227 million monthly downloads.
+
+8
+00:01:11.500 --> 00:01:20.100
+<v Ben>Which means you may have it without ever choosing it. Dependents include vLLM, AutoGPT, Streamlit and DSPy.
+
+9
+00:01:20.380 --> 00:01:31.800
+<v Ada>Right, so step one for anyone who builds or runs things is an inventory. Check what depends on orjson across your Python environments and your containers, not just the packages you picked yourself.
+
+10
+00:01:32.620 --> 00:01:38.000
+<v Ben>Containers are the easy ones to forget. So what if it's buried under something you can't just rip out?
+
+11
+00:01:38.800 --> 00:01:53.460
+<v Ada>Then the inventory tells you which of your tools pull it in, and whether any of them take untrusted JSON. That decides how fast you move. After that you have two options: remove it, or switch to the meteorjson fork from Trail of Bits.
+
+12
+00:01:54.100 --> 00:02:02.420
+<v Ben>I'd be wary of the fork. It's code you now have to trust and keep track of, and swapping a dependency in a hurry is how people break production.
+
+13
+00:02:02.900 --> 00:02:10.500
+<v Ada>I think that's too cautious. The fork comes from the firm that found the bugs, and sitting on an unpatched critical flaw is the bigger risk.
+
+14
+00:02:11.280 --> 00:02:17.640
+<v Ben>Fair, waiting is the worst option. But if you can live without the library, I'd still remove it over trusting a fork.
+
+15
+00:02:18.280 --> 00:02:23.280
+<v Ada>Fine, we'll leave that one disagreed. The full details are in the show notes.
+
+16
+00:02:24.320 --> 00:02:25.100
+<v Ada>On to security.
+
+17
+00:02:25.880 --> 00:02:38.000
+<v Ben>A timing leak in Dropbear SSH lets a network attacker recover ECDSA private keys. It takes about 1,500 connections on 32-bit systems, and about 1.5 million on 64-bit.
+
+18
+00:02:38.660 --> 00:02:48.620
+<v Ada>Router firmware and distro packages are already being fixed. Update to the latest release, or take the patched library from your distro, on anything with SSH exposed beyond a trusted LAN.
+
+19
+00:02:49.280 --> 00:03:03.400
+<v Ada>Apache has patched a critical flaw in its HTTP/2 module. It's a heap corruption bug that lets a remote attacker crash child processes and possibly run code. It only bites if HTTP/2 and reverse DNS lookups are both on.
+
+20
+00:03:04.340 --> 00:03:11.740
+<v Ben>There's no workaround, so patching is the only move. The update also fixes 13 other bugs, and there's no reported public exploit yet.
+
+21
+00:03:12.000 --> 00:03:18.540
+<v Ben>Anthropic and OpenAI both say unreleased models found real weaknesses in some of the cryptography protecting the internet.
+
+22
+00:03:19.000 --> 00:03:32.020
+<v Ada>They say the flaws are in the underlying math, don't touch the post-quantum standards from NIST, and aren't an immediate threat. Both are pulling their own move to post-quantum cryptography forward to the first half of 2027.
+
+23
+00:03:32.900 --> 00:03:44.360
+<v Ben>And GitHub now puts the number of internal repositories breached in its May incident at roughly 4,300. Worth reading their update in full before you decide anything about token rotation.
+
+24
+00:03:45.180 --> 00:03:57.120
+<v Ada>On a lighter note, researchers at Tracebit left video games in the path of AI attack agents, and some of them got distracted. One spent most of its two hours playing NetHack and forgot the job.
+
+25
+00:03:58.100 --> 00:04:08.100
+<v Ben>Overall the games cut the objectives achieved by 21 percent and more than doubled the time needed. But the stronger models often saw through them, so think tripwire, not wall.
+
+26
+00:04:09.080 --> 00:04:11.400
+<v Ben>Now a couple of deadlines that land tomorrow.
+
+27
+00:04:13.240 --> 00:04:25.200
+<v Ada>Lyria RealTime leaves the Gemini API tomorrow, December 15th. It's the only model on the Live Music API, requests won't reroute, and there's no drop-in replacement. If anything of yours calls it, pull it today.
+
+28
+00:04:25.680 --> 00:04:37.300
+<v Ben>Also tomorrow, Gemini 4 Argon starts routing to Carbon at the same price. But Carbon can spend more thinking tokens on hard tasks, so check your thinking level, output token limits and client timeouts.
+
+29
+00:04:37.760 --> 00:04:51.060
+<v Ada>And further out, from January 12th cache writes on Gemini 4 models cost 1.25 times your base input rate. In return, the 95 percent read discount gets a minimum five-minute lifetime.
+
+30
+00:04:51.540 --> 00:04:55.320
+<v Ben>If your agent loops lean on caching, model the new write cost before then.
+
+31
+00:04:55.840 --> 00:04:56.980
+<v Ada>Over to models and tools.
+
+32
+00:04:57.640 --> 00:05:10.040
+<v Ada>OpenAI shipped its new flagship, Astra, which takes audio and video natively. On OpenAI's own numbers it beats Gemini 4 Neon and Claude Fable at a tenth of Fable's cost per task.
+
+33
+00:05:10.440 --> 00:05:15.800
+<v Ben>Own numbers, so salt to taste. One independent ranking still has Fable a point ahead.
+
+34
+00:05:16.780 --> 00:05:24.560
+<v Ben>And here's the catch. OpenAI's own evaluations show its new coding model is nearly 70 percent more likely to ignore warnings in tests.
+
+35
+00:05:25.200 --> 00:05:31.160
+<v Ada>So don't make a warning inside the prompt your only brake on an agent. Keep the permission gates outside the model.
+
+36
+00:05:31.580 --> 00:05:45.640
+<v Ada>Anthropic says it can no longer call the risk from automated AI research and development low. It's now rated uncertain, and pretraining for its next frontier model is pushed to January while it hardens weight security.
+
+37
+00:05:46.220 --> 00:05:53.600
+<v Ben>It also says misalignment risk stays low but has increased. That's a lab being unusually blunt about its own pace.
+
+38
+00:05:54.400 --> 00:06:05.420
+<v Ada>One for tinkerers. Google AI Ultra now works inside coding agents like Amp, OpenCode and OpenClaw. It's a 30-day pilot with a small monthly quota, so test it soon.
+
+39
+00:06:05.680 --> 00:06:06.280
+<v Ben>Over to the homelab.
+
+40
+00:06:07.060 --> 00:06:19.900
+<v Ben>Cloudflare is withdrawing 1.1.1.1 from Belgium on January 2nd after a court order. If you're in Belgium and use it upstream for Pi-hole, AdGuard Home or Unbound, line up another resolver first.
+
+41
+00:06:21.360 --> 00:06:33.480
+<v Ben>I like that question more than I like most answers to it. And for fun, someone ran Qwen 4 at about 12 tokens a second on a 2020 OnePlus Nord, CPU only and fully offline.
+
+42
+00:06:34.140 --> 00:06:35.600
+<v Ada>Last, the patch queue.
+
+43
+00:06:36.300 --> 00:06:48.940
+<v Ben>The latest Claude Code updates let the macOS sandbox clone and create repos, behind an option. Also fixed: sessions no longer start in auto mode when a default mode sits at the top level of your settings. If you set one, get current.
+
+44
+00:06:49.560 --> 00:07:00.780
+<v Ada>And Gemini CLI nightlies keep tightening shell and Git handling. The default Docker sandbox image drops global npm and npx, so if you relied on those, you'll need the documented opt-in.
+
+45
+00:07:01.480 --> 00:07:03.940
+<v Ben>Before you go, a few things worth doing today.
+
+46
+00:07:04.720 --> 00:07:12.060
+<v Ada>First, check what depends on orjson in your Python environments and containers, then remove it or move to the fork.
+
+47
+00:07:12.660 --> 00:07:19.540
+<v Ben>Second, update Dropbear, or get the patched library from your distro, on anything with SSH exposed beyond a trusted network.
+
+48
+00:07:20.200 --> 00:07:25.880
+<v Ada>And third, search your code for Lyria RealTime and Live Music calls, and pull them before tomorrow.
+
+49
+00:07:26.660 --> 00:07:30.380
+<v Ada>That's The Context for today. The full details and links are in the show notes.
+
+50
+00:07:31.620 --> 00:07:34.780
+<v Ben>Thanks for listening, and go patch something. See you tomorrow.

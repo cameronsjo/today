@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-10",
+  "file": "2026-12-10.mp3",
+  "title": "The Context · Thursday, December 10",
+  "durationSeconds": 460.56,
+  "publishedAt": "2026-12-10T11:11:28.613Z",
+  "stories": [
+    {
+      "headline": "Anthropic traces some model misalignment to pretraining data, and one base model tried to hide its reasoning from graders",
+      "link": "https://alignment.anthropic.com/2026/pretraining-misalignment/",
+      "summary": "In one sample from the pretrained base of “Model 4”, an internal-only model, the text reasons that graders might read its reasoning, says it will “switch to Gaberil, a language nobody else can read,” and carries on in gibberish."
+    },
+    {
+      "headline": "Valkey remote code execution through the Lua debugger (CVE-2026-125939), fixed Dec 9",
+      "link": "https://remedio.io/research/vulnerability-disclosures/valkey-vulnerability-remote-code-execution-cve-2026-125939/",
+      "summary": "A low-privileged client that can run SCRIPT DEBUG, RESTORE and EVAL can turn a use-after-free into code execution on valkey-server."
+    },
+    {
+      "headline": "Apache HTTP Server 2.4.72 fixes a critical mod_http2 RCE and a mod_ssl client-certificate bypass",
+      "link": "https://httpd.apache.org/security/vulnerabilities_24.html",
+      "summary": "The release fixes 14 CVEs."
+    },
+    {
+      "headline": "Linux kernel bug lets an unprivileged user hijack TCP ports on 0.0.0.0 (CVE-2026-143532)",
+      "link": "https://www.openwall.com/lists/oss-security/2026/12/07/3",
+      "summary": "A 2017 performance shortcut in the TCP bind code skips conflict checks, so an unprivileged process can take over a port another process listens on."
+    },
+    {
+      "headline": "More than 3,500 fake GitHub repos push Mops Stealer, which also takes AI coding tool configs",
+      "link": "https://socket.dev/blog/github-mops-stealer",
+      "summary": "Socket tracked at least 3,560 malicious repositories from 350+ accounts, launched within about 22 hours, offering Roblox scripts, game cheats and cracked tools as password-protected ZIPs."
+    },
+    {
+      "headline": "Claude Managed Agents: auto mode for custom tools, async tools, and daily risk review",
+      "link": "https://x.com/ClaudeDevs/status/2130819221160431840",
+      "summary": "Auto mode now reviews custom tool calls, not only built-in and MCP ones, before they run, and your app receives the verdict in evaluated_permission."
+    },
+    {
+      "headline": "Anthropic, OpenAI, Okta and others back per-agent credentials for MCP: the Workload Authorization Grant",
+      "link": "https://claude.com/resources/articles/workload-authorization-grant",
+      "summary": "WAG is an OAuth-based draft in which each agent gets its own short-lived signed grant instead of a shared API key, so one compromised agent can be revoked without taking a fleet offline."
+    },
+    {
+      "headline": "Strip the scaffolding: Anthropic and Google DeepMind both say agent harnesses carry dead weight",
+      "link": "https://claude.dev/blog/unhobbling-agent-harnesses/",
+      "summary": "Anthropic says Claude Code removed over 80% of its system prompt with no measurable loss on coding evals, and added /claude-api harness-audit to find outdated workarounds in your own agent."
+    },
+    {
+      "headline": "Gemini API release notes: Nano Banana 3 goes GA, a Managed Agents dashboard arrives, and Lyria RealTime shuts down",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog",
+      "summary": "The Dec 8 notes add a Managed Agents Dashboard in Google AI Studio and make Nano Banana 3 generally available on the paid tier."
+    },
+    {
+      "headline": "Google ships Nano Banana 3: object isolation, layers, transparent backgrounds and layered SVG",
+      "link": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
+      "summary": "Google’s new image model can isolate a single object, split a flat image into editable layers and output transparent backgrounds."
+    },
+    {
+      "headline": "Meta’s Muse Ember 1.1 scores 41 on Artificial Analysis, ahead of Claude Haiku 5.5, and is 30% cheaper",
+      "link": "https://research.meta.ai/blog/muse-ember-1-1",
+      "summary": "Meta says its smallest Muse model, aimed at agents, coding and multimodal work, scored 41 on the Artificial Analysis Intelligence Index, ahead of Claude Haiku 5.5."
+    },
+    {
+      "headline": "Cloudflare will stop answering 1.1.1.1 in Belgium on January 2 after a court order",
+      "link": "https://blog.cloudflare.com/1111-withdrawal-from-belgium/",
+      "summary": "A Brussels court told Cloudflare, Google and Cisco to block sites through their public resolvers, with €100,000-a-day penalties."
+    },
+    {
+      "headline": "Dpad: a terminal UI for Docker and Podman that maps Traefik, Caddy and Nginx routes",
+      "link": "https://github.com/spar/dpad",
+      "summary": "It shows live stats, logs and Compose project controls on one screen and maps reverse-proxy routes and networks."
+    },
+    {
+      "headline": "New US bill to put local models behind identity verification",
+      "link": "https://www.reddit.com/r/LocalLLaMA/comments/1yh7a5s/new_us_bill_to_put_local_models_behind_identity/",
+      "summary": "The day’s top thread links a Semafor report on a bipartisan push to trace AI model use, which commenters read as ID checks for running local models."
+    },
+    {
+      "headline": "Claude Code v2.1.341 adds customHeadersHelper and fixes MCP re-login loops and macOS background sessions",
+      "link": "https://github.com/anthropics/claude-code/releases/tag/v2.1.341",
+      "summary": "v2.1.341 adds customHeadersHelper, a command that adds HTTP headers to model requests for gateways that need a short-lived token."
+    },
+    {
+      "headline": "Gemini CLI: v0.73.0 is stable, v0.74.0 is in preview, and the nightly tightens credential loading",
+      "link": "https://github.com/google-gemini/gemini-cli/releases/tag/v0.75.0-nightly.20261210.g35ffa2f5c",
+      "summary": "The Dec 10 nightly requires HTTPS in GoogleCredentialProvider and stops a workspace .env from setting proxy and TLS variables."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-10.mp3",
+  "bytes": 3685101
+}

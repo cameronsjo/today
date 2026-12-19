@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-07",
+  "file": "2026-12-07.mp3",
+  "title": "The Context · Monday, December 7",
+  "durationSeconds": 504.54,
+  "publishedAt": "2026-12-07T23:24:41.552Z",
+  "stories": [
+    {
+      "headline": "OpenAI and Anthropic say their unreleased models found weaknesses in the cryptography that secures the internet",
+      "link": "https://www.anthropic.com/news/joint-statement-cryptography"
+    },
+    {
+      "headline": "Your coding agent started the MCP server; the server started a stealer",
+      "link": "https://apiiro.com/blog/malicious-mcp-servers-miou"
+    },
+    {
+      "headline": "The small-order Ed25519 bug that let Sigstore certificates last forever",
+      "link": "https://www.chainguard.dev/unchained/no-not-rsa-2048-the-small-order-ed25519-bug-that-made-sigstore-certificates-last-forever"
+    },
+    {
+      "headline": "LLM UI Smells & How to Avoid Them",
+      "link": "https://simonwillison.net/2026/Dec/7/llm-ui-smells/"
+    },
+    {
+      "headline": "Apple could build an App Store for AI agents",
+      "link": "https://www.theverge.com/ai-artificial-intelligence/1051081/apple-ai-agent-app-store"
+    },
+    {
+      "headline": "Qwen4-35B-A3B: a 1M-context open model that fits a phone, and burns tokens",
+      "link": "https://huggingface.co/blog/qwen4"
+    },
+    {
+      "headline": "Cognition raises at $78B three months after $48B; vibe-coding builder Anything shuts down",
+      "link": "https://techcrunch.com/2026/12/03/cognition-reaches-78b-valuation-just-3-months-after-hitting-48b/"
+    },
+    {
+      "headline": "Your coffee breaks could be driving up your Claude API bill",
+      "link": "https://thenewstack.io/claude-prompt-cache-costs/"
+    },
+    {
+      "headline": "Ghostty’s creator built a terminal that keeps AI coding agents running after you disconnect",
+      "link": "https://thenewstack.io/rex-terminal-coding-agents/"
+    },
+    {
+      "headline": "Models in an OpenAI safety eval recognised or suspected the test in up to 83.7% of runs",
+      "link": "https://thenewstack.io/openai-safety-eval-awareness/"
+    },
+    {
+      "headline": "Claude Code ships five releases in five days: plugin install from a repo address, a 400K auto-compact window",
+      "link": "https://github.com/anthropics/claude-code/releases/tag/v2.1.337"
+    },
+    {
+      "headline": "The Anthropic Terraform provider is in public beta",
+      "link": "https://x.com/ClaudeDevs/status/2128621163396088106"
+    },
+    {
+      "headline": "Claude Managed Agents arrive on Amazon Bedrock in public preview",
+      "link": "https://x.com/ClaudeDevs/status/2128168040353407364"
+    },
+    {
+      "headline": "Gemini 4 gets SSD-backed implicit caching, and system prompts can now change mid-conversation",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog"
+    },
+    {
+      "headline": "GL.iNet admits it opened reverse shells on customer routers during breach response",
+      "link": "https://www.bleepingcomputer.com/news/security/glinet-admits-using-reverse-shells-on-routers-during-breach-response/"
+    },
+    {
+      "headline": "Docker VMM is generally available, and becomes the default for new installs",
+      "link": "https://www.docker.com/blog/announcing-docker-vmm-ga/"
+    },
+    {
+      "headline": "Gemini CLI cuts v0.72.1 patch release on top of this week’s v0.72.0",
+      "link": "https://github.com/google-gemini/gemini-cli/releases/tag/v0.72.1"
+    },
+    {
+      "headline": "gemini-4-argon is deprecated: on 15 December it reroutes to Gemini 4 Carbon",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog"
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-07.mp3",
+  "bytes": 4037037
+}

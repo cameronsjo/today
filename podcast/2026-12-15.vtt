@@ -1,0 +1,153 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.680
+<v Ada>Good morning, and welcome to The Context. I'm Ada, and it's Tuesday, December 15th.
+
+2
+00:00:05.680 --> 00:00:12.080
+<v Ada>Today's lead: a backdoor in a popular dev server is going after the logins for your AI coding tools first.
+
+3
+00:00:12.740 --> 00:00:24.720
+<v Ben>And I'm Ben. Security firm Lupovis caught a second implant exploiting a critical bug in Vite's dev server, rated 9.1 out of 10. It's the kind of thing that should make you check a few machines this morning.
+
+4
+00:00:25.780 --> 00:00:44.000
+<v Ada>CISA has marked the bug as actively exploited. The new kit started on December 12th, and it hides an extra endpoint inside the running dev server. Its payload reads your Claude Code login, your Codex tokens, and the Google tokens held by Antigravity and the Gemini CLI before it looks at anything else.
+
+5
+00:00:44.440 --> 00:00:49.660
+<v Ben>Before anything else. So the attackers know exactly what's valuable on a developer's machine now.
+
+6
+00:00:50.140 --> 00:01:10.340
+<v Ada>Right, and here's why builders should care. A dev server on a cloud VM, a dev container or a homelab box runs as your own user, which is exactly where those agent logins live. Only servers reachable over the network are exposed, say one bound to all interfaces, or a container or preview environment that publishes the port.
+
+7
+00:01:11.120 --> 00:01:21.600
+<v Ben>It gets worse with privileges. If the account has passwordless sudo or Docker group access, the kit writes itself a sudo entry, plants an SSH key, and sends back your private SSH key.
+
+8
+00:01:22.180 --> 00:01:33.880
+<v Ada>Results come back in the same web response, so there's no callback server to spot. And the implant ignores the normal stop signals, so a compromised server needs a hard force kill, not Control C.
+
+9
+00:01:34.700 --> 00:01:49.100
+<v Ben>So my view: if you've ever exposed a dev server, don't assume you're fine, go look. Check for sudo files you didn't write, privileged containers started since December 12th, and an unfamiliar key in your authorized keys.
+
+10
+00:01:49.640 --> 00:01:59.420
+<v Ada>I think that's a bit much if you only run it on localhost. That isn't in the exposed set. Upgrade, sure, but I wouldn't tell everyone to panic and rotate everything.
+
+11
+00:01:59.720 --> 00:02:17.600
+<v Ben>I'd still lean cautious. If you were hit, treat every SSH private key on the machine as stolen, sign Claude Code out and back in, revoke your API keys, log out of Codex, revoke Google app access, and rotate whatever sat in your environment files. That's cheap next to the alternative.
+
+12
+00:02:18.300 --> 00:02:28.400
+<v Ada>Fair, if you were hit. The fix is a patched release on every affected line, including the plus package. The exact versions and the test for the implant are in the show notes.
+
+13
+00:02:29.300 --> 00:02:42.900
+<v Ben>And the lesson is the one Lupovis gives: never expose a dev server to the internet. Bind it to localhost, or put it behind a VPN or an authenticating proxy, and treat agent logins as secrets a stray dev process can reach.
+
+14
+00:02:44.240 --> 00:02:45.580
+<v Ada>On to security, the quick version.
+
+15
+00:02:46.160 --> 00:02:56.980
+<v Ben>Trail of Bits found critical vulnerabilities in the orjson JSON library and couldn't get the maintainer to ship a patch. If you parse untrusted JSON with it, remove it or switch to their new fork.
+
+16
+00:02:57.100 --> 00:03:05.160
+<v Ben>Same story for Python's fastcore: a critical flaw, still unpatched five months after disclosure, and proof-of-concept exploit code is available.
+
+17
+00:03:05.660 --> 00:03:16.980
+<v Ada>GitHub Actions now blocks a risky workflow trigger by default in affected public repos, since December 2nd. If you maintain a public repo that builds fork pull requests, look at what got blocked.
+
+18
+00:03:17.620 --> 00:03:23.320
+<v Ben>Good change. That trigger runs with the base repo's secrets, so untrusted fork code there is a real problem.
+
+19
+00:03:24.220 --> 00:03:25.480
+<v Ada>Over to models and tools.
+
+20
+00:03:26.020 --> 00:03:37.040
+<v Ada>Google shipped a new Agent tab in Gemini, one continuous chat for quick questions, long plans and background errands. It starts in the U.S., Canada, Australia and South Korea.
+
+21
+00:03:37.740 --> 00:03:47.520
+<v Ben>Google says background web work runs in isolated virtual machines, and you confirm sends and purchases with one tap. I'd still read what it's allowed to touch before turning it on.
+
+22
+00:03:48.940 --> 00:03:55.200
+<v Ada>OpenAI's Skydive lets ChatGPT see and operate your Mac in real time, from typed or voice instructions.
+
+23
+00:03:55.880 --> 00:04:02.900
+<v Ben>Remember what we just said about what lives on a developer's Mac. Early reaction already calls it a red alert for opsec.
+
+24
+00:04:03.480 --> 00:04:09.100
+<v Ben>Those are OpenAI's own numbers, so add salt. One independent rating still puts Fable a point ahead.
+
+25
+00:04:09.560 --> 00:04:20.480
+<v Ada>DeepSeek's cheapest model reportedly beats GPT-6.2 Sol and Claude Opus 5.5 on a coding benchmark, and API users get the upgrade today without changing anything.
+
+26
+00:04:21.100 --> 00:04:33.760
+<v Ada>In the latest Claude Code update, a new beta tool replays code review on your past pull requests with known bugs and shows which it caught and missed. It's a way to test whether a review rule change actually helps.
+
+27
+00:04:34.340 --> 00:04:35.200
+<v Ada>Over to the homelab.
+
+28
+00:04:35.980 --> 00:04:43.020
+<v Ben>Cloudflare is pulling its 1.1.1.1 resolver from Belgium on January 2nd, after a court order to block copyright-infringing sites.
+
+29
+00:04:43.020 --> 00:04:47.480
+<v Ada>So if your Pi-hole or AdGuard forwards to it from there, pick another upstream.
+
+30
+00:04:48.060 --> 00:04:49.240
+<v Ada>And last, the patch queue.
+
+31
+00:04:49.700 --> 00:04:55.180
+<v Ben>Google's real-time Lyria music model and the whole Live Music API shut down today, with no drop-in replacement.
+
+32
+00:04:55.720 --> 00:05:03.720
+<v Ada>Also, from January 12th, cache writes on Gemini 4 models cost more, in exchange for a minimum cache lifetime. The opt-out is in the docs.
+
+33
+00:05:04.660 --> 00:05:07.220
+<v Ben>Before you go, a few things worth doing today.
+
+34
+00:05:07.740 --> 00:05:15.220
+<v Ada>First, find out whether any Vite dev server of yours is reachable from the network, and upgrade it to the patched release for your line.
+
+35
+00:05:15.580 --> 00:05:22.760
+<v Ben>Second, search your projects and containers for orjson, direct or indirect, and decide whether to drop it or move to the fork.
+
+36
+00:05:23.360 --> 00:05:31.860
+<v Ada>Third, if your home DNS forwards to 1.1.1.1 and you're in Belgium, change the upstream before January 2nd.
+
+37
+00:05:32.180 --> 00:05:37.580
+<v Ada>That's The Context for today. The full details and links are in the show notes. Thanks for listening.
+
+38
+00:05:38.160 --> 00:05:42.780
+<v Ben>Stay patched, and keep those dev servers off the open internet. See you tomorrow.

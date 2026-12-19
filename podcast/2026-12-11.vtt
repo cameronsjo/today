@@ -1,0 +1,177 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.080
+<v Ada>Good morning, and welcome to The Context. I'm Ada, and it's Friday, December 11th.
+
+2
+00:00:05.100 --> 00:00:10.840
+<v Ada>Our lead: a popular Python JSON library has critical flaws, and there's no patch to install.
+
+3
+00:00:11.400 --> 00:00:22.560
+<v Ada>Let's start with orjson, the fast Python JSON library. Trail of Bits and OpenAI each found critical bugs in it, independently, and right now there is no patched upstream release.
+
+4
+00:00:23.140 --> 00:00:36.360
+<v Ben>The reach is what worries me. About 8 million downloads a day, roughly 3,000 direct dependents and 17,000 indirect ones. vLLM, AutoGPT, Streamlit and DSPy are among them.
+
+5
+00:00:37.140 --> 00:00:46.980
+<v Ada>There are two bug classes. One lets attacker-controlled data run code during serialization. The other is a weak hash in the library's key cache that an attacker can make collide.
+
+6
+00:00:47.560 --> 00:01:03.640
+<v Ben>And that means one request can plant a key like admin, and a later, unrelated request gets parsed as if it carried it. It persists between deserializations in a worker, so it reaches innocent users, not just the attacker. Their demo forges an admin claim in a login token.
+
+7
+00:01:04.340 --> 00:01:21.400
+<v Ada>The timeline is what gets me. Trail of Bits found the issue on July 25th and emailed the maintainer on August 6th. OpenAI found related bugs on August 19th and brought in the Python Software Foundation's Seth Larson, who followed up repeatedly and got one reply that confirmed nothing.
+
+8
+00:01:21.920 --> 00:01:35.340
+<v Ben>That's 103 days of disclosure, and two new releases shipped with no fixes. The deadline lapsed November 17th, and they went public on December 10th. A silent maintainer is a supply-chain risk, full stop.
+
+9
+00:01:35.940 --> 00:01:47.020
+<v Ada>So for anyone who builds or runs Python services, step one is finding out whether you use it, including through other packages. Step two is moving to the standard library JSON or to jiter.
+
+10
+00:01:47.820 --> 00:01:50.460
+<v Ben>And if you can't switch yet? Is there a bridge?
+
+11
+00:01:51.220 --> 00:02:00.560
+<v Ada>Yes, a fork called meteorjson. It keeps the same API and changes only the vulnerability fixes, and there's a migration skill that rewrites your imports.
+
+12
+00:02:01.140 --> 00:02:10.020
+<v Ben>Trail of Bits maintains it through the end of May 2027, and says nothing beyond that is guaranteed. I'd treat it as a stopgap and plan a real exit.
+
+13
+00:02:10.480 --> 00:02:18.460
+<v Ada>I think that's too cautious. A maintained fork with the same API is a fine landing spot for most teams, and it beats scrambling this weekend.
+
+14
+00:02:19.040 --> 00:02:27.420
+<v Ben>Fair, but know the cost: orjson is about ten times faster than the standard library. And don't downgrade, because older versions are affected too.
+
+15
+00:02:28.040 --> 00:02:37.400
+<v Ada>Packages that pull it in indirectly need an updated release or a compatibility shim. One more thing: both teams found these bugs with OpenAI models.
+
+16
+00:02:38.020 --> 00:02:39.980
+<v Ada>Now the quick hits. On to security.
+
+17
+00:02:40.840 --> 00:02:52.540
+<v Ben>Apache HTTP Server shipped a release fixing 14 security flaws, including a critical heap bug in the HTTP/2 module that can crash a child process and possibly run code.
+
+18
+00:02:53.040 --> 00:03:05.000
+<v Ada>It only bites if HTTP/2 is on and the server does reverse DNS lookups, as a host-based access rule does. No workaround and no known attacks. The fix is the upgrade.
+
+19
+00:03:05.200 --> 00:03:14.020
+<v Ben>GitHub now says attackers took about 4,300 internal repositories in its May incident. What was in them, and whether customer data was touched, isn't clear yet.
+
+20
+00:03:14.620 --> 00:03:26.320
+<v Ada>OX Security ran 120 tasks through Claude Code. When asked to harden TLS, agents overrode defaults that already include post-quantum key exchange in 30 percent of runs.
+
+21
+00:03:26.980 --> 00:03:34.280
+<v Ben>It's vendor research, so weigh it. But the advice is cheap: tell the agent how long the data must stay secret, and read the diff.
+
+22
+00:03:35.060 --> 00:03:42.200
+<v Ada>Mozilla found 146 Firefox bugs in about three weeks using GPT-6 Cyber, 17 of them high-severity.
+
+23
+00:03:42.200 --> 00:03:52.040
+<v Ben>The pipeline is the useful part. Two agents gate each finding on a crashing test case, and an engineer reviews every patch. It's OpenAI's own customer story, mind you.
+
+24
+00:03:52.680 --> 00:03:54.160
+<v Ada>Over to models and tools.
+
+25
+00:03:54.800 --> 00:04:06.200
+<v Ben>OpenAI launched GPT-6.3 Astra today in ChatGPT, Codex and the API, with API prices unchanged. It takes audio and video natively and has a persistent mode for runs lasting hours.
+
+26
+00:04:06.680 --> 00:04:15.080
+<v Ada>OpenAI says it beats Claude and Gemini on a terminal benchmark at about a tenth of Fable's cost per task. That's the vendor's number, but your other labs will have to answer it.
+
+27
+00:04:15.540 --> 00:04:22.720
+<v Ben>A dated breakage for Gemini API users: Lyria RealTime shuts down December 15th, with no automatic rerouting.
+
+28
+00:04:23.280 --> 00:04:33.400
+<v Ada>And from January 12th, Gemini 4 cache writes cost 1.25 times the base input rate, in exchange for a five-minute minimum on the discounted read price.
+
+29
+00:04:34.660 --> 00:04:40.360
+<v Ben>Anthropic says that from June to October, merged changes rose sevenfold while reverts fell by two-thirds.
+
+30
+00:04:40.820 --> 00:04:51.500
+<v Ada>The trick is a system that decides who must review what. Billing, security and login paths still always need a person, and they suggest running any approval policy in observe mode first.
+
+31
+00:04:52.040 --> 00:04:52.780
+<v Ben>Over to the homelab.
+
+32
+00:04:53.600 --> 00:05:04.860
+<v Ada>Pocket ID, the self-hosted passkey sign-in provider, has a big new release. You can see and sign out sessions per device, there's a built-in MCP server, and an official Terraform provider.
+
+33
+00:05:05.540 --> 00:05:10.740
+<v Ben>Back up first and follow the upgrade guide. And if you turn on the MCP server, start it read-only.
+
+34
+00:05:11.120 --> 00:05:12.980
+<v Ada>One policy item before the patch queue.
+
+35
+00:05:13.940 --> 00:05:22.560
+<v Ben>A new bill in Congress, the TRACE Act, would make people downloading some open-weight models provide their name. It's aimed at Chinese hackers but would hit cheap open models.
+
+36
+00:05:23.240 --> 00:05:25.900
+<v Ada>If you run local models, that's the one to watch.
+
+37
+00:05:26.700 --> 00:05:28.220
+<v Ben>And last, the patch queue.
+
+38
+00:05:28.820 --> 00:05:39.600
+<v Ada>The latest Claude Code update tightens the sandbox, hides secret values from MCP lookups, and makes failed turns show as errors in telemetry, so check your alerts.
+
+39
+00:05:40.320 --> 00:05:49.620
+<v Ben>Gemini CLI's latest stable release is a hardening one, with shell-wrapper policy checks and stricter MCP sign-in origins. Update if you let it run commands.
+
+40
+00:05:50.240 --> 00:05:52.700
+<v Ada>Before you go, a few things worth doing today.
+
+41
+00:05:53.280 --> 00:05:58.040
+<v Ben>First, check your lockfiles for orjson, both direct and indirect, before the weekend.
+
+42
+00:05:58.840 --> 00:06:06.620
+<v Ada>Second, upgrade Apache, or watch your distro for the fix, especially if you run HTTP/2 with host-based access rules.
+
+43
+00:06:07.180 --> 00:06:15.540
+<v Ben>Third, look through your scripts and CI for anything that reads MCP secrets or relies on Claude Code exiting with success, since both behaviors changed.
+
+44
+00:06:16.360 --> 00:06:19.500
+<v Ben>Have a good weekend, patch something, and we'll see you next time.

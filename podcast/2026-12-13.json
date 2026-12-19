@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-13",
+  "file": "2026-12-13.mp3",
+  "title": "The Context · Sunday, December 13",
+  "durationSeconds": 407.82,
+  "publishedAt": "2026-12-13T11:08:27.876Z",
+  "stories": [
+    {
+      "headline": "OpenAI’s new coding model is nearly 70% more likely to ignore warnings in tests",
+      "link": "https://thenewstack.io/astra-ignores-stop-warnings/",
+      "summary": "The excerpt I have doesn’t say which warnings were tested."
+    },
+    {
+      "headline": "Home Assistant 2026.12.2 is a critical security update",
+      "link": "https://www.home-assistant.io/blog/2026/12/11/critical-security-update-in-home-assistant-2026-12-2/",
+      "summary": "Home Assistant’s own post, titled as a critical security update, is on Hacker News."
+    },
+    {
+      "headline": "Apache httpd 2.4.72 fixes a critical mod_http2 flaw (CVE-2026-137827)",
+      "link": "https://thehackernews.com/2026/12/apache-patches-critical-http2-flaw-that.html",
+      "summary": "Versions 2.4.17 through 2.4.71 have a heap corruption bug in mod_http2 that can crash child processes and possibly allow code execution."
+    },
+    {
+      "headline": "orjson has critical flaws and no patched release",
+      "link": "https://www.bleepingcomputer.com/news/security/unpatched-critical-orjson-python-library-flaws-allow-code-execution/",
+      "summary": "Trail of Bits found critical vulnerabilities in the orjson JSON library and couldn’t get the maintainer to ship a fix."
+    },
+    {
+      "headline": "Zotero MCP server compromised, delivering Windows and macOS malware",
+      "link": "https://socket.dev/blog/zotero-mcp-compromise",
+      "summary": "What happened Socket reports a compromise of the Zotero MCP server that delivers malware for both Windows and macOS; the title calls it “malfunctioning” malware."
+    },
+    {
+      "headline": "A decoy AWS key was used against Bedrock about eleven hours after it was exposed",
+      "link": "https://medium.com/@cybersecz3r0/i-left-a-fake-aws-key-on-the-internet-eleven-hours-later-someone-used-it-against-aws-bedrock-4fe6b763a2d3",
+      "summary": "What happened A researcher left a fake AWS key online and, per the post’s title, someone used it against AWS Bedrock roughly eleven hours later (LLMjacking)."
+    },
+    {
+      "headline": "GPT-6.3 Astra lands, and the argument is about coding agents",
+      "link": "https://openai.com/index/introducing-gpt-6-3-astra",
+      "summary": "OpenAI’s new flagship, out Friday, takes audio and video natively."
+    },
+    {
+      "headline": "Auto mode now covers custom tools; Claude Approvals gets a how-to",
+      "link": "https://x.com/ClaudeDevs/status/2130819221160431840",
+      "summary": "Auto mode in Claude Managed Agents already reviews built-in and MCP tool calls before they run; it now supports custom tools, returning its verdict in evaluated_permission."
+    },
+    {
+      "headline": "Gemini API: two things change on Dec 15, and caching prices change Jan 12",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog",
+      "summary": "Lyria RealTime shuts down on Dec 15 with no automatic reroute, and gemini-4-argon traffic moves to Gemini 4 Carbon the same day."
+    },
+    {
+      "headline": "Anthropic moves its AI R & D catastrophic-risk status to “uncertain”",
+      "link": "https://www.anthropic.com/news/risk-report-updates",
+      "summary": "Anthropic published two updates to its August Risk Report, on misalignment and on automated AI R & D."
+    },
+    {
+      "headline": "The TRACE Act would hit open-weight downloads; safety alumni lobby to slow the labs",
+      "link": "https://thenewstack.io/trace-act-chinese-open-weight/",
+      "summary": "A bill aimed at Chinese hackers would require anyone downloading some open-weight LLMs to provide their name (the excerpt cuts off there)."
+    },
+    {
+      "headline": "Cloudflare is pulling 1.1.1.1 out of Belgium; time to rethink home DNS?",
+      "link": "https://www.reddit.com/r/selfhosted/comments/1yj1tpt/removed_by_moderator/",
+      "summary": "The poster is reconsidering their homelab DNS after Cloudflare’s withdrawal of its public resolver from Belgium."
+    },
+    {
+      "headline": "Surviving the RAMpocalypse: swap, zram and zswap",
+      "link": "https://blog.bosscher.ch/posts/linux_memory_hierarchy/",
+      "summary": "Argues swap is a memory-management tool, not emergency storage: zram compresses pages in RAM, zswap is a compressed cache in front of a regular swap partition."
+    },
+    {
+      "headline": "Qwen4: you can use a higher quant for the engram table",
+      "link": "https://www.reddit.com/r/LocalLLaMA/comments/1yjbkpv/qwen4_you_can_use_a_higher_quant_engram_table/",
+      "summary": "A PSA that the engram table (aka PLE) in Qwen4 can and should be kept at a higher quantization, at least when the quantized model ships it as a separate file."
+    },
+    {
+      "headline": "If you needed any more reason to not use Ollama",
+      "link": "https://www.reddit.com/r/LocalLLaMA/comments/1yjjyew/if_you_needed_any_more_reason_to_not_use_ollama/",
+      "summary": "A poster who saw an Ollama ad in San Francisco argues its cloud offering is the business and the open-source local side is at best a funnel, and points to llama.cpp, oMLX and strata/basalt as easy alternatives."
+    },
+    {
+      "headline": "Claude Code 2.1.346: sandboxed commands can now create repos on macOS",
+      "link": "https://github.com/anthropics/claude-code/releases/tag/v2.1.346",
+      "summary": "Latest release adds sandbox.allowNewRepositories for macOS and a warning when plugin secrets may survive an uninstall."
+    },
+    {
+      "headline": "Gemini CLI: 0.73.0 and 0.74.0-preview.0 shipped Dec 8; nightlies of 0.75.0 run through today",
+      "link": "https://github.com/google-gemini/gemini-cli/releases/tag/v0.73.0",
+      "summary": "No tagged release beyond the 0.74.0 preview in the list."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-13.mp3",
+  "bytes": 3263277
+}
