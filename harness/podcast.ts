@@ -14,9 +14,9 @@
  *
  * Run: bun harness/podcast.ts <site-dir>     (entrypoint.sh does, after the page publishes)
  */
-import Anthropic from "@anthropic-ai/sdk";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { claudeClient, missingClaudeAuth } from "./claude-client";
 import { CLOSING_PAUSE_SECONDS, END_PAD_SECONDS, bunSpawner, encodeMp3, silencePcm, splitClosing, type Spawner } from "./podcast/audio";
 import { parseEdition, storySummary } from "./podcast/edition";
 import { datesToPrune, episodeTitle, keepFromEnv, readEpisodes, type EpisodeMeta } from "./podcast/feed";
@@ -51,7 +51,7 @@ export interface PodcastDeps {
   siteDir: string;
   env: Record<string, string | undefined>;
   now: Date;
-  /** Called only once the episode is going ahead, so a skip needs no Anthropic key. */
+  /** Called only once the episode is going ahead, so a skip needs no Claude sign-in. */
   makeClient: () => ScriptClient;
   fetchImpl?: typeof fetch;
   spawn?: Spawner;
@@ -217,9 +217,10 @@ if (import.meta.main) {
   if (!siteDir) throw new Error("usage: bun harness/podcast.ts <site-dir>");
   const env = process.env;
   try {
-    // Checked here so a missing key fails before any work, while a missing GEMINI_API_KEY still skips quietly.
-    if (env.GEMINI_API_KEY?.trim() && !env.ANTHROPIC_API_KEY) throw new Error("Expected ANTHROPIC_API_KEY to write the script; it is not set");
-    const result = await makeEpisode({ siteDir, env, now: new Date(), makeClient: () => new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }) });
+    // Checked here so a missing sign-in fails before any work, while a missing GEMINI_API_KEY still skips quietly.
+    const missing = missingClaudeAuth(env);
+    if (env.GEMINI_API_KEY?.trim() && missing) throw new Error(`Expected a way to sign in to Claude to write the script; ${missing}`);
+    const result = await makeEpisode({ siteDir, env, now: new Date(), makeClient: () => claudeClient(env) });
     if (result.status === "skipped") process.exit(EXIT_SKIPPED);
   } catch (err) {
     console.error(`[podcast] Encountered an error while making today's episode; no episode today. ${(err as Error).message}`);
