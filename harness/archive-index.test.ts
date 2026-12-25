@@ -12,11 +12,14 @@ test("finds the lead from the meta tag, then data-lead, then the first h2", () =
   expect(leadHeadline("<p>nothing</p>")).toBeNull();
 });
 
-test("points an archived page's icon and manifest links at the site root, once", () => {
-  const page = '<link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest"><script src="homepage.js?v=1">';
+test("points an archived page's icon, manifest and style links at the site root, once", () => {
+  const page = '<link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="artificer/artificer.css"><link rel="stylesheet" href="context.css"><script src="artificer/artificer-theme.js" defer></script><script src="homepage.js?v=1">';
   const fixed = rootLinksFromArchive(page);
   expect(fixed).toContain('href="../../icon.svg"');
   expect(fixed).toContain('href="../../manifest.webmanifest"');
+  expect(fixed).toContain('href="../../artificer/artificer.css"');
+  expect(fixed).toContain('href="../../context.css"');
+  expect(fixed).toContain('src="../../artificer/artificer-theme.js"');
   expect(fixed).toContain('src="homepage.js?v=1"');
   expect(rootLinksFromArchive(fixed)).toBe(fixed);
 });
@@ -44,6 +47,7 @@ test("indexes editions newest first with their headlines and fixes their links",
   const index = readFileSync(join(site, "archive", "index.html"), "utf-8");
   expect(index.indexOf("2026-11-17/")).toBeLessThan(index.indexOf("2026-11-16/"));
   expect(index.indexOf("2026-11-16/")).toBeLessThan(index.indexOf("2026-11-15/"));
+  expect(index).toContain('<h2 class="section-title">November 2026</h2>');
   expect(index).toContain("<span>New lead</span>");
   expect(index).toContain("<span>Old lead</span>");
   expect(index).toContain("No headline recorded");

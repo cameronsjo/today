@@ -1,6 +1,10 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { parseHTML } from "linkedom";
+import { parseEdition, storySummary } from "./podcast/edition";
 import { renderSite } from "./render";
+import { THEME_BOOT } from "./theme";
 
 const COMPONENT = `import React from 'react';
 export default function PersonalizedHomepage() {
@@ -13,28 +17,25 @@ test("server-renders the component and bundles a self-contained hydration script
   expect(html).toContain('<a href="https://news.ycombinator.com/">Hacker News</a>');
   expect(html).toContain('src="homepage.js?v=');
   expect(html).toContain('static.cloudflareinsights.com/beacon.min.js');
-  expect(html).toContain(':root[data-theme="night"]');
-  expect(html).toContain('[data-theme-toggle]');
-  // The shell owns the theme button: one outside #root (hydration can't touch it), and any the agent writes inside #root is hidden.
+  // The look is files beside the page: Artificer first, then the page's own layer.
+  expect(html.indexOf('href="artificer/artificer.css"')).toBeGreaterThan(0);
+  expect(html.indexOf('href="context.css"')).toBeGreaterThan(html.indexOf('href="artificer/artificer.css"'));
+  // The shell owns the theme words: last on the page, outside #root so hydration can't touch them.
   const page = parseHTML(html).document;
-  expect(page.querySelectorAll('[data-theme-toggle]')).toHaveLength(1);
-  expect(page.querySelector('#shell-bar > button[type="button"][data-theme-toggle]')).not.toBeNull();
-  expect(page.querySelector('#root #shell-bar')).toBeNull();
-  expect(page.querySelector('#shell-bar')?.nextElementSibling?.id).toBe('root');
-  expect(html).toContain('#root [data-theme-toggle]{display:none!important}');
+  expect(page.querySelectorAll('[data-theme-switch]')).toHaveLength(1);
+  expect(page.querySelector('#root [data-theme-switch]')).toBeNull();
+  expect(page.querySelector('#root')?.nextElementSibling?.querySelector('[data-theme-switch]')).not.toBeNull();
   expect(html).toContain('<link rel="apple-touch-icon" href="apple-touch-icon.png">');
   expect(html).toContain('<link rel="icon" href="icon.svg" type="image/svg+xml">');
   expect(html).toContain('<link rel="manifest" href="manifest.webmanifest">');
   expect(html).toContain('navigator.serviceWorker.register(root+"sw.js"');
-  expect(html).toContain('[data-story][data-new]::before');
-  expect(html).toContain('.pod-seek::-webkit-slider-thumb');
   expect(html).toContain('<meta name="apple-mobile-web-app-capable" content="yes">');
   // Bundled, not imported from a CDN at view time.
   expect(script).not.toMatch(/from\s*["']react["']/);
   expect(script).toContain("Hacker News!");
 });
 
-// A page shaped like the gazette: masthead (date line with the theme toggle, title), then the rail and the stories.
+// A small page in the older markup: masthead (date line with its own theme toggle, title), then a rail and the stories.
 const GAZETTE = `import React from 'react';
 export default function Gazette() {
   return (
@@ -74,20 +75,66 @@ export default function P() {
   }
 });
 
-describe("the theme button script", () => {
-  test("labels the shell's button, and leaves an agent-written toggle inside #root alone", async () => {
-    const { html } = await renderSite(GAZETTE, new Date("2026-12-11T06:00:00Z"), {});
+describe("the theme before first paint", () => {
+  function boot(saved: Record<string, string>, prefersLight = false) {
+    const { document } = parseHTML("<!doctype html><html><body></body></html>");
+    const store = { ...saved };
+    new Function("document", "matchMedia", "localStorage", THEME_BOOT)(
+      document,
+      () => ({ matches: prefersLight }),
+      { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => void (store[k] = v) },
+    );
+    return { theme: document.documentElement.getAttribute("data-theme"), saved: store["artificer.theme"] as string | undefined };
+  }
+
+  test("follows the system until something is picked", () => {
+    expect(boot({}, true)).toEqual({ theme: "light", saved: undefined });
+    expect(boot({}, false)).toEqual({ theme: "dark", saved: undefined });
+    expect(boot({ "artificer.theme": "auto" }, true).theme).toBe("light");
+  });
+
+  test("keeps a Night or Day pick made with the old button, until a new pick is made", () => {
+    expect(boot({ theme: "night" }, true)).toEqual({ theme: "dark", saved: "dark" });
+    expect(boot({ theme: "ivory" }, false)).toEqual({ theme: "light", saved: "light" });
+    expect(boot({ theme: "night", "artificer.theme": "light" }).theme).toBe("light");
+  });
+});
+
+describe("the edition the instructions ask for", () => {
+  const read = (path: string) => readFileSync(join(import.meta.dir, "..", path), "utf-8");
+  const css = read("hosted/static/artificer/artificer.css") + read("hosted/static/context.css");
+  const styled = (name: string) => new RegExp(`\\.${name}(?![\\w-])`).test(css);
+  const classes = (source: string) => new Set([...source.matchAll(/(?:className|class)="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)));
+  const fixture = read("harness/fixtures/edition.tsx");
+
+  test("every class it names is styled, and the fixture uses the same ones", () => {
+    const named = classes(read("hosted/instructions.md"));
+    expect(named.size).toBeGreaterThan(25);
+    expect([...named].filter((c) => !styled(c))).toEqual([]);
+    expect([...classes(fixture)].filter((c) => !named.has(c))).toEqual([]);
+  });
+
+  test("the podcast's reader finds every story, brief ones included, with its headline and source", async () => {
+    const { html } = await renderSite(fixture, new Date("2026-12-25T11:00:00Z"), {});
     const { document } = parseHTML(html);
-    const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((s) => s.includes("localStorage.setItem"));
-    if (!script) throw new Error("no theme script in the page");
-    document.documentElement.setAttribute("data-theme", "night");
-    new Function("document", "matchMedia", "localStorage", "setTimeout", script)(document, () => ({ matches: true }), { setItem() {} }, () => 0);
-    const shell = document.querySelector("#shell-bar [data-theme-toggle]");
-    const agent = document.querySelector("#root [data-theme-toggle]");
-    expect(shell?.textContent).toBe("Day");
-    expect(shell?.getAttribute("aria-pressed")).toBe("true");
-    expect(agent?.textContent).toBe("Night");
-    expect(agent?.hasAttribute("aria-pressed")).toBe(false);
+    const { stories } = parseEdition(html);
+    expect(stories).toHaveLength(document.querySelectorAll(".lead, .story, .brief").length);
+    expect(document.querySelectorAll(".brief").length).toBeGreaterThan(0);
+    for (const story of stories) {
+      expect(story.headline).not.toBe("");
+      expect(story.link).toMatch(/^https?:/);
+      expect(storySummary(story)).not.toBe("");
+    }
+    // A brief's one-line row repeats its source beside the headline; that copy is not part of the story's words.
+    const brief = document.querySelector(".brief");
+    const first = stories.find((s) => s.headline === brief?.querySelector("h3")?.textContent);
+    const blurb = brief?.querySelector(".accordion__body > p")?.textContent ?? "";
+    expect(blurb.startsWith(first ? storySummary(first).slice(0, 40) : "no such story")).toBe(true);
+    expect(html).toContain('<meta name="lead" content="METR: ');
+    // Every name in the sections row has its section.
+    for (const a of Array.from(document.querySelectorAll(".edition-nav a"))) {
+      expect(document.getElementById((a.getAttribute("href") ?? "").slice(1))).not.toBeNull();
+    }
   });
 });
 
@@ -130,7 +177,7 @@ describe("the podcast bar", () => {
     expect(bar?.querySelector("span")?.textContent).toBe("Listen \u00b7 Monday, December 7");
     expect(bar?.querySelector("audio")?.getAttribute("src")).toBe("podcast/2026-12-07.mp3");
     expect(bar?.querySelector("audio")?.getAttribute("preload")).toBe("none");
-    // The browser's own controls are hidden; the gazette-styled ones drive the audio.
+    // The browser's own controls are hidden; the page's own ones drive the audio.
     expect(bar?.querySelector("audio")?.hasAttribute("controls")).toBe(false);
     expect(bar?.querySelector("audio")?.hidden).toBe(true);
     expect(bar?.querySelector("a")?.getAttribute("href")).toBe("podcast/feed.xml");
@@ -264,14 +311,14 @@ describe("the podcast bar", () => {
     const { document } = await run({ date: "2026-12-07", file: "2026-12-07.mp3" }, "/today/", { component: COMPONENT, hydrated: false });
     const bar = document.querySelector("[data-podcast]");
     expect(bar?.nextElementSibling?.id).toBe("root");
-    expect(bar?.previousElementSibling?.id).toBe("shell-bar");
+    expect(bar?.previousElementSibling?.className).toBe("skip-link");
     expect(bar?.getAttribute("data-podcast")).toBe("top");
   });
 
   // The agent no longer writes the toggle, so the masthead is found by its title; one that still does is found by the toggle.
   const GAZETTE_NO_TOGGLE = GAZETTE.replace("<button data-theme-toggle>Night</button>", "");
-  for (const [name, component] of [["an agent-written toggle", GAZETTE], ["no agent toggle", GAZETTE_NO_TOGGLE]] as const) {
-    test(`places the bar under the masthead, not at the shell's button: ${name}`, async () => {
+  for (const [name, component] of [["an agent-written toggle", GAZETTE], ["no toggle of its own", GAZETTE_NO_TOGGLE]] as const) {
+    test(`places the bar under the masthead: ${name}`, async () => {
       const { document } = await run({ date: "2026-12-07", file: "2026-12-07.mp3" }, "/today/", { component });
       const bar = document.querySelector("[data-podcast]");
       expect(bar?.previousElementSibling?.id).toBe("masthead");

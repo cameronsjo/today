@@ -45,8 +45,10 @@ token: list them as `https://x.com/<handle>` and set `RSSHUB_URL`.
   (`apple-touch-icon.png`, 180px), the favicons (`icon.svg`, `favicon-32.png`)
   the web app manifest with its icons, so the page opens full-screen when
   launched from a phone's home screen, and `sw.js`, the service worker that
-  keeps the latest edition for reading offline. The build copies them next to
-  `index.html`.
+  keeps the latest edition for reading offline. The look is there too:
+  `artificer/`, a vendored copy of the Artificer design system, and
+  `context.css`, this page's own layer on top ([how they fit together](docs/artificer-adaptations.md)).
+  The build copies them all next to `index.html`.
 - **Running it:** `docker/Dockerfile`. It needs `ANTHROPIC_API_KEY`,
   `PAGES_REPO` (`owner/repo`) and `DEPLOY_KEY_B64` (a base64-encoded deploy key
   with write access). Optional: `RSSHUB_URL`, `BUILD_AT` (default `05:00`,

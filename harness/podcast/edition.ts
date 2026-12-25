@@ -85,7 +85,8 @@ export function storySummary(story: Pick<EditionStory, "headline" | "text">): st
 /** Stories and page text from a rendered index.html. Nested data-story elements count once, as part of their outer story. */
 export function parseEdition(html: string): Edition {
   const { document } = parseHTML(html);
-  for (const el of Array.from(document.querySelectorAll("script, style, noscript, template"))) el.remove();
+  // A brief's closed row shows its source beside the headline, and its body says it again with the link.
+  for (const el of Array.from(document.querySelectorAll("script, style, noscript, template, .brief > summary > .source"))) el.remove();
   const root = document.getElementById("root") ?? document.body;
   const outer = Array.from(root.querySelectorAll("[data-story]")).filter((el) => !el.parentElement?.closest("[data-story]"));
   const stories = outer.map((el, i): EditionStory => {
