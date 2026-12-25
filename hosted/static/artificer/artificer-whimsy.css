@@ -1,0 +1,710 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ARTIFICER · Whimsy · v0.10.0  (the sanctioned exception)
+   ─────────────────────────────────────────────────────────────────────────
+   This file is the ONE place in Artificer where the "no looping decoration"
+   and "no raw color" rules are deliberately relaxed. Read themes/CLAUDE.md
+   § Whimsy before reaching for it.
+
+   What it is: a flowing sine-wave rainbow — the feeling of Claude Code's
+   "ultrathink" shimmer — for *user-defined fun elements* and whimsical
+   operations (celebrations, easter eggs, the brand wordmark, long "thinking"
+   states). Opt-in only. Never on chrome, never on anything load-bearing.
+
+   Two palettes ship:
+     • DEFAULT (spectrum) — a BURNISHED full-spectrum rainbow, generated in
+       oklch at the palette's own lightness + chroma. The "normal RGB" look,
+       kept in-family. Dial --whimsy-c up only when you mean it.
+     • .whimsy--brand — cycles through Artificer's REAL semantic tokens
+       (gold → rose → brand-purple-bright → steel → gold). It reads the live
+       CSS vars, so it tracks light/dark for free and is unmistakably ours.
+       More tonal variation than the spectrum by design — the brand colors
+       aren't uniform lightness, so the brand cycle breathes.
+
+   Configure easily: --whimsy-gradient IS the knob. Override it on any scope to
+   bring your own palette, e.g.
+     style="--whimsy-gradient: linear-gradient(100deg, var(--success), var(--accent), var(--success))"
+   The two presets above are just two values of that one variable.
+
+   Reduced-motion: the flow stops, the burnished gradient stays. Still joyful,
+   still accessible. Whimsy text is display/bold only — never body copy.
+   Depends on artificer.css (--ease, --font-mono, brand tokens).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* The knobs. Override on a scope to retune locally. */
+  --whimsy-l:      0.80; /* @kind other */    /* lightness of the spectrum (dark mode)   */
+  --whimsy-c:      0.115; /* @kind other */   /* chroma — palette-muted. ~0.20 = vivid.  */
+  --whimsy-angle:  100deg; /* @kind other */  /* gradient direction across the text      */
+  --whimsy-speed:  7s; /* @kind other */      /* one full hue cycle. Calm, not frantic.  */
+  --whimsy-bob:    2.6s; /* @kind other */    /* sine-wave bob period (wave variant)     */
+  --whimsy-rise:   0.16em; /* @kind other */  /* sine-wave bob amplitude                 */
+  --whimsy-settle-speed: 150s; /* @kind other */ /* glacial rest cycle — ~2.5min, sub-perceptual */
+  --whimsy-dissolve-hold: 800ms; /* @kind other */   /* graceful exit: fully-lit before receding */
+  --whimsy-dissolve-fade: 2000ms; /* @kind other */  /* graceful exit: opacity fade-out duration  */
+
+  /* Burnished spectrum — hue stops walk Artificer's own brand hues and loop
+     (first == last so the flow is seamless). Built lazily from the knobs,
+     so a light-mode --whimsy-l/c override below just works. */
+  --whimsy-gradient: linear-gradient(
+    var(--whimsy-angle),
+    oklch(var(--whimsy-l) var(--whimsy-c)  85),   /* gold        */
+    oklch(var(--whimsy-l) var(--whimsy-c) 150),   /* apothecary  */
+    oklch(var(--whimsy-l) var(--whimsy-c) 200),   /* cyan        */
+    oklch(var(--whimsy-l) var(--whimsy-c) 235),   /* steel       */
+    oklch(var(--whimsy-l) var(--whimsy-c) 290),   /* brand purple*/
+    oklch(var(--whimsy-l) var(--whimsy-c) 340),   /* rose        */
+    oklch(var(--whimsy-l) var(--whimsy-c)  30),   /* amber/brick */
+    oklch(var(--whimsy-l) var(--whimsy-c)  85)    /* → gold      */
+  );
+
+  /* Brand palette — the system's real tokens in motion. Auto-tracks theme
+     because it references the live vars. First == last so the loop is seamless.
+     v0.28: the FOREGROUND purple (-bright) replaces the deep surface purple,
+     which sat near 2:1 on dark (1.67:1) and made the word go muddy mid-flow;
+     apothecary green (3.39:1) leaves the loop too: below the 4.5:1 text floor on dark. */
+  --whimsy-gradient-brand: linear-gradient(
+    var(--whimsy-angle),
+    var(--accent,              #dbbb6f),        /* gold        */
+    var(--attention,           #c4808a),        /* rose        */
+    var(--brand-purple-bright, #b095e0),        /* purple      */
+    var(--steel,               #b8cad4),        /* steel       */
+    var(--accent,              #dbbb6f)         /* → gold      */
+  );
+
+  /* Night ground for .whimsy-sky (#501) — derived from tokens, no new hex.
+     scripts/icon-recipe.mjs reads these two declarations and resolves them
+     (var() or an oklab color-mix) for the app icon, so keep them in one of
+     those two forms. A deep night at the zenith (--bg-inactive
+     with a touch of the deepest brand purple) that ends exactly on --bg, so
+     the band meets the page with no seam (owner ruling 2026-09-27, from the
+     Gatehouse header: the first, brighter purple read too loud). --fg holds
+     11.2:1 or better across the whole band. */
+  --whimsy-night-top:    color-mix(in oklab, var(--bg-inactive) 76%, var(--brand-purple-fill)); /* @kind color */
+  --whimsy-night-bottom: var(--bg); /* @kind color */
+  --whimsy-sky-speed:    40s; /* @kind other */    /* one sky cycle — slow drift, not a sweep */
+  --whimsy-sky-opacity:  0.1; /* @kind other */    /* flowing field over the ground — a faint tint, never a fill */
+  /* Dawn for .whimsy-sky--dawn: the sun's radius and where it sits on the
+     band's bottom edge. The rays reach 3.8 and 6.2 radii. --whimsy-dawn-x
+     takes a length or a percentage only: it also feeds a calc() in the
+     horizon mask, where a keyword such as `right` is invalid. */
+  --whimsy-dawn-r:       28px; /* @kind spacing */
+  --whimsy-dawn-x:       50%; /* @kind other */
+  --whimsy-dawn-a:       24%; /* @kind other */   /* ray ink at the root — the ceiling; rays fade from here */
+
+  /* Sine-wave mask for the rainbow rule (one period = 64px). */
+  --whimsy-wave-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='22' viewBox='0 0 64 22'><path d='M0 11 Q 8 2 16 11 T 32 11 T 48 11 T 64 11' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'/></svg>"); /* @kind other */
+}
+
+/* Light mode (ivory paper) — the spectrum must darken to read on cream.
+   Same hues, lower lightness, a touch more chroma so it stays present. */
+:root[data-theme="light"],
+:root:not([data-theme]) {
+  --whimsy-l: 0.80; /* @kind other */
+}
+:root[data-theme="light"] {
+  --whimsy-l: 0.52; /* @kind other */
+  --whimsy-c: 0.135; /* @kind other */
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) { --whimsy-l: 0.52; /* @kind other */ --whimsy-c: 0.135; /* @kind other */ }
+}
+
+/* Silver inverts on cream: warm graphite/ink so it reads on the paper bg,
+   with a faint bone undertone (hue ~75) instead of a cold grey. */
+:root[data-theme="light"] .whimsy--silver {
+  --whimsy-gradient: linear-gradient(
+    var(--whimsy-angle),
+    oklch(0.42 0.012 75),
+    oklch(0.26 0.012 75),
+    oklch(0.46 0.012 75),
+    oklch(0.22 0.012 75),
+    oklch(0.42 0.012 75)
+  );
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .whimsy--silver {
+    --whimsy-gradient: linear-gradient(
+      var(--whimsy-angle),
+      oklch(0.42 0.012 75),
+      oklch(0.26 0.012 75),
+      oklch(0.46 0.012 75),
+      oklch(0.22 0.012 75),
+      oklch(0.42 0.012 75)
+    );
+  }
+}
+
+/* ─── The signature: flowing burnished rainbow on text ─────────────────────
+   Apply to a word or short phrase set large + bold. The gradient is clipped
+   to the glyphs and flows. This is the "ultrathink" look. */
+.whimsy,
+.whimsy-char {
+  background-image: var(--whimsy-gradient);
+  background-size: 200% 100%;
+  background-repeat: repeat;     /* TILE — so glyphs are always covered.
+                                    no-repeat let the gradient scroll off and
+                                    the (transparent) text vanish, then pop. */
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: whimsy-flow var(--whimsy-speed) linear infinite;
+  /* recommended, not enforced — gradients read best heavy + tight */
+  font-weight: 700;
+}
+@keyframes whimsy-flow {
+  from { background-position:   0% 50%; }
+  to   { background-position: 200% 50%; }   /* exactly one tile → seamless loop */
+}
+
+/* ─── Wordmark integration: carry the gradient through to the burnished stop ─
+   When .wordmark and .whimsy share one element, -webkit-text-fill-color:
+   transparent is inherited by ::after but background-image is not, so the
+   accent stop vanishes behind a transparent fill with no gradient to clip to.
+   Re-establish the same gradient plumbing on ::after here so the stop flows
+   with the mark. The :not(.wordmark--stop-none) guard ensures period-bearing
+   marks that suppress the pseudo are unaffected even when .whimsy is present.
+   animation-delay: 0 is implicit (matches the parent's start position) so
+   the stop hue stays continuous with the flowing mark. */
+.wordmark.whimsy:not(.wordmark--stop-none)::after {
+  background-image: var(--whimsy-gradient);
+  background-size: 200% 100%;
+  background-repeat: repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: whimsy-flow var(--whimsy-speed) linear infinite;
+}
+
+/* Vivid — for the rare moment you want full saturation. Dial consciously. */
+.whimsy--vivid { --whimsy-c: 0.21; }
+
+/* Brand cycle — swap the spectrum for Artificer's real semantic colors.
+   Works on .whimsy text, .whimsy--wave, and .whimsy-rule alike (they all read
+   --whimsy-gradient). Brand mode ignores --whimsy-c/l — it uses the tokens. */
+.whimsy--brand { --whimsy-gradient: var(--whimsy-gradient-brand); }
+/* Signature — gold + purple only, the pair the tokens call the personal
+   signature. Narrower than brand: reads as Cameron's mark, not a rainbow.
+   For the wordmark and the footer; same display-only rules as all whimsy. */
+.whimsy--signature {
+  --whimsy-gradient: linear-gradient(var(--whimsy-angle),
+    var(--accent), var(--brand-purple-bright), var(--accent));
+}
+
+/* ─── Silver: a near-neutral metal sheen — the most restrained whimsy ──────
+   Black/white/grey/silver on dark; warm graphite on cream (text must contrast
+   its surface, so light mode inverts to ink-with-a-bone-undertone, not bone).
+   Quiet enough to consider for section headers. Defaults SLOW — a dignified
+   sheen, not a sweep. For a still metallic fill (recommended header default,
+   no motion at all) add .whimsy--no-flow. Ignores --whimsy-c. */
+.whimsy--silver {
+  --whimsy-speed: 16s;
+  --whimsy-gradient: linear-gradient(
+    var(--whimsy-angle),
+    oklch(0.66 0.006 255),   /* grey            */
+    oklch(0.88 0.005 255),   /* silver          */
+    oklch(0.74 0.006 255),   /* steel-grey      */
+    oklch(0.96 0.004 255),   /* near-white sheen */
+    oklch(0.66 0.006 255)    /* → grey (loop)   */
+  );
+}
+
+/* ─── Wave variant: per-character sine bob + travelling hue ────────────────
+   Needs Whimsy.hydrate() (artificer-whimsy.js) to split text into
+   .whimsy-char spans and stagger --d. Without JS it degrades to a flat
+   gradient on the original text — still fine. */
+.whimsy--wave > .whimsy-char {
+  display: inline-block;
+  white-space: pre;            /* preserve spaces between split chars */
+  animation-name:            whimsy-flow,        whimsy-bob;
+  animation-duration:        var(--whimsy-speed), var(--whimsy-bob);
+  animation-timing-function: linear,             var(--ease);
+  animation-iteration-count: infinite,           infinite;
+  animation-delay: var(--d, 0s), var(--d, 0s);
+  will-change: transform;
+}
+@keyframes whimsy-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(calc(-1 * var(--whimsy-rise))); }
+}
+
+/* ─── Rainbow rule: a sine wave the spectrum flows through ─────────────────
+   A divider / flourish for section breaks and celebration moments. */
+.whimsy-rule {
+  display: block;
+  width: 100%;
+  height: 22px;
+  border: 0;
+  margin: var(--s-lg) 0;
+  background-image: var(--whimsy-gradient);
+  background-size: 200% 100%;
+  background-repeat: repeat;
+  animation: whimsy-flow var(--whimsy-speed) linear infinite;
+  -webkit-mask-image: var(--whimsy-wave-mask);
+          mask-image: var(--whimsy-wave-mask);
+  -webkit-mask-repeat: repeat-x;
+          mask-repeat: repeat-x;
+  -webkit-mask-size: 64px 22px;
+          mask-size: 64px 22px;
+  -webkit-mask-position: center;
+          mask-position: center;
+}
+.whimsy-rule--sm { height: 16px; -webkit-mask-size: 48px 16px; mask-size: 48px 16px;
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='16' viewBox='0 0 48 16'><path d='M0 8 Q 6 1 12 8 T 24 8 T 36 8 T 48 8' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/></svg>");
+          mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='16' viewBox='0 0 48 16'><path d='M0 8 Q 6 1 12 8 T 24 8 T 36 8 T 48 8' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/></svg>"); }
+
+/* ─── Glow accent (optional) — a soft halo for hero whimsy moments ─────────
+   Use sparingly; pairs with .whimsy on a large wordmark. */
+.whimsy--glow { filter: drop-shadow(0 0 10px oklch(var(--whimsy-l) var(--whimsy-c) 290 / 0.35)); }
+
+/* ─── One-shot ignite state (Whimsy.watch / .celebrate toggle this) ────────
+   A trigger word matched, or a whimsical operation fired. */
+.is-whimsical { /* host hook — JS adds .whimsy to the target itself */ }
+
+/* ─── Per-effect toggles — flip any one layer off independently ────────────
+   Whimsy is layered: hue FLOW, the per-char BOB, and the optional GLOW halo.
+   Each switches off on its own; the others keep going. (Glow is itself opt-in
+   via .whimsy--glow, so "glow off" is just leaving the class off.) */
+
+/* Flow off — freeze the hue on a held slice. Gradient stays, motion stops. */
+.whimsy--no-flow.whimsy,
+.whimsy--no-flow.whimsy-rule { animation: none; background-position: 150% 50%; }
+.whimsy--no-flow.whimsy--wave > .whimsy-char {
+  animation-name: whimsy-bob;            /* keep the bob, drop the flow */
+  animation-duration: var(--whimsy-bob);
+  animation-timing-function: var(--ease);
+  animation-iteration-count: infinite;
+  background-position: 150% 50%;
+}
+/* Bob off — wave chars hold still; the hue keeps flowing. */
+.whimsy--no-bob.whimsy--wave > .whimsy-char {
+  animation-name: whimsy-flow;           /* keep the flow, drop the bob */
+  animation-duration: var(--whimsy-speed);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  transform: none;
+}
+
+/* ─── Settle — after a finite run, whimsy comes to rest ────────────────────
+   Whimsy.watch / .run / .scheduleSettle add one of these after N hue-cycles
+   so a moment doesn't loop forever. Two rests, both honoring the doctrine
+   that whimsy decorates and then gets out of the way:
+
+     .whimsy--settled  Motion stops cold; a burnished gradient stays (static).
+                       Same held slice as reduced-motion — a frozen rainbow.
+     .whimsy--glacial  Motion "stops" perceptually: the hue drifts through one
+                       full cycle over --whimsy-settle-speed (default 150s,
+                       ~2.5min), and ALL secondary motion (bob) is off. It
+                       never quite stills, but you'd never catch it moving. */
+
+.whimsy--settled.whimsy,
+.whimsy--settled.whimsy-rule,
+.whimsy--settled .whimsy-char {
+  animation: none !important;
+  background-position: 150% 50% !important;
+}
+.whimsy--settled .whimsy-char { transform: none !important; }
+
+.whimsy--glacial.whimsy,
+.whimsy--glacial.whimsy-rule,
+.whimsy--glacial .whimsy-char {
+  animation-name: whimsy-flow !important;
+  animation-duration: var(--whimsy-settle-speed) !important;
+  animation-timing-function: linear !important;
+  animation-iteration-count: infinite !important;
+}
+.whimsy--glacial .whimsy-char { transform: none !important; }
+
+/* ═══ Accessibility — flow stops, burnish stays ═══════════════════════════
+   The glacial selectors are listed explicitly (#221): .whimsy--glacial.whimsy
+   re-establishes animation-* longhands !important at (0,2,0), which out-ranks
+   a bare .whimsy guard at (0,1,0) — among !important declarations, specificity
+   decides per property. Matching the compound here ties the specificity, and
+   this block's later source position wins the tie: under reduced motion,
+   glacial degrades to the --settled rest (static burnish), as doctrine #6
+   demands. Found in the field by a consumer on the 0.10.1→0.18.0 upgrade. */
+@media (prefers-reduced-motion: reduce) {
+  .whimsy, .whimsy-char, .whimsy-rule,
+  .whimsy--glacial.whimsy,
+  .whimsy--glacial.whimsy-rule,
+  .whimsy--glacial .whimsy-char {
+    animation: none !important;
+    background-position: 150% 50%;   /* hold the gold-centred slice (amber → gold → green) */
+  }
+  .whimsy--wave > .whimsy-char { transform: none !important; }
+}
+
+/* ─── Dissolve — the graceful one-shot exit (Whimsy.dissolve / .celebrate) ──
+   The gradient is clipped to text (color:transparent), so it can't transition
+   to a solid — opacity is the only animatable handle. Fade the whole element
+   out (flow keeps shimmering as it recedes), then JS clears it. */
+.whimsy--dissolving {
+  transition: opacity var(--whimsy-dissolve-fade) var(--ease);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .whimsy--dissolving { transition: none; } /* JS also collapses to instant clear */
+}
+
+
+/* ─── Counter-line — the greeting that finishes its sentence (#343) ─────────
+   greeting() builds this from data-whimsy-greeting-counter. A real button that
+   reads as text. The second line keeps its space before it shows, so nothing
+   moves, and it fades by opacity, so screen readers always have both lines. It
+   shows once and stays. Reduced motion collapses --dur-max to 0. */
+.whimsy-counter {
+  margin: 0; padding: 0; border: 0; background: none;
+  min-height: 24px;
+  font: inherit; letter-spacing: inherit; text-align: inherit; color: inherit;
+  cursor: pointer;
+}
+.whimsy-counter > span { display: block; }
+.colophon__spine .whimsy-counter { text-align: center; }  /* the sign-off slot is centred */
+.whimsy-counter__line { opacity: 0; transition: opacity var(--dur-max) var(--ease); }
+.whimsy-counter.is-finished { cursor: default; }
+.whimsy-counter.is-finished > .whimsy-counter__line { opacity: 1; }
+@media (pointer: coarse) { .whimsy-counter { min-height: 44px; } }
+
+
+/* ─── Whimsy focus ring (opt-in · explicit request only) ───────────────────
+   A burnished ring that circles a focused control — delight layered OVER
+   the standard :focus-visible outline, never replacing it. The system
+   outline still guarantees WCAG focus visibility; this spins on top. It is
+   the ONE sanctioned whimsy use on an interactive control, and only when the
+   owner explicitly asks (see themes/CLAUDE.md § Whimsy). One per view.
+   Reduced-motion: the ring holds still (still visible); the outline still
+   does the a11y work. Reuses --whimsy-l/c/speed — no new tokens. */
+@property --whimsy-spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.whimsy-focus { position: relative; }
+.whimsy-focus::after {
+  content: ""; position: absolute; inset: -5px; border-radius: inherit;
+  padding: 2px; pointer-events: none;
+  background: conic-gradient(from var(--whimsy-spin),
+    oklch(var(--whimsy-l) var(--whimsy-c)  85),
+    oklch(var(--whimsy-l) var(--whimsy-c) 200),
+    oklch(var(--whimsy-l) var(--whimsy-c) 290),
+    oklch(var(--whimsy-l) var(--whimsy-c) 340),
+    oklch(var(--whimsy-l) var(--whimsy-c)  30),
+    oklch(var(--whimsy-l) var(--whimsy-c)  85));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity var(--dur-fast) var(--ease);
+}
+.whimsy-focus.whimsy--brand::after {
+  background: conic-gradient(from var(--whimsy-spin),
+    var(--accent), var(--attention), var(--brand-purple-bright),
+    var(--steel), var(--accent));
+}
+.whimsy-focus:focus-visible::after,
+.whimsy-focus:hover::after {
+  opacity: 1;
+  animation: whimsy-spin var(--whimsy-speed) linear infinite;
+}
+@keyframes whimsy-spin { to { --whimsy-spin: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .whimsy-focus:focus-visible::after,
+  .whimsy-focus:hover::after { animation: none; opacity: 1; }
+}
+
+
+/* ═══ Word vs character gradient — granularity (v0.11.0) ══════════════════════
+   Flow has two granularities. DEFAULT = WORD gradient: one continuous ramp
+   across the whole element (bare .whimsy) — colour ramps through and between
+   letters. OPT-IN = CHARACTER gradient: the gradient is mapped per glyph
+   (Whimsy.hydrate() / data-whimsy="wave" → .whimsy-char cells, each painting its
+   own slice). Word is the default; character is the opt-in capability the
+   travelling wave/bob rides on. See themes/_research/lane1-whimsy-gradient-
+   granularity.md. ════════════════════════════════════════════════════════ */
+
+/* Tiling sine for rainbow underlines — one clean period per 40px; start/end at
+   the same phase so repeat-x butts seamlessly. */
+:root { --whimsy-sine: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='10' viewBox='0 0 40 10'><path d='M0 5 Q 10 1.5 20 5 T 40 5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/></svg>"); /* @kind other */ }
+
+/* .whimsy--gold — a metal palette, cousin of .whimsy--silver. Slow (16s) so it
+   reads as near-static metal; add .whimsy--no-flow for a still gold fill. Metal
+   palettes pair best with a CHARACTER gradient (per-glyph metal = brushed/faceted). */
+.whimsy--gold {
+  --whimsy-speed: 16s;
+  --whimsy-gradient: linear-gradient(var(--whimsy-angle),
+    oklch(0.72 0.12 82), oklch(0.90 0.10 92), oklch(0.66 0.13 72),
+    oklch(0.95 0.06 96), oklch(0.72 0.12 82));
+}
+:root[data-theme="light"] .whimsy--gold {
+  --whimsy-gradient: linear-gradient(var(--whimsy-angle),
+    oklch(0.56 0.12 72), oklch(0.68 0.13 84), oklch(0.47 0.12 66),
+    oklch(0.73 0.11 88), oklch(0.56 0.12 72));
+}
+
+/* .whimsy-underline — a flowing rainbow sine that draws in under a link, in
+   lockstep with the mark's own flow. Contiguous tiling sine, faded ends,
+   travels; reveals L→R. Put it on the text element (made inline-block) so it
+   shares the mark's exact width + gradient. The sanctioned replacement for a
+   flat link underline on a .whimsy wordmark — see CLAUDE.md § Whimsy + § Brand. */
+.whimsy-underline { position: relative; display: inline-block; width: fit-content; }
+.whimsy-underline::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -0.3em; height: 10px;
+  background-image: var(--whimsy-gradient); background-size: 200% 100%;
+  animation: whimsy-flow var(--whimsy-speed) linear infinite, whimsy-wave-travel 3.2s linear infinite;
+  -webkit-mask-image: var(--whimsy-sine), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+          mask-image: var(--whimsy-sine), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  -webkit-mask-repeat: repeat-x, no-repeat; mask-repeat: repeat-x, no-repeat;
+  -webkit-mask-size: 40px 10px, 100% 100%; mask-size: 40px 10px, 100% 100%;
+  -webkit-mask-position: left center, center; mask-position: left center, center;
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+  clip-path: inset(0 100% 0 0); opacity: 0;
+  transition: clip-path var(--dur-max) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+.whimsy-underline:hover::after,
+.whimsy-underline:focus-visible::after { clip-path: inset(0 0 0 0); opacity: 1; }
+/* --on — latch the underline drawn-in permanently (the standing ".poke"). For
+   whimsy that doesn't wait for a pointer: the Pride greeting wears it all month.
+   Same revealed end-state as :hover; reduced-motion still freezes the flow
+   (the rule below) while leaving it visible. */
+.whimsy-underline--on::after { clip-path: inset(0 0 0 0); opacity: 1; }
+@keyframes whimsy-wave-travel {
+  from { -webkit-mask-position: 0 center, center;     mask-position: 0 center, center; }
+  to   { -webkit-mask-position: -40px center, center; mask-position: -40px center, center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .whimsy-underline::after { animation: none !important; background-position: 150% 50% !important; }
+}
+
+/* ═══ Night sky — the backdrop form of whimsy (#501) ══════════════════════════
+   A slow flowing brand field over a night ground, with a seeded starfield
+   (Whimsy.starfield / data-whimsy="sky"). Rule #5 ("display + bold only")
+   governs gradient TEXT; the sky is a non-text backdrop, so it lives by its
+   own bounds instead:
+     • only behind a header or hero band — never behind data, status, errors,
+       or body copy; foreground text stays on solid ground (--fg > 9:1)
+     • the sky and the wordmark it frames are ONE whimsy moment (rule #2) and
+       rest on one timer (rule #7 — Whimsy.starfield arms it)
+     • dark only: light mode hides the field and stars, leaving plain --bg
+     • never inside a small mark: at icon size stars turn to noise beside flat
+       chrome
+     • never stacked with a texture (texture rule #2); the one drawn mark a
+       sky may carry is its own dawn (.whimsy-sky--dawn, below)
+   Markup: <header data-whimsy="sky"> … <a class="wordmark whimsy whimsy--brand">
+   The stars layer is aria-hidden; the sky adds nothing to the a11y tree. */
+.whimsy-sky {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.whimsy-sky::before,
+.whimsy-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-base);
+  pointer-events: none;
+}
+/* The night ground. */
+.whimsy-sky::before {
+  background: linear-gradient(180deg, var(--whimsy-night-top), var(--whimsy-night-bottom));
+}
+/* The flowing field — the brand cycle, faded out toward the bottom so the
+   horizon stays quiet. Unlike text whimsy it drifts by TRANSFORM, not
+   background-position: the layer is two sky-widths wide with one gradient
+   tile per sky-width, and slides left by one tile per cycle. A transform
+   runs on the compositor; a background-position animation repaints this
+   whole band every frame, which is too much for a long-lived backdrop. */
+.whimsy-sky::after {
+  right: auto;
+  width: 200%;
+  background-image: var(--whimsy-gradient-brand);
+  background-size: 50% 100%;
+  background-repeat: repeat;
+  opacity: var(--whimsy-sky-opacity);
+  animation: whimsy-sky-drift var(--whimsy-sky-speed) linear infinite;
+  /* A mask reads alpha only; --fg is simply an opaque token. */
+  -webkit-mask-image: linear-gradient(180deg, var(--fg), transparent);
+          mask-image: linear-gradient(180deg, var(--fg), transparent);
+}
+/* Aurora — the same field in the cool half of the palette: green to steel to
+   purple and back, so the tile repeats without a seam (#539). Only the
+   gradient changes; ground, drift, rest and the dark-only rule are the sky's. */
+.whimsy-sky--aurora::after {
+  background-image: linear-gradient(var(--whimsy-angle),
+    var(--success), var(--steel), var(--brand-purple), var(--steel), var(--success));
+}
+@keyframes whimsy-sky-drift {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }   /* exactly one tile → seamless loop */
+}
+.whimsy-sky__stars {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-base);
+  pointer-events: none;
+}
+/* Paint order at --z-base follows the box tree: ::before (ground), then the
+   stars layer, then ::after (field). The field washing over the stars is
+   deliberate — one tint unifies the sky. Content rides above all three. */
+.whimsy-sky > :not(.whimsy-sky__stars) {
+  position: relative;
+  z-index: var(--z-raised);
+}
+
+/* Dawn — a deco sunburst on the band's bottom edge (.whimsy-sky--dawn).
+   Static: a half-sun outline, a horizon rule, and seventeen rays, long and short by
+   turns, in --accent. It is the sky's own horizon, not a stacked texture, so
+   it draws on the stars layer and needs the starfield (data-whimsy="sky" or
+   Whimsy.starfield). Dark only with the rest of the sky, since the light
+   rules below hide that layer. One sunburst, on the one sky a view may hold.
+     ::before  the rays — one conic of 17 wedges; the mask keeps every ray to
+               3.8 radii and the nine long ones to 6.2, fading to the tip
+     ::after   the sun as linework (a rim and a fainter ring) and the
+               horizon rule
+   Under a dawn the stars go plain --fg and the sparkles sit out, so the
+   band holds one metal on one ground.
+   Text over a ray: at the ray root (24% --accent on --bg) --fg holds 6.6:1
+   and --fg-secondary 4.9:1, both AA, and the ink fades from there. That is
+   under the sky's own 9:1, so keep text off the fan where the layout
+   allows: pad the band's bottom, or move the sun with --whimsy-dawn-x. */
+.whimsy-sky--dawn > .whimsy-sky__stars::before,
+.whimsy-sky--dawn > .whimsy-sky__stars::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --_r: var(--whimsy-dawn-r);
+  --_at: var(--whimsy-dawn-x) 100%;
+  --_ink: color-mix(in oklab, var(--accent) var(--whimsy-dawn-a), transparent);
+}
+.whimsy-sky--dawn > .whimsy-sky__stars::before {
+  background-image: repeating-conic-gradient(from -83.125deg at var(--_at),
+    var(--_ink) 0 .25deg, transparent 0 10.375deg);
+  -webkit-mask-image:
+    radial-gradient(circle at var(--_at),
+      transparent calc(var(--_r) * 1.3), #000 0, transparent calc(var(--_r) * 3.8)),
+    repeating-conic-gradient(from -83.125deg at var(--_at),
+      #000 0 .25deg, transparent 0 20.75deg),
+    radial-gradient(circle at var(--_at),
+      transparent calc(var(--_r) * 1.3), #000 0, transparent calc(var(--_r) * 6.2));
+          mask-image:
+    radial-gradient(circle at var(--_at),
+      transparent calc(var(--_r) * 1.3), #000 0, transparent calc(var(--_r) * 3.8)),
+    repeating-conic-gradient(from -83.125deg at var(--_at),
+      #000 0 .25deg, transparent 0 20.75deg),
+    radial-gradient(circle at var(--_at),
+      transparent calc(var(--_r) * 1.3), #000 0, transparent calc(var(--_r) * 6.2));
+  -webkit-mask-composite: source-over, source-in;
+          mask-composite: add, intersect;
+}
+/* The sun is linework, not a disc: a fine rim, a fainter hair ring outside
+   it, and a hair horizon that fades out 3.7 radii to each side. */
+.whimsy-sky--dawn > .whimsy-sky__stars::after {
+  --_rim: color-mix(in oklab, var(--accent) 70%, transparent);
+  --_ring: color-mix(in oklab, var(--accent) 26%, transparent);
+  background-image:
+    linear-gradient(to top, var(--_rim) var(--stroke-hair), transparent 0),
+    radial-gradient(circle at var(--_at),
+      transparent calc(var(--_r) - var(--stroke-fine)),
+      var(--_rim) 0 var(--_r),
+      transparent 0 calc(var(--_r) * 1.16 - var(--stroke-hair)),
+      var(--_ring) 0 calc(var(--_r) * 1.16),
+      transparent 0);
+  -webkit-mask-image: linear-gradient(to right,
+    transparent calc(var(--whimsy-dawn-x) - var(--_r) * 3.7), #000 calc(var(--whimsy-dawn-x) - var(--_r) * 1.2),
+    #000 calc(var(--whimsy-dawn-x) + var(--_r) * 1.2), transparent calc(var(--whimsy-dawn-x) + var(--_r) * 3.7));
+          mask-image: linear-gradient(to right,
+    transparent calc(var(--whimsy-dawn-x) - var(--_r) * 3.7), #000 calc(var(--whimsy-dawn-x) - var(--_r) * 1.2),
+    #000 calc(var(--whimsy-dawn-x) + var(--_r) * 1.2), transparent calc(var(--whimsy-dawn-x) + var(--_r) * 3.7));
+}
+/* A dawn sky is one metal on one ground: its stars drop their tints for
+   plain --fg, and the four-point sparkles sit out. */
+.whimsy-sky--dawn .whimsy-star::before { background: var(--fg); }
+.whimsy-sky--dawn .whimsy-star--sparkle { display: none; }
+
+/* A star — the element holds position and its base opacity; ::before draws
+   the tinted dot and twinkles. Tints are token roles softened toward --fg,
+   so the field reads as starlight, not as status colors. */
+.whimsy-star {
+  position: absolute;
+  width: calc(2 * var(--star-r, 1.7px));
+  height: calc(2 * var(--star-r, 1.7px));
+  transform: translate(-50%, -50%);
+  opacity: var(--star-o, 0.6);
+}
+.whimsy-star::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--star-tint, var(--accent)) 70%, var(--fg));
+  animation: whimsy-twinkle var(--star-period, 6s) var(--ease) infinite;
+  animation-delay: var(--d, 0s);
+}
+/* A sparkle — a four-point star over a soft glow. The glow is the element's
+   own background; the star shape is ::before, clipped, so the clip never
+   cuts the glow. */
+.whimsy-star--sparkle {
+  background: radial-gradient(closest-side,
+    color-mix(in oklab, var(--star-tint, var(--accent)) 45%, transparent),
+    transparent);
+}
+.whimsy-star--sparkle::before {
+  inset: 1px;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 57.7% 42.3%, 100% 50%, 57.7% 57.7%,
+                     50% 100%, 42.3% 57.7%, 0 50%, 42.3% 42.3%);
+}
+/* Twinkle — opacity only, dipping to 65% of the star's base (the element's
+   opacity multiplies in). Constant keyframes on purpose: a var() inside
+   @keyframes keeps 48 animations off the compositor, and on WebKit that
+   measurably stalls the main thread. */
+@keyframes whimsy-twinkle {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.65; }
+}
+
+/* Settle — the sky rests with its wordmark (Whimsy.starfield arms one timer
+   that adds these to the sky, every star, and every .whimsy inside).
+   Glacial: the field drifts at --whimsy-settle-speed; stars hold at base.
+   Static: everything freezes. Compound selectors, !important, and the
+   reduced-motion list below all mirror the #221 pattern above. */
+.whimsy-sky.whimsy--glacial::after {
+  animation-name: whimsy-sky-drift !important;
+  animation-duration: var(--whimsy-settle-speed) !important;
+  animation-timing-function: linear !important;
+  animation-iteration-count: infinite !important;
+}
+.whimsy-sky.whimsy--settled::after {
+  animation: none !important;
+}
+.whimsy-star.whimsy--glacial::before,
+.whimsy-star.whimsy--settled::before {
+  animation: none !important;
+}
+
+/* Reduced motion freezes the whole sky: no drift, no twinkle. Every settle
+   compound is listed so its !important longhands tie on specificity and
+   this later block wins (#221). */
+@media (prefers-reduced-motion: reduce) {
+  .whimsy-sky::after,
+  .whimsy-sky.whimsy--glacial::after,
+  .whimsy-sky.whimsy--settled::after,
+  .whimsy-star::before,
+  .whimsy-star.whimsy--glacial::before,
+  .whimsy-star.whimsy--settled::before {
+    animation: none !important;
+  }
+}
+
+/* Dark only — light mode hides the ground, the field, and the stars, and the
+   sky falls back to the plain page surface. Both light branches, mirroring
+   the light rules at the top of this file. */
+:root[data-theme="light"] .whimsy-sky::before,
+:root[data-theme="light"] .whimsy-sky::after,
+:root[data-theme="light"] .whimsy-sky__stars {
+  display: none;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .whimsy-sky::before,
+  :root:not([data-theme]) .whimsy-sky::after,
+  :root:not([data-theme]) .whimsy-sky__stars {
+    display: none;
+  }
+}

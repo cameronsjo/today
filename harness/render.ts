@@ -7,6 +7,7 @@ import { transform } from "sucrase";
 import React from "react";
 import { renderToString } from "react-dom/server";
 import { escapeHtml, leadHeadline } from "./archive-index";
+import { THEME_BOOT } from "./theme";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -64,32 +65,29 @@ hydrateRoot(document.getElementById("root")!, React.createElement(Hydrated));
 }
 
 /**
- * The two editions. The agent styles the page only with these variables, so the
- * shell can switch editions: the reader's system setting by default, or the
- * Night button, remembered per browser.
+ * The look is Artificer: hosted/static/artificer/ is a vendored copy of the
+ * design system (its provenance.json names the version), and
+ * hosted/static/context.css is this page's own layer on top. The agent writes
+ * class names from those two files, not styles, so the page looks the same
+ * every morning (see hosted/instructions.md).
  */
-const IVORY = "--bg:#f5ead0;--raised:#eddcc0;--fg:#20203e;--fg2:#3d3424;--border:#cbb88a;--accent:#7a5a10;--steel:#2e4a5a;--purple:#5a35b0;--urgent:#8a2418;--good:#2d6644;color-scheme:light";
-const NIGHT = "--bg:#292c33;--raised:#313540;--fg:#e8e6e1;--fg2:#c5c8c6;--border:#4a4f5c;--accent:#dbbb6f;--steel:#b8cad4;--purple:#b095e0;--urgent:#e6a8a2;--good:#8fc7a0;color-scheme:dark";
-const THEME_CSS = `:root{${IVORY}}
-@media (prefers-color-scheme: dark){:root:not([data-theme="ivory"]){${NIGHT}}}
-:root[data-theme="night"]{${NIGHT}}
-html,body{margin:0;background:var(--bg);color:var(--fg)}
-details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}
-details>summary::after{content:" +"}details[open]>summary::after{content:" \\2212"}
-[data-story][data-new]::before{content:"new";display:inline-block;margin:0 0 6px;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--bg);font:600 .68rem/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
-/* The shell owns the Night button: one pill in its own row above #root, so the agent's masthead markup can't push it off the column. An agent-written toggle inside #root is hidden. */
-#shell-bar{box-sizing:border-box;max-width:1200px;margin:0 auto;padding:clamp(10px,2vw,20px) clamp(16px,4vw,44px) 0;display:flex;justify-content:flex-end}
-#shell-bar button{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.7rem;line-height:1.4;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;color:var(--accent);background:transparent;border:1px solid var(--border);border-radius:999px;padding:3px 12px;cursor:pointer;transition:border-color .15s ease,color .15s ease}
-#shell-bar button:hover{border-color:var(--accent)}
-#shell-bar button:focus-visible{outline:2px solid var(--steel);outline-offset:2px}
-#root [data-theme-toggle]{display:none!important}`;
-/** Runs before first paint so a saved choice doesn't flash the other edition. */
-const THEME_BOOT = `try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}`;
-/** Wires the shell's [data-theme-toggle] button; delegated, so hydration can't drop it. Skips any inside #root (hidden, the agent's own): rewriting its text before hydration would mismatch the server markup. */
-const THEME_TOGGLE = `(function(){var r=document.documentElement;function night(){return r.dataset.theme?r.dataset.theme==="night":matchMedia("(prefers-color-scheme: dark)").matches}
-function label(){document.querySelectorAll("[data-theme-toggle]").forEach(function(b){if(b.closest("#root"))return;b.textContent=night()?"Day":"Night";b.setAttribute("aria-pressed",String(night()))})}
-document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest("[data-theme-toggle]"))return;r.dataset.theme=night()?"ivory":"night";try{localStorage.setItem("theme",r.dataset.theme)}catch(x){}label()});
-label();setTimeout(label,1500)})();`;
+const STYLESHEETS = `<link rel="stylesheet" href="artificer/artificer.css">
+<link rel="stylesheet" href="context.css">`;
+
+/**
+ * Marks the section you are reading in the row at the top, and keeps that name
+ * in view when the row is wider than a phone. aria-current="location" is what
+ * context.css draws the gold line from.
+ */
+const SECTION_NAV = `(function(){var links=[].slice.call(document.querySelectorAll('.edition-nav a[href^="#"]'));if(!links.length)return;
+var row=links[0].parentNode,current=null,queued=false;
+function update(){queued=false;var line=innerHeight*.3,hit=null;
+links.forEach(function(a){var s=document.getElementById(a.getAttribute("href").slice(1));if(s&&s.getBoundingClientRect().top<=line)hit=a});
+if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)hit=links[links.length-1];
+if(hit===current)return;if(current)current.removeAttribute("aria-current");current=hit;
+if(!hit){row.scrollLeft=0;return}hit.setAttribute("aria-current","location");row.scrollLeft=hit.offsetLeft-row.offsetLeft-(row.clientWidth-hit.offsetWidth)/2}
+function queue(){if(!queued){queued=true;requestAnimationFrame(update)}}
+addEventListener("scroll",queue,{passive:true});addEventListener("resize",queue);document.addEventListener("hydrated",queue);update()})();`;
 
 /**
  * Opened from the home screen, the page runs full-screen with no reload
@@ -133,22 +131,22 @@ var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIn
 if(ios&&!standalone)return;try{if(localStorage.getItem("push-done")===m.content)return}catch(e){}
 function done(){try{localStorage.setItem("push-done",m.content)}catch(e){}box.remove()}
 function key(s){var p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/")),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
-var css="position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:9;max-width:min(420px,calc(100vw - 24px));background:var(--raised);color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:500 .75rem/1.5 'JetBrains Mono',ui-monospace,monospace";
-var btn="font:inherit;color:var(--accent);background:none;border:1px solid var(--accent);border-radius:999px;padding:3px 10px;margin-left:6px;cursor:pointer";
+var css="position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:9;max-width:min(420px,calc(100vw - 24px));background:var(--bg-sheet);color:var(--fg);box-shadow:var(--shadow-popover);border-radius:var(--radius-md);padding:10px 12px;font:500 var(--t-label-md-size)/1.5 var(--font-interface)";
+var btn="font:inherit;color:var(--accent);background:none;border:1px solid var(--accent);border-radius:var(--radius-sm);padding:4px 10px;margin-left:6px;cursor:pointer";
 var box=document.createElement("div");box.setAttribute("data-push","");box.style.cssText=css;
-box.innerHTML='<span>New edition alerts</span><button style="'+btn+'" data-on>Notify me</button><button style="'+btn+';border-color:var(--border);color:var(--steel)" data-off aria-label="Not now">\\u00d7</button>';
+box.innerHTML='<span>New edition alerts</span><button style="'+btn+'" data-on>Notify me</button><button style="'+btn+';border-color:var(--border-control);color:var(--fg-secondary)" data-off aria-label="Not now">\\u00d7</button>';
 box.querySelector("[data-off]").onclick=done;
 box.querySelector("[data-on]").onclick=function(){Notification.requestPermission().then(function(p){if(p!=="granted"){done();return}
 return navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription().then(function(s){return s||r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key(m.content)})})}).then(function(s){
-var json=JSON.stringify(s);box.innerHTML='<div>Add this to <b>PUSH_SUBSCRIPTIONS</b> on the builder (a JSON list holds several devices):</div><textarea readonly rows="4" style="width:100%;box-sizing:border-box;margin:8px 0;font:inherit;font-size:.65rem;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:6px"></textarea><button style="'+btn+';margin:0" data-copy>Copy</button><button style="'+btn+'" data-done>Done</button>';
+var json=JSON.stringify(s);box.innerHTML='<div>Add this to <b>PUSH_SUBSCRIPTIONS</b> on the builder (a JSON list holds several devices):</div><textarea readonly rows="4" style="width:100%;box-sizing:border-box;margin:8px 0;font:inherit;font-family:var(--font-mono);font-size:var(--t-label-xs-size);background:var(--bg-well);color:var(--fg);border:1px solid var(--border-control);border-radius:var(--radius-sm)"></textarea><button style="'+btn+';margin:0" data-copy>Copy</button><button style="'+btn+'" data-done>Done</button>';
 var t=box.querySelector("textarea");t.value=json;box.querySelector("[data-copy]").onclick=function(){(navigator.clipboard?navigator.clipboard.writeText(json):Promise.reject()).then(function(){box.querySelector("[data-copy]").textContent="Copied"},function(){t.select()})};
 box.querySelector("[data-done]").onclick=done})}).catch(function(e){box.querySelector("span").textContent="Couldn't subscribe: "+e.message})};
 document.body.appendChild(box)})();`;
 
 /**
  * The podcast bar: today's episode, when podcast/latest.json names one (see
- * podcast/feed.ts), as a slim strip directly below the masthead, before the
- * first story, with a link to the feed. The masthead is the component's own
+ * podcast/feed.ts), as a slim strip directly below the title, before the
+ * sections row, with a link to the feed. The masthead is the component's own
  * markup, so it is found as the outermost ancestor, inside #root, of the
  * agent's [data-theme-toggle] if it wrote one (the shell's own button sits outside
  * #root and is ignored), else of the page's title h1, that holds no [data-story]; the bar goes in after it, and only once React has
@@ -164,37 +162,12 @@ document.body.appendChild(box)})();`;
  * page never asks for a missing file; any other failure just shows nothing.
  * Skipped on archived editions, whose podcast/ path doesn't exist.
  *
- * The browser's own audio controls don't match the gazette, so the <audio>
- * stays hidden and a gold play button, a hairline seek bar and mono times
+ * The browser's own audio controls don't match the page, so the <audio>
+ * stays hidden and a gold play button, a hairline seek bar and the times
  * drive it. The seek bar is a native range input, so keyboard seeking works
- * without extra code; aria-valuetext reads the position as m:ss. Styles are PODCAST_CSS, theme variables only.
- * Gold stays on outlines and icons; fills and focus rings stay quiet.
+ * without extra code; aria-valuetext reads the position as m:ss. Styles are the
+ * podcast bar block in hosted/static/context.css.
  */
-const PODCAST_CSS = `[data-podcast]{margin:0 0 clamp(20px,3vw,32px);box-sizing:border-box;font:500 .68rem/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--steel)}
-[data-podcast=top]{max-width:1200px;margin:0 auto;padding:12px clamp(16px,4vw,44px) 0}
-.pod-in{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--border)}
-[data-podcast=top] .pod-in{padding:0 0 12px}
-.pod-play{flex:none;width:36px;height:36px;padding:0;border:1px solid var(--accent);border-radius:50%;background:none;color:var(--accent);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.pod-play[data-on]{background:var(--raised)}
-.pod-play:focus-visible{outline:1px solid var(--steel);outline-offset:3px}
-@media (hover:hover){.pod-play:hover{background:var(--raised)}}
-.pod-play svg{display:block;width:12px;height:12px;fill:currentColor}
-.pod-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.pod-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.pod-top>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pod-top b{font-weight:700;color:var(--accent)}
-.pod-feed{flex:none;color:var(--accent);text-decoration:none}
-.pod-feed:hover,.pod-feed:focus-visible{text-decoration:underline;text-underline-offset:3px;outline:none}
-.pod-row{display:flex;align-items:center;gap:10px}
-.pod-time{flex:none;font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.pod-seek{--p:0%;flex:1;min-width:0;height:18px;margin:0;padding:0;background:linear-gradient(var(--accent) 0 0) 0 50%/var(--p) 2px no-repeat,linear-gradient(var(--border) 0 0) 0 50%/100% 1px no-repeat;-webkit-appearance:none;appearance:none;cursor:pointer}
-.pod-seek::-webkit-slider-runnable-track{background:none;height:18px}
-.pod-seek::-moz-range-track{background:none}
-.pod-seek::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;margin-top:4px;border:0;border-radius:50%;background:var(--accent)}
-.pod-seek::-moz-range-thumb{width:10px;height:10px;border:0;border-radius:50%;background:var(--accent)}
-.pod-seek:focus{outline:none}
-.pod-seek:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--steel)}
-.pod-seek:focus-visible::-moz-range-thumb{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--steel)}`;
 const PODCAST = `(function(){if(/\\/archive\\//.test(location.pathname)||!window.fetch)return;var bar=null,label=null,audio=null,play=null,seek=null,time=null,shown="",dur=0,wait=false;
 var PLAY='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1v10l8.5-5z"/></svg>',PAUSE='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>';
 function el(t,c){var n=document.createElement(t);if(c)n.className=c;return n}
@@ -204,7 +177,7 @@ function show(t,d){time.textContent=mmss(t)+" / "+(d?mmss(d):"--:--");seek.setAt
 function tick(){var d=total();seek.max=String(Math.max(1,Math.round(d)));if(seek.dragging)return;var t=audio.currentTime||0;seek.value=String(Math.round(t));show(t,d)}
 function playing(){return audio.paused===false&&!audio.ended&&!audio.error}
 function state(){var on=playing();play.innerHTML=on?PAUSE:PLAY;play.toggleAttribute("data-on",on);play.setAttribute("aria-label",(on?"Pause":"Play")+" "+audio.getAttribute("aria-label"))}
-function build(){bar=el("div");bar.setAttribute("data-podcast","");var inner=el("div","pod-in");
+function build(){bar=el("div","container container--lg");bar.setAttribute("data-podcast","");var inner=el("div","pod-in");
 play=el("button","pod-play");play.type="button";
 audio=el("audio");audio.setAttribute("preload","none");audio.hidden=true;
 var body=el("div","pod-body"),top=el("div","pod-top"),row=el("div","pod-row");label=el("span");
@@ -263,21 +236,21 @@ ${lead ? `<meta name="lead" content="${escapeHtml(lead)}">\n` : ""}${vapid ? `<m
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f5ead0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#292c33" media="(prefers-color-scheme: dark)">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,700&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<style>${THEME_CSS}
-${PODCAST_CSS}</style>
 <script>${THEME_BOOT}</script>
+${STYLESHEETS}
+<script src="artificer/artificer-theme.js" defer></script>
 </head>
 <body>
-<div id="shell-bar"><button type="button" data-theme-toggle>Night</button></div>
+<a class="skip-link" href="#content">Skip to the stories</a>
 <div id="root">${markup}</div>
+<!-- Outside #root, so hydration can't drop it. artificer-theme.js fills it with Dark, Light and Auto. -->
+<div class="shell-foot"><div class="theme-switch" data-theme-switch></div></div>
 <!-- The page above is complete on its own; hydrating only adds hover states and other interactivity. -->
 <script src="homepage.js?v=${builtAt.getTime()}" defer></script>
-<script>${THEME_TOGGLE}</script>
+<script>${SECTION_NAV}</script>
 <script>${FRESHEN}</script>
 <script>${OFFLINE}</script>
 <script>${NEW_MARKS}</script>
