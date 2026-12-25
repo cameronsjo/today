@@ -49,7 +49,8 @@ token: list them as `https://x.com/<handle>` and set `RSSHUB_URL`.
   `artificer/`, a vendored copy of the Artificer design system, and
   `context.css`, this page's own layer on top ([how they fit together](docs/artificer-adaptations.md)).
   The build copies them all next to `index.html`.
-- **Running it:** `docker/Dockerfile`. It needs `ANTHROPIC_API_KEY`,
+- **Running it:** `docker/Dockerfile`. It needs `ANTHROPIC_API_KEY`
+  (or `ANTHROPIC_TOKEN_FILE`, a file with a short-lived access token),
   `PAGES_REPO` (`owner/repo`) and `DEPLOY_KEY_B64` (a base64-encoded deploy key
   with write access). Optional: `RSSHUB_URL`, `BUILD_AT` (default `05:00`,
   container local time), `RUN_ON_START=true`, `HOMEPAGE_MODEL`, `NOTIFY_URL`

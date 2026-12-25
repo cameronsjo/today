@@ -202,7 +202,8 @@ New episodes then download each morning like any other show.
 
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | Yes | — | Anthropic API key for Managed Agents (`sessions`, `files`, `events`) |
+| `ANTHROPIC_API_KEY` | Unless `ANTHROPIC_TOKEN_FILE` is set | — | Anthropic API key for Managed Agents (`sessions`, `files`, `events`) and the podcast script |
+| `ANTHROPIC_TOKEN_FILE` | Unless `ANTHROPIC_API_KEY` is set | — | Path of a file holding a short-lived Anthropic access token, kept fresh from outside the container, for example by workload identity federation. Read before every request. It wins over `ANTHROPIC_API_KEY`, with no fallback to it. The token needs the `workspace:developer` scope, because Managed Agents refuses `workspace:inference` |
 | `PAGES_REPO` | Yes | — | Target GitHub repo (`owner/repo`) whose `gh-pages` branch is published |
 | `DEPLOY_KEY_B64` | Yes | — | Base64-encoded SSH deploy key with write access to `PAGES_REPO` |
 | `RSSHUB_URL` | No | — | Internal RSSHub base URL (e.g. `http://rsshub:1200`) for `x.com` handles |
