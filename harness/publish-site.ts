@@ -8,13 +8,13 @@
  * TLDR section pages resolve to their newest issue (see tldr.ts), and Reddit
  * listings are read through their RSS feeds (see reddit.ts).
  *
- * Run: pnpm site:build          (needs ANTHROPIC_API_KEY)
+ * Run: pnpm site:build          (needs ANTHROPIC_API_KEY or ANTHROPIC_TOKEN_FILE, see claude-client.ts)
  *      pnpm site:build <file>   (skip the agent; render an existing .tsx)
  */
-import Anthropic from "@anthropic-ai/sdk";
 import { MODEL_CHOICES, normalizeReadingList, runHomepageBuild, type BrowserBridge, type HomepageModel } from "@homepage/agent-core";
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { claudeClient } from "./claude-client";
 import { FileKVStore, STATE_PATH, nodeBridge } from "./node-bridge";
 import { renderSite } from "./render";
 import { withRsshub } from "./rsshub";
@@ -44,8 +44,7 @@ const hostedBridge: BrowserBridge = withReddit(
 );
 
 async function buildWithAgent(): Promise<string> {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new Error("ANTHROPIC_API_KEY is not set");
+  const client = claudeClient(process.env);
 
   const readingList = normalizeReadingList(readFileSync(join(ROOT, "hosted/reading-list.txt"), "utf-8").split("\n"));
   if (!readingList.length) throw new Error("hosted/reading-list.txt has no pages in it");
@@ -53,7 +52,7 @@ async function buildWithAgent(): Promise<string> {
   const model = MODEL_CHOICES.find((m) => m.id === process.env.HOMEPAGE_MODEL)?.id as HomepageModel | undefined;
 
   const result = await runHomepageBuild({
-    client: new Anthropic({ apiKey }),
+    client,
     bridge: hostedBridge,
     store: new FileKVStore(STATE_PATH),
     userSystemPrompt: `${HOSTED_NOTE}\n\n${instructions}`,
