@@ -1,0 +1,33 @@
+{
+  "source": "cameronsjo/artificer",
+  "version": "0.29.1",
+  "resolvedFrom": "../artificer-design-system/package.json",
+  "vendoredAt": "2026-12-25T16:46:04.506Z",
+  "files": {
+    "artificer-copy.js": "ea347928faf3e7e8e91d6c589fac23c7ff04dc83196f0eb48308e73515c73462",
+    "artificer-editorial.css": "8121f0846fd9946734ea46766f23c76a429c44430f959225be594a19e36cde79",
+    "artificer-focus.js": "6fb056d06b7f0792029d2dae865d2e56e9a8846f5d799ef53692d0b516e56402",
+    "artificer-icons.js": "cfce8733fbc6d7780dffb3257574193571c119af4ecb0e2b6b664463fd1882c0",
+    "artificer-log.js": "20dc9abafe5df5975c8c2132abaac55d43d0a0c8b27beae2f42a32bbaa052808",
+    "artificer-options.js": "7bad934686fe988ab18f0f2a0f3c6109f38100fb758c2798d2ad87bcd852f7bb",
+    "artificer-reading.js": "7aa252f9cc1ca1c9fc756961438648c55f4ef49c34c2903045f2a1409678e661",
+    "artificer-sploot.js": "3efddd6c1987393af35fbcdac3bd27f6ecad4198a75f3d2116338884a3cc7a1b",
+    "artificer-tabs.js": "baca4a848f6c3f06a24cf267e70469c0300c7a2c44f113d7f2f7d3dd6d513607",
+    "artificer-tailwind.css": "a1e9bc7fc4646b0ffe94412db59dc360ebe8fb4b423f10afb7ebe0c260d102cf",
+    "artificer-texture.css": "7feb6f0cda2d96fbd0465234f7d3defd1d886e7e3c7d6f055d494e82b2a3e158",
+    "artificer-theme.js": "aeb65a314a81f0f29c3187198a5ebce0ec8c2399b58ff84b1991af527aa6c2f3",
+    "artificer-tree.js": "77f206ac0f513ccfdfe08f579b3969d416b51408613f801521e0291686685181",
+    "artificer-whimsy.css": "46d0f78036357ae67ef5538e85989603125fb9a626cc247a61906d1c432bc0e5",
+    "artificer-whimsy.js": "d935221a12155040f328df9e982fd014bc343c2b3835d8e66c6b2ec44eb3dd67",
+    "artificer.css": "3a8293cc6e8ac0a574d13faac8fc7de2720832450ac9ffdd317447edbf099021",
+    "assets/fonts/bricolage-grotesque-variable.woff2": "a79fdb52d4a5c76552452f69202add96e287401fff03d3e8c0e38b4dcb5a99cd",
+    "assets/fonts/jetbrains-mono-400.woff2": "14425ba9c695763c1547f48a206b7aa60350a33ae23de09f0407877f3fcd89eb",
+    "assets/fonts/jetbrains-mono-500.woff2": "cb182feeed4d798ff6961d3c79f7026279448fca0676438aaecb21f3fc39553a",
+    "assets/fonts/jetbrains-mono-700.woff2": "d0d4e818808f2a0ba39b2b09d1989366f63494e295f003c7ef436697378507e8",
+    "assets/fonts/jetbrains-mono-blocks.woff2": "9ec6526b803a1a07a091aa7e0ff4d4b064fc95aa3a8380184d1a03889e553beb",
+    "assets/fonts/recursive-variable.woff2": "d091e674ca59a2d19a0206386177a74de1fd22fb9c52cd4da08a365fd59ff5c2",
+    "primitives.json": "2cbc1976c9af81eaef2ac4de07ecddb9dd0cab881237a5a587e2eaadfebfc56a",
+    "print.css": "d0a4d11e86630f4b62164bdd8b927710d3cccf96ed75cd8395275bf56926a94e",
+    "tokens.json": "27e26f0a390eda50794586d533778ae9b6346c428d8ff4125fc1bf7c51fa696c"
+  }
+}

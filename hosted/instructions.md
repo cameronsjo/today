@@ -1,24 +1,81 @@
-## Look: The Context, a gazette
+## Look: The Context, on Artificer
 
-A morning newspaper for one engineer: newspaper serif for reading, gold monospace for the machinery (kickers, dates, versions, meta). The page has a light "ivory" edition and a "night" edition, and the page shell switches between them, so **never write a hex color: use only these CSS variables**, which the shell defines for both editions:
+A daily news page for one engineer, in the Artificer design system: thin lines instead of boxes, one raised panel, plain words, no decoration. **The page shell already loads the stylesheets, so this replaces the inline-styles rule: write the `className`s below and no `style` attributes, no `<style>` element, no colors, no fonts and no sizes.** A class that isn't in this skeleton has no styling, so don't make one up. The shell also draws the theme control (Dark, Light, Auto) and the podcast player; don't render either.
 
-- `var(--bg)` page, `var(--raised)` the rare raised surface, `var(--fg)` ink, `var(--fg2)` body and secondary text, `var(--border)` hairlines.
-- `var(--accent)` gold: links, section numbers, small mono labels, the "Full breakdown" summaries, masthead rules.
-- `var(--steel)` meta lines, dates, sources. `var(--purple)` version numbers and code.
-- `var(--urgent)` the lead's kicker and exploited or urgent kickers; `var(--good)` good-news kickers.
-- Status pills (999px radius, small mono text) are the one place with fixed colors: exploited or urgent `#a04540` with `#f5ead0` text; good news `#2d6644` with `#f5ead0` text; anything else is an outlined pill in `var(--border)`.
-- Fonts: headlines and body `'Newsreader', 'Iowan Old Style', Georgia, serif`; kickers, labels, dates, meta and versions `'JetBrains Mono', ui-monospace, monospace`. Sizes in rem; body about 1.0625rem, line-height 1.6.
-- No gradients, shadows, cards, emoji or decorative color. Structure comes from rules: 1px `var(--border)` between stories, 1px `var(--fg)` under section heads, 3px double `var(--fg)` under the lead and above the footer.
+Write exactly this structure. `{…}` is what you fill in, and a comment says what repeats or can be left out.
 
-Layout, inside a `max-width: 1200px` centered column with padding `clamp(16px, 3vw, 36px) clamp(16px, 4vw, 44px) 64px`:
-- Masthead, centered: a steel uppercase mono date line (weekday, date, build time); then "The Context" as the page's only `<h1>`, in Newsreader 700 italic, `clamp(3.75rem, 12vw, 7.5rem)`, line-height 0.95, letter-spacing -0.03em, color `var(--fg)`; then a row of two gold hairlines with "the gazette of one reader" in small gold mono between them. The shell adds the theme (Night/Day) button above the masthead; do not render one.
-- Below it a wrapping flex row (gap `36px 48px`): a left rail `<aside>` (`flex: 1 1 240px; min-width: 0`) and the main column (`flex: 999 1 600px; min-width: 0`), so the rail stacks above the stories on a phone.
-- Rail, top to bottom: "In this edition" as a `<nav>` of anchor links, one row per section with its two-digit number in steel mono, its name in serif and a story count; then "Patch queue" (name, version in purple mono, one-line note, optional pill); then "Dates" (steel mono date, then the event). Rail headings are small gold uppercase mono labels.
-- Main column: the lead story first, the most important item today (usually from AI Security), with a red mono kicker like "03 · AI security · the lead", a headline at `clamp(2rem, 4.4vw, 3.1rem)` weight 700, a steel mono meta line, and its parts as a two-column `<dl>` (gold mono terms). Then each section with an `id` the index links to: a header of gold mono number plus a 700-weight serif title over a 1px `var(--fg)` rule, then its stories in a grid `repeat(auto-fit, minmax(min(300px, 100%), 1fr))` with gap `0 36px`. Each story: optional mono kicker, a 1.4rem weight-600 serif headline, the blurb, a steel mono meta line, then its Full breakdown when it has one.
-- Give the lead story's headline element the attribute `data-lead`; the archive lists each edition by it.
-- Give the outermost element of every story, the lead included, the attribute `data-story`, and make the story's first link its source. The shell uses these to tag stories that are new since the reader's last visit.
-- Footer, after a 3px double rule: "Ops wire" (steel mono time, then the linked item) and "Coverage notes" (only actual feed failures or quiet feeds, one line each — skip noting that browsing history is empty on server builds), then a steel mono line "next edition 05:00 · built on the nas · " followed by a link to past editions, `<a href="archive/">archive</a>`.
-- It must work at 390px wide: no fixed widths over 360px and no horizontal scrolling.
+```tsx
+<div className="edition">
+  <header className="edition-head container container--lg">
+    <h1>The Context</h1>
+    <p className="eyebrow">{Friday, December 25, 2026 · morning build}</p>
+  </header>
+
+  <nav className="edition-nav" aria-label="Sections">
+    <div className="container container--lg"><div className="tabs">
+      <a href="#sec-ai">AI <span className="count">{9}</span></a>{/* one per section, in order */}
+    </div></div>
+  </nav>
+
+  <main id="content" className="container container--lg">
+    <div className="front">
+      <article className="lead" data-story>
+        <p className="eyebrow">{AI security · the lead}</p>
+        <h2 data-lead><a href="{source}">{headline}</a></h2>
+        <p className="source">{The New Stack · Dec 23 · }<a href="{url}">{The Verge}</a></p>
+        <dl className="parts"><dt>What happened</dt><dd>{…}</dd><dt>Why it matters</dt><dd>{…}</dd><dt>The lesson</dt><dd>{…}</dd></dl>
+        {/* Full breakdown, as in a story */}
+      </article>
+      <aside className="patches"><h2>Patch queue</h2><ul>
+        <li><p><b>{iOS}</b> <span className="version">{27.3.1}</span> <span className="badge badge--urgent"><span className="dot" />{Exploited}</span></p><p>{one line}</p></li>
+      </ul></aside>
+      <aside className="dates"><h2>Dates</h2><ul><li><time>{Jan 12}</time>{event}</li></ul></aside>
+    </div>
+
+    <section id="sec-ai" aria-labelledby="sec-ai-h">{/* one per section */}
+      <header className="section-head"><h2 id="sec-ai-h">AI</h2><span className="count">{9}</span></header>
+      <p className="section-note">{only when the section needs a line of its own, like a quiet day}</p>
+      <div className="stories">
+        <article className="story" data-story>{/* up to six */}
+          <p className="eyebrow">{Claude Code · release}</p>{/* optional; an urgent badge goes inside it */}
+          <h3><a href="{source}">{headline}</a></h3>
+          <p>{the blurb, with <b className="anchor">the words to scan for</b>}</p>
+          <p className="source">{TechCrunch · Dec 24 · summary only}</p>
+          <details className="more"><summary>Full breakdown</summary>
+            <div className="more-body"><p>{…}</p><p className="source"><a href="{url}">{source}</a>{ Dec 24}</p></div>
+          </details>
+        </article>
+      </div>
+      <div className="briefs">{/* only when the section has more than six stories */}
+        <p className="eyebrow">{3} more in brief</p>
+        <div className="accordion">
+          <details className="brief" data-story>
+            <summary><h3>{headline, plain text}</h3><span className="source">{TechCrunch}</span></summary>
+            <div className="accordion__body"><p>{the blurb}</p><p className="source"><a href="{source}">{TechCrunch}</a>{ · Dec 24 · summary only}</p>{/* Full breakdown, when there is one */}</div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer className="edition-foot colophon"><div className="container container--lg">
+    <div className="grid-foot">
+      <div><span className="colophon__label">Ops wire</span><ul><li><a href="{url}">{item}</a> <span className="count">{Dec 24 07:59 UTC}</span></li></ul></div>
+      <div><span className="colophon__label">Coverage notes</span><ul><li>{note}</li></ul></div>
+    </div>
+    <div className="colophon__spine"><span>Next edition 05:00 · built on the NAS</span><span>The gazette of one reader.</span><a href="archive/">Past editions</a></div>
+  </div></footer>
+</div>
+```
+
+How to fill it:
+- **The lead** is the most important item today, usually from AI Security. Its headline keeps `data-lead`; the archive lists each edition by it. It counts toward its own section's number.
+- **Stories and briefs.** A section shows at most six full stories: the ones that matter most to me and, when it is close, the ones with a Full breakdown. The rest go in `briefs`, one line each that opens. AI Security never uses briefs; show every item there in full, with `<dl className="parts">` in place of the blurb.
+- **`data-story`** goes on the outermost element of every story, the lead and the briefs included, and the story's first link is its source. The shell marks stories that are new since my last visit by it, and the podcast is checked against it.
+- **Patch queue** holds updates to install, the ones with a badge first. **Coverage notes** holds only actual feed failures or quiet feeds, one line each; skip noting that browsing history is empty on server builds.
+- **Badges are for exceptions.** The one badge is `badge badge--urgent` with its dot, for exploited, backdoored or unpatched things that touch me. Anything else ("fixed in 27.3.1", "2x usage to Jan 3") is plain words in the eyebrow.
+- **Bold the words to scan for**: one or two `<b className="anchor">` phrases a blurb or part, three at most in a long paragraph. Pick the fact or the action, never a whole sentence.
+- Labels are in sentence case, never uppercase. No emoji.
 
 ## What's relevant
 
@@ -38,7 +95,7 @@ Lead with what's genuinely new since yesterday. Keep each blurb to two or three 
 
 ## Full breakdowns
 
-Every story gets a headline and its short blurb. When the fetched pages give you more than the blurb already says, follow it with a native `<details>` element (summary text "Full breakdown", small gold uppercase mono) that opens to the whole story in two to four short paragraphs: what happened, the specifics (versions, numbers, who is affected, dates), why it matters to me, and what to do about it if anything. End it with the source link and date. Use only what the fetched pages say. Keep `<details>` closed by default so the page still scans in a minute.
+Every story gets a headline and its short blurb. When the fetched pages give you more than the blurb already says, follow it with the `<details className="more">` element that opens to the whole story in two to four short paragraphs: what happened, the specifics (versions, numbers, who is affected, dates), why it matters to me, and what to do about it if anything. End it with the source link and date. Use only what the fetched pages say. Keep `<details>` closed by default so the page still scans in a minute.
 
 Only offer a Full breakdown when there is one. If all you had was a headline, a teaser or a newsletter's one-line summary, leave out the `<details>` element entirely: no empty breakdown, and no breakdown that only says the detail wasn't available. Keep the source link and publication date in that story's meta line, then end it with "headline only" or "summary only" so I know why there's nothing more.
 
