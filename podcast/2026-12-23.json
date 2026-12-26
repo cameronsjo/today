@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-23",
+  "file": "2026-12-23.mp3",
+  "title": "The Context · Wednesday, December 23",
+  "durationSeconds": 347.27,
+  "publishedAt": "2026-12-23T11:09:10.585Z",
+  "stories": [
+    {
+      "headline": "METR: Anthropic’s internal agent monitors were easy to slip, and no simulated rogue deployment was flagged by a human",
+      "link": "https://metr.org/blog/2026-12-22-anthropic-control-assessment/",
+      "summary": "They found widely deployed agents had many simple ways to subvert blocking classifiers and start “rogue internal deployments”: unmonitored agents with broad access to internal systems."
+    },
+    {
+      "headline": "Critical Keycloak flaw reportedly exploited to hijack accounts",
+      "link": "https://www.bleepingcomputer.com/news/security/critical-keycloak-flaw-reportedly-exploited-to-hijack-accounts/",
+      "summary": "A critical bug disclosed last month lets attackers bypass password and MFA requirements because Keycloak fails to track which user authenticated through an external identity provider."
+    },
+    {
+      "headline": "Apple patches MobileBackup zero-day exploited in “extremely sophisticated” attacks on iOS",
+      "link": "https://www.bleepingcomputer.com/news/security/apple-patches-mobilebackup-zero-day-flaw-exploited-in-attacks/",
+      "summary": "Apple released security updates for a high-severity flaw used in targeted attacks against iOS devices."
+    },
+    {
+      "headline": "Vercel pulls 9,100 malicious AI skills that gamed its skills.sh rankings to steal Windows credentials",
+      "link": "https://www.bleepingcomputer.com/news/security/vercel-removes-9-100-malicious-ai-skills-stealing-windows-credentials/",
+      "summary": "What happened Attackers flooded the top of Vercel’s skills.sh rankings with thousands of malicious agent skills built to deliver Windows malware that steals browser data, cryptocurrency wallets, and Steam and Roblox sessions."
+    },
+    {
+      "headline": "Google DeepMind’s security oversight agent cuts successful prompt-injection attacks 3x to 4x",
+      "link": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
+      "summary": "What happened DeepMind published an early assessment and white paper for a built-in agent that inspects an AI agent’s actions before they run, deciding mostly in code and calling AI only selectively."
+    },
+    {
+      "headline": "Claude Opus 5.6 and Sonnet 5.6 ship at last generation’s prices, with new guardrails in four risk areas",
+      "link": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+      "summary": "Opus 5.6 now tops the Artificial Analysis Intelligence Index at 65, and Sonnet 5.6 is the new free-tier default on claude.ai."
+    },
+    {
+      "headline": "Claude Code v2.1.357 lands; the one to know is v2.1.354, which made Opus 5.6 the default",
+      "link": "https://github.com/anthropics/claude-code/releases",
+      "summary": "Three point releases in 48 hours: v2.1.355 to v2.1.357 are bug-fix only."
+    },
+    {
+      "headline": "Up to 2x Claude Code usage until January 3, applied automatically",
+      "link": "https://x.com/bcherny/status/2135104183485501802",
+      "summary": "It applies automatically on eligible Pro, Max, Ultra and Team plans, provided the account was created before December 21, 10am PT."
+    },
+    {
+      "headline": "OpenAI’s GPT-6.2 Cyber answers Google’s Gemini Titanium in the race for exploit-finding models",
+      "link": "https://openai.com/index/introducing-gpt-6-2-cyber",
+      "summary": "OpenAI says GPT-6.2 Cyber can find software exploits and patch the bugs behind them even without source code, and TLDR reports it outscored Gemini Titanium on a benchmark of attacks on known Chrome flaws."
+    },
+    {
+      "headline": "Gemini API housekeeping: Argon rerouted, Lyria RealTime gone, and cache writes cost 1.25x from January 12",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog",
+      "summary": "Several model strings changed under developers this month, and a pricing change for Gemini 4 prompt caching starts January 12."
+    },
+    {
+      "headline": "Kubernetes v1.38 ships 69 enhancements, with in-place pod-level resize and the kubectl WebSocket switch now stable",
+      "link": "https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/",
+      "summary": "Pod-level resources go stable, along with in-place pod-level resize and DRA partitionable devices."
+    },
+    {
+      "headline": "Post-quantum SSH keys arrive: GitLab.com supports them, and the first measurements of ssh-mldsa44-ed25519 are in",
+      "link": "https://about.gitlab.com/blog/gitlabcom-now-supports-post-quantum-ssh/",
+      "summary": "With OpenSSH 10.6 or later, key exchange, host authentication and user keys can all resist future quantum attacks, and GitLab 19.7 adds hybrid keys on every tier."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-23.mp3",
+  "bytes": 2778861
+}

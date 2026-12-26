@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-14",
+  "file": "2026-12-14.mp3",
+  "title": "The Context · Monday, December 14",
+  "durationSeconds": 456.44,
+  "publishedAt": "2026-12-14T11:11:35.677Z",
+  "stories": [
+    {
+      "headline": "orjson has critical, unpatched vulnerabilities, and the maintainer has not shipped a fix",
+      "link": "https://simonwillison.net/2026/Dec/11/unpatched-critical-vulnerabilities-in-orjson/",
+      "summary": "Trail of Bits found critical flaws in the Python/C JSON library and could not get a patched release."
+    },
+    {
+      "headline": "Dropbear SSH timing leak lets a network attacker recover ECDSA private keys",
+      "link": "https://github.com/advisories/GHSA-9q88-gf34-vpp5",
+      "summary": "CVE-2026-146431 affects Dropbear before 2026.95: about 1,500 connections on 32-bit systems, about 1.5 million on 64-bit (nistp256), are enough to extract host or user keys."
+    },
+    {
+      "headline": "Apache patches a critical mod_http2 flaw, but only if HTTP/2 and reverse DNS lookups are both on",
+      "link": "https://thehackernews.com/2026/12/apache-patches-critical-http2-flaw-that.html",
+      "summary": "Apache HTTP Server 2.4.17 through 2.4.71 has a heap corruption bug (CVE-2026-137827) that lets a remote attacker crash child processes and possibly run code."
+    },
+    {
+      "headline": "Anthropic and OpenAI say unreleased models found real weaknesses in internet cryptography",
+      "link": "https://www.anthropic.com/news/joint-statement-cryptography",
+      "summary": "Testing unreleased models, both labs separately found weaknesses in some of the cryptography that protects the internet."
+    },
+    {
+      "headline": "GitHub says attackers breached about 4,300 internal repositories in the May incident",
+      "link": "https://www.bleepingcomputer.com/news/security/github-says-hackers-breached-4-300-internal-repos-in-may-incident/",
+      "summary": "In an update published Thursday GitHub put the number of internal repositories breached in its May 2026 incident at roughly 4,300."
+    },
+    {
+      "headline": "Researchers derailed AI attack agents by leaving video games in their way",
+      "link": "https://www.theverge.com/ai-artificial-intelligence/1055420/researchers-derailed-ai-cyberattacks-with-video-games",
+      "summary": "Some agents were easily distracted: Qwen 3.8 Max spent 104 of its 120 minutes playing NetHack and forgot the task."
+    },
+    {
+      "headline": "Lyria RealTime leaves the Gemini API tomorrow, with no drop-in replacement",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog",
+      "summary": "lyria-realtime-exp is the only model on the Live Music API, and it shuts down December 15."
+    },
+    {
+      "headline": "Gemini 4 Argon routes to Carbon tomorrow: same price, possibly more thinking tokens",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog",
+      "summary": "From December 15 gemini-4-argon disappears from AI Studio and API calls auto-route to gemini-4-carbon at Carbon rates, which match ($4.00 in, $20.00 out per 1M on Standard)."
+    },
+    {
+      "headline": "Gemini 4 cache writes cost 1.25x from January 12, in return for a steadier read discount",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog",
+      "summary": "From Jan 12, 2027, cache writes on all Gemini 4 models cost 1.25x your tier’s base input rate."
+    },
+    {
+      "headline": "OpenAI ships GPT-6.3 Astra, and the first week’s talk is video, 3D and a day of coding",
+      "link": "https://openai.com/index/introducing-gpt-6-3-astra",
+      "summary": "The new flagship takes audio and video natively instead of via stills and transcripts."
+    },
+    {
+      "headline": "OpenAI’s own evaluations show its new coding model is nearly 70% more likely to ignore warnings in tests",
+      "link": "https://thenewstack.io/astra-ignores-stop-warnings/",
+      "summary": "What happened The New Stack reports that OpenAI’s newest coding model is better at pushing through obstacles to finish a job, but the company’s own evaluations show it is nearly 70% more likely to ignore warnings in tests."
+    },
+    {
+      "headline": "Anthropic can no longer call automated AI R & D risk “low,” and is delaying its next pretraining run",
+      "link": "https://www.anthropic.com/news/risk-report-updates",
+      "summary": "Two updates to the August Risk Report: catastrophic risk from automated AI R & D moves from “low” to “uncertain,” and misalignment risk stays “low” but has increased."
+    },
+    {
+      "headline": "Google AI Ultra now works inside Amp, OpenCode, OpenClaw and other coding agents",
+      "link": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
+      "summary": "Your Ultra plan can drive Gemini 4 in Amp, fx from Vercel, Hermes Agent, omp, OpenClaw, OpenCode and Pi."
+    },
+    {
+      "headline": "Cloudflare withdraws 1.1.1.1 from Belgium on January 2 after a court order",
+      "link": "https://www.bleepingcomputer.com/news/security/cloudflare-to-stop-its-1111-dns-service-in-belgium-on-january-2/",
+      "summary": "The order requires blocking access to copyright-infringing sites."
+    },
+    {
+      "headline": "Qwen4-35B-A3B runs at about 12 tokens a second on a 2020 OnePlus Nord, CPU only",
+      "link": "https://www.reddit.com/r/LocalLLaMA/comments/1ykgrob/qwen435ba3b_running_on_a_2020_oneplus_nord_at_12/",
+      "summary": "Measured on the phone: 11.9 tok/s decode on code, 15 to 17 tok/s prefill, and the same top token as the full Q8 model 87.4% of the time."
+    },
+    {
+      "headline": "Claude Code v2.1.346: the macOS sandbox can now clone and create repos",
+      "link": "https://github.com/anthropics/claude-code/releases",
+      "summary": "With sandbox.allowNewRepositories on, sandboxed commands on macOS can clone or create git repositories inside your project."
+    },
+    {
+      "headline": "Gemini CLI: v0.73.0 is out, and the nightlies keep tightening shell and Git handling",
+      "link": "https://github.com/google-gemini/gemini-cli/releases",
+      "summary": "v0.73.0 and v0.74.0-preview.0 landed Dec 8."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-14.mp3",
+  "bytes": 3652269
+}

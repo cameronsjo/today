@@ -1,0 +1,197 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.180
+<v Ada>Good morning, and welcome to The Context. I'm Ada, and it's Thursday, December 17th.
+
+2
+00:00:05.180 --> 00:00:07.320
+<v Ben>And I'm Ben. Let's get into it.
+
+3
+00:00:08.120 --> 00:00:16.640
+<v Ada>Today's deep dive: an AI agent that logs in as you can't be told apart from you, and it's a problem for anyone running a network.
+
+4
+00:00:18.120 --> 00:00:27.320
+<v Ada>Tailscale published a write-up saying Meta's Muse agent signs in to a tailnet with the user's full identity. That gives it unrestricted access to the network.
+
+5
+00:00:27.660 --> 00:00:30.820
+<v Ben>And what does that look like afterward, when you're reading the logs?
+
+6
+00:00:31.160 --> 00:00:38.760
+<v Ada>That's the catch. Its actions are indistinguishable from the user's in audit logs. Your activity and the agent's activity look identical.
+
+7
+00:00:39.120 --> 00:00:49.000
+<v Ben>That's the part that worries me. After the fact, you could not tell what you did from what the agent did. If something breaks, your logs can't say whose hands were on the keyboard.
+
+8
+00:00:49.640 --> 00:01:00.780
+<v Ada>And if you run mesh networking, an "as me" agent inherits everything your login can reach. For builders, that's the real shift: the agent isn't a guest, it's you.
+
+9
+00:01:01.120 --> 00:01:10.780
+<v Ben>It's also worth noting Muse is the agent that just gained images, video and a wake word on glasses. A growing feature list sitting on top of your full identity.
+
+10
+00:01:11.420 --> 00:01:20.380
+<v Ada>Fair. But the lesson here is constructive. Give agents their own identity, not yours. Tailscale calls the safer pattern "as itself" access.
+
+11
+00:01:21.400 --> 00:01:23.480
+<v Ben>Nice phrase. How do you actually enforce it?
+
+12
+00:01:23.780 --> 00:01:33.900
+<v Ada>Per Tailscale, with auth keys, device approval settings and specific policy tags. There's nothing to patch. It's an access-policy review of any agent you let near your network.
+
+13
+00:01:34.160 --> 00:01:39.560
+<v Ben>I'd go further than a review. I'd hold off letting any agent sign in as me until that review is done.
+
+14
+00:01:39.880 --> 00:01:48.720
+<v Ada>I think that's too cautious. People want agents doing real work, and the fix is a policy, not a ban. Give it its own identity, scope it, then go.
+
+15
+00:01:49.420 --> 00:01:54.320
+<v Ada>Maybe so, but that's an argument for making the safer pattern easy, not for saying no.
+
+16
+00:01:54.780 --> 00:02:01.840
+<v Ben>Then here's my bar. If you can't separate your actions from the agent's, you've lost your audit trail, and no convenience is worth that.
+
+17
+00:02:02.140 --> 00:02:05.100
+<v Ada>On that, I agree completely. The full details are in the show notes.
+
+18
+00:02:05.700 --> 00:02:08.640
+<v Ada>Now the quick hits. First, on to security.
+
+19
+00:02:09.380 --> 00:02:17.480
+<v Ben>Urgent one first. Researchers at Trail of Bits found critical flaws in the orjson JSON library, and the maintainer won't ship a fix.
+
+20
+00:02:18.220 --> 00:02:24.280
+<v Ada>So if you parse untrusted JSON with it, remove it or switch to an alternative, and soon.
+
+21
+00:02:24.960 --> 00:02:35.820
+<v Ben>Next, a post claims a local privilege escalation that works across a very wide range of Linux kernels. Docker hosts, Kubernetes nodes and NAS boxes all run the host kernel.
+
+22
+00:02:36.540 --> 00:02:40.900
+<v Ada>So check whether your distro has shipped a fixed kernel. The details are in the show notes.
+
+23
+00:02:41.480 --> 00:02:51.920
+<v Ada>That flaw hits Windows IIS and ASP.NET, so probably not your stack. The takeaway is speed: Acronis saw eight exploit operations within 48 hours of the patch.
+
+24
+00:02:52.620 --> 00:03:01.800
+<v Ben>And OpenAI showed that AI may make bugs that seemed too hard to exploit reliably exploitable, using an NGINX HTTP/2 flaw as the example.
+
+25
+00:03:02.020 --> 00:03:07.140
+<v Ada>So don't treat "hard to exploit" as a reason to delay patches. Check your NGINX advisories.
+
+26
+00:03:07.840 --> 00:03:15.600
+<v Ben>One more: a new attack targets coding agents by altering configuration files that the agent reads every time it starts a session.
+
+27
+00:03:16.120 --> 00:03:20.320
+<v Ada>So review changes to agent config files the way you'd review executable code.
+
+28
+00:03:20.320 --> 00:03:33.020
+<v Ada>Google's new Gemini Titanium is its first dedicated frontier cyber model, handed to defenders first. Five researchers or groups found more than 100 zero-days in 48 hours of early access.
+
+29
+00:03:33.840 --> 00:03:39.680
+<v Ben>Which means expect a surge of advisories. Keep dependencies and homelab hosts on a short update loop.
+
+30
+00:03:40.380 --> 00:03:41.800
+<v Ada>Over to models and tools.
+
+31
+00:03:42.400 --> 00:03:52.980
+<v Ben>OpenAI's GPT-6.3 Astra beats Gemini 4 Neon and Claude Fable 5.2 on Terminal-Bench, at a tenth of Fable's cost per task. That's on OpenAI's own numbers.
+
+32
+00:03:53.540 --> 00:03:58.520
+<v Ada>And Artificial Analysis still ranks Fable a point ahead, so run it on your own repo before switching.
+
+33
+00:03:59.120 --> 00:04:07.360
+<v Ben>And on January 12th, cache writes on every Gemini 4 model cost 1.25 times the base input rate, in exchange for a five-minute minimum cache lifetime.
+
+34
+00:04:07.840 --> 00:04:16.820
+<v Ada>The Gemini agent goes free for eligible users in a few countries, and computer use on the Mac is now free too, working in a background window with a live preview.
+
+35
+00:04:17.560 --> 00:04:23.960
+<v Ben>An agent acting as you on your Mac. Maybe reread our lead before switching that on.
+
+36
+00:04:24.460 --> 00:04:25.420
+<v Ada>Over to the homelab.
+
+37
+00:04:26.060 --> 00:04:38.200
+<v Ben>A warning for Huawei AR180 owners: after updating to the latest firmware, one user's AR180 Pro stopped forwarding IPv6 over Wi-Fi. No confirmation yet, so hold off updating if you rely on that.
+
+38
+00:04:38.580 --> 00:04:47.680
+<v Ada>And for fun, someone turned a homelab into a dial-up ISP for old mobile phones, which can browse a WAP site at 9600 bits per second.
+
+39
+00:04:48.300 --> 00:04:49.660
+<v Ada>Next, community threads.
+
+40
+00:04:50.500 --> 00:05:00.960
+<v Ben>The most-commented thread argues that most companies don't need Kubernetes. A couple of servers with docker compose handle a handful of services, and teams end up spending more time on the cluster than the app.
+
+41
+00:05:01.620 --> 00:05:11.740
+<v Ada>And a poster shows retries at five layers turning one request into 243 calls when the database fails. Their question is where you put the retry budget.
+
+42
+00:05:12.620 --> 00:05:13.700
+<v Ben>Last, the patch queue.
+
+43
+00:05:14.280 --> 00:05:24.300
+<v Ada>Claude Code shipped seven releases this week. The latest update adds opt-in beta subscriptions to events from MCP servers, so update and try it on one server first.
+
+44
+00:05:25.140 --> 00:05:32.440
+<v Ben>Gemini CLI has a new stable release, and its nightlies are mostly prompt-injection and shell-safety hardening. Stay on stable unless you want to test.
+
+45
+00:05:33.140 --> 00:05:35.540
+<v Ada>Before you go, a few things worth doing today.
+
+46
+00:05:36.260 --> 00:05:43.960
+<v Ben>Review the access policy for any agent near your network. Give it its own identity, and use auth keys, device approval and policy tags.
+
+47
+00:05:44.840 --> 00:05:50.440
+<v Ada>Grep your lockfiles for orjson, and if you parse untrusted JSON with it, remove it or switch.
+
+48
+00:05:51.160 --> 00:05:57.400
+<v Ben>And check whether your distro has shipped a fixed kernel, especially on Docker hosts, Kubernetes nodes and NAS boxes.
+
+49
+00:05:58.200 --> 00:06:03.860
+<v Ada>That's The Context for today. The full details and links are in the show notes. Thanks for listening. I'm Ada.

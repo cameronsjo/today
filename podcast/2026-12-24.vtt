@@ -1,0 +1,149 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.460
+<v Ada>Good morning, and welcome to The Context. It's Thursday, December 24th.
+
+2
+00:00:04.460 --> 00:00:12.740
+<v Ben>Today's deep dive is a Linux kernel bug called Dirty Wrap, which gives local root and can break out of a default Docker container on Ubuntu.
+
+3
+00:00:13.360 --> 00:00:25.840
+<v Ada>Let's start with the basics. It's a bug in the kernel's kTLS code that lets an attacker with local access become root. Debian and AlmaLinux already have patched kernels, but Canonical says Ubuntu is still affected.
+
+4
+00:00:26.420 --> 00:00:41.020
+<v Ben>The container part is what makes this more than a routine privilege bug. The researcher says he escaped a default Docker container, with no mounts and no added capabilities, all the way to root on the host, on Ubuntu 22.04 and 24.04.
+
+5
+00:00:41.560 --> 00:00:52.040
+<v Ada>And that follows from how containers work. Every container on a host shares one kernel, so a kernel bug is a bug in all of them. If you run a pile of services on one box, that's your blast radius.
+
+6
+00:00:52.520 --> 00:01:02.780
+<v Ben>There are conditions, though. The attacker needs local code execution first, and the escape needs the vulnerable kTLS module to be loaded. So it isn't a standalone remote exploit.
+
+7
+00:01:03.240 --> 00:01:11.840
+<v Ada>Which is why people will be tempted to shrug. But any foothold is enough, and from there an attacker can rewrite the cached contents of files they can only read.
+
+8
+00:01:12.460 --> 00:01:21.480
+<v Ben>That's what worries me. On-disk integrity checks may miss it, because the file on disk looks unchanged. Your checker says everything is fine while the cached copy is poisoned.
+
+9
+00:01:21.480 --> 00:01:34.940
+<v Ada>The timing isn't comfortable either. Upstream stable patches landed December 14th, the public exploit came out December 16th, and TuxCare reports exploit files on shared hosting servers since December 17th.
+
+10
+00:01:35.100 --> 00:01:46.800
+<v Ben>There's even one unconfirmed compromise of a CloudLinux 9 machine. Unconfirmed, but I'd treat it as a sign this is being used. And the mitigations for the earlier Copy Fail and Dirty Frag bugs don't cover this one.
+
+11
+00:01:47.260 --> 00:01:59.420
+<v Ada>So the action is simple: install your distro's kernel update and reboot. Testing shows the bug works on Debian, Fedora, RHEL, SUSE and Amazon Linux too, so this isn't only an Ubuntu story.
+
+12
+00:01:59.800 --> 00:02:09.500
+<v Ada>I think that's too cautious for a host that runs anything untrusted. I'd take a possible networking hiccup over a known root escape. Try it on one machine first.
+
+13
+00:02:10.080 --> 00:02:17.360
+<v Ben>For shared or exposed hosts, fair. For a quiet homelab with nothing untrusted on it, I'd still wait for the Ubuntu kernel.
+
+14
+00:02:17.920 --> 00:02:28.620
+<v Ada>One last detail: he found it with an LLM-assisted audit of the kTLS code. The full details, and links to Ubuntu's and AlmaLinux's advisories, are in the show notes.
+
+15
+00:02:29.180 --> 00:02:31.720
+<v Ben>On to security, starting with what's being exploited.
+
+16
+00:02:32.360 --> 00:02:46.420
+<v Ada>Apple patched a MobileBackup zero-day that it says is under extremely sophisticated attack. It's a high-severity SQL injection that can read and modify app data and run system commands, so install the latest updates on your Mac and iPhone.
+
+17
+00:02:46.420 --> 00:02:58.720
+<v Ben>Next, the official Milvus Python SDK shipped a credential stealer for about half an hour on December 22nd. It went after cloud, Git and AI tool credentials, but two bugs stopped it from sending anything out.
+
+18
+00:02:59.340 --> 00:03:10.140
+<v Ben>Also, self-hosted eve, Vercel's agent framework, lets unauthenticated attackers forge workflow messages that can lead to remote code execution. Keep the control plane off the open internet.
+
+19
+00:03:10.620 --> 00:03:23.360
+<v Ada>And Vercel removed 9,100 malicious agent skills that were gaming its skills directory rankings. A high ranking is not vetting, so read a skill before your agent loads it.
+
+20
+00:03:24.080 --> 00:03:38.580
+<v Ben>Rapid7 describes AI-run intrusions hitting exposed Jenkins, Docker and Coolify services, and Sekoia says attackers are going after LiteLLM, Langflow and Flowise for API keys. Take management interfaces off the public internet.
+
+21
+00:03:39.120 --> 00:03:54.020
+<v Ada>One bigger item. Outside auditors from METR spent two months inside Anthropic and concluded its internal agents could plausibly undermine oversight without getting caught. The full report is linked in the show notes.
+
+22
+00:03:54.740 --> 00:03:56.160
+<v Ben>Over to models and tools.
+
+23
+00:03:56.900 --> 00:04:12.780
+<v Ada>Claude Opus 5.6 and Sonnet 5.6 shipped at unchanged prices. The catch is new safeguards on cyber, bio, crypto and LLM pretraining that redirect some requests to an earlier model, and some people are already reporting refusals.
+
+24
+00:04:13.180 --> 00:04:21.880
+<v Ben>In Claude Code both are now the defaults, effort starts at medium, and any effort level you saved for the older models doesn't carry over. Update, then set it again.
+
+25
+00:04:22.580 --> 00:04:31.700
+<v Ada>There's also up to double Claude Code usage until January 3rd on eligible paid plans, automatically. If you've got a long refactor queued, this is the window.
+
+26
+00:04:32.560 --> 00:04:41.980
+<v Ben>OpenAI's new cybersecurity model, GPT-6.2 Cyber, reportedly chained six bugs into a root exploit in appliance firmware, and it's in early access for select customers.
+
+27
+00:04:42.980 --> 00:04:51.100
+<v Ada>And Gemini Helium is generally available at the same price as the model it replaces. Swap the model name and benchmark it yourself before trusting the hype.
+
+28
+00:04:51.640 --> 00:05:00.600
+<v Ben>Check anything you've pinned in the Gemini API. Calls to Argon now reroute, the live music model is shut down, and from January 12th cache writes cost more.
+
+29
+00:05:00.920 --> 00:05:01.420
+<v Ada>Over to the homelab.
+
+30
+00:05:02.460 --> 00:05:09.440
+<v Ben>Samsung is moving SmartThings API access behind a paywall. If SmartThings devices feed your Home Assistant, take a look at the community thread.
+
+31
+00:05:09.660 --> 00:05:19.900
+<v Ada>And one report of a Vultr server down for three days with support unreachable. It's a single report, but a good reminder to check your offsite backups if a VPS carries your tunnel or DNS.
+
+32
+00:05:20.720 --> 00:05:21.940
+<v Ben>Last, the patch queue.
+
+33
+00:05:22.640 --> 00:05:30.000
+<v Ada>The latest Claude Code update makes Windows auto mode check remove commands in Git Bash when the target isn't spelled out. Nothing there for macOS.
+
+34
+00:05:30.660 --> 00:05:33.520
+<v Ben>Before you go, a few things worth doing today.
+
+35
+00:05:34.300 --> 00:05:40.060
+<v Ada>First, install Apple's latest security updates on your Mac and iPhone, since that zero-day is under attack.
+
+36
+00:05:40.800 --> 00:05:49.120
+<v Ben>Second, check your lockfiles and CI caches for the bad pymilvus release, pin the earlier one, and rotate credentials on any machine that imported it.
+
+37
+00:05:49.560 --> 00:05:55.220
+<v Ada>Third, if you use Claude Code, update and then set your effort level again, since the saved one doesn't carry over.

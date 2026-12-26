@@ -1,0 +1,169 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.100
+<v Ada>Good morning, and welcome to The Context. It's Friday, December 18th.
+
+2
+00:00:04.300 --> 00:00:13.180
+<v Ben>Today's lead: a new Google model built for cyber defense, and the more than 100 zero-days it turned up in just 48 hours of early access.
+
+3
+00:00:13.700 --> 00:00:23.980
+<v Ada>Google DeepMind launched Gemini Titanium on December 16th. It's their first dedicated frontier cybersecurity model, built for cyber defense, and it is not generally available.
+
+4
+00:00:24.500 --> 00:00:27.360
+<v Ben>Not generally available, so who actually gets it?
+
+5
+00:00:27.360 --> 00:00:36.140
+<v Ada>Vetted partners, through a new tier called Fairwind Beacon. Logan Kilpatrick describes it as defenders getting access through the Fairwind program.
+
+6
+00:00:36.740 --> 00:00:44.800
+<v Ben>And the headline number is big. Five researchers or groups reported more than 100 zero-days in those 48 hours of early access.
+
+7
+00:00:45.400 --> 00:01:00.000
+<v Ada>There's more. In Chrome testing, Google says it found 140 previously unknown vulnerabilities, and five times more verified vulnerabilities than competing models in its class on Chrome's code. It scores 92.2 percent on SEC-bench Pro.
+
+8
+00:01:00.800 --> 00:01:05.760
+<v Ben>Those are mostly Google's own figures, though. I'd want to see it on my own code before I got excited.
+
+9
+00:01:06.380 --> 00:01:11.540
+<v Ben>Also, 140 in one place and more than 100 in another. Those numbers don't line up neatly.
+
+10
+00:01:12.160 --> 00:01:21.380
+<v Ben>Which is exactly my worry. Finding bugs at scale means patch pressure lands on the open-source projects and toolchains you depend on, and those maintainers are already stretched.
+
+11
+00:01:22.080 --> 00:01:28.280
+<v Ada>Right, and that's the practical takeaway. It will raise that patch pressure, so the thing to get good at is taking updates quickly.
+
+12
+00:01:28.820 --> 00:01:35.500
+<v Ben>A model that's good at finding flaws is good at understanding them. I wouldn't count on gated access staying gated forever.
+
+13
+00:01:36.040 --> 00:01:42.280
+<v Ada>I think that's too cautious for today. Access is gated, there's nothing for you to do yet, and the defenders get it first.
+
+14
+00:01:42.960 --> 00:01:44.020
+<v Ben>Then what do people watch?
+
+15
+00:01:45.320 --> 00:01:50.000
+<v Ada>CodeMender. It's expected to be available in the coming weeks, and it's the thing to watch. Full details are in the show notes.
+
+16
+00:01:51.300 --> 00:01:55.240
+<v Ben>Alright, on to security, where a few of these need attention today.
+
+17
+00:01:55.760 --> 00:02:03.960
+<v Ada>Redis says attackers got unauthorized access to its development and software release infrastructure, and one report says customer database backups were exposed.
+
+18
+00:02:04.400 --> 00:02:09.860
+<v Ben>It's unclear whether released artifacts were touched, so read Redis's own advisory before you pull new images.
+
+19
+00:02:10.440 --> 00:02:24.380
+<v Ada>There's also an active supply chain attack on a project called Bex. Seven unsigned commits landed on main on December 15th, and the CI hooks wrote tokens, SSH keys and Kubernetes secrets into public build logs.
+
+20
+00:02:24.740 --> 00:02:32.460
+<v Ben>No outside server needed. A compromised account plus public logs was enough. That's a template for any public repo whose CI can read secrets.
+
+21
+00:02:33.320 --> 00:02:43.460
+<v Ada>And a Keycloak authentication bypass and account takeover now has a CVE entry. If Keycloak is your single sign-on, check it for affected and fixed versions first thing.
+
+22
+00:02:43.460 --> 00:02:53.620
+<v Ben>Plus a Linux kernel flaw nicknamed Dirty Wrap that lets unprivileged users reach root. It needs local access, so it matters most on shared hosts and anywhere untrusted containers run.
+
+23
+00:02:54.080 --> 00:02:55.620
+<v Ada>Now over to models and tools.
+
+24
+00:02:56.520 --> 00:03:05.020
+<v Ben>Mistral released two smaller open-weight models, Mistral 5 Nano and Flash, which it says rival Chinese competitors. Worth a look if you run local models.
+
+25
+00:03:05.460 --> 00:03:17.420
+<v Ada>Google's Gemini Decision 2 returns yes or no probabilities instead of text, at ten cents per million input tokens. It looks like a cheap first gate in front of a bigger model in an agent pipeline.
+
+26
+00:03:17.800 --> 00:03:25.760
+<v Ben>Heads up for Gemini API users: the Argon model is gone and now routes to Carbon, and the Lyria RealTime API has been shut down with no rerouting.
+
+27
+00:03:26.360 --> 00:03:33.120
+<v Ada>And cache writes on Gemini 4 models get pricier starting January 12th, so price that in if you cache heavily.
+
+28
+00:03:33.640 --> 00:03:34.640
+<v Ben>Over to the homelab.
+
+29
+00:03:35.160 --> 00:03:43.940
+<v Ada>One thread has people arguing over software that downloads things at build time, which also breaks on airgapped hosts. The poster calls it bad security practice.
+
+30
+00:03:44.340 --> 00:03:46.120
+<v Ben>I'm on their side, to be honest.
+
+31
+00:03:46.820 --> 00:03:52.740
+<v Ada>Another thread argues falling RAM prices will make mixture-of-experts models better value for home setups.
+
+32
+00:03:53.340 --> 00:03:54.360
+<v Ben>Now a couple of community threads.
+
+33
+00:03:55.340 --> 00:04:08.240
+<v Ada>One for the Kubernetes folks: an upgrade of a cert-manager chart removed someone's certificates, because the new chart defaulted its custom resource definitions to off. Diff the chart defaults, not just your values file.
+
+34
+00:04:08.720 --> 00:04:10.040
+<v Ada>Last, the patch queue.
+
+35
+00:04:10.720 --> 00:04:15.660
+<v Ben>Gemini CLI users on stable should take the latest patch, and treat the nightlies as testing only.
+
+36
+00:04:16.020 --> 00:04:23.700
+<v Ada>And update Claude Code. The latest update lets you scope MCP tool rules to a single parameter, which helps if you run the GitHub server.
+
+37
+00:04:24.400 --> 00:04:26.940
+<v Ben>Before you go, a few things worth doing today.
+
+38
+00:04:27.400 --> 00:04:32.700
+<v Ada>If Keycloak is your single sign-on, open the CVE entry and check affected and fixed versions.
+
+39
+00:04:33.240 --> 00:04:39.200
+<v Ben>Look at your own repos for scheduled workflows, unsigned commits to main, and which secrets your CI can read.
+
+40
+00:04:39.200 --> 00:04:44.640
+<v Ada>And search your code for the old Gemini Argon and Lyria RealTime model names before something breaks.
+
+41
+00:04:45.400 --> 00:04:47.780
+<v Ben>The full details and links are in the show notes.
+
+42
+00:04:48.360 --> 00:04:51.020
+<v Ada>Thanks for listening to The Context. Have a good weekend.

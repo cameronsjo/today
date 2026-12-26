@@ -1,0 +1,205 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.960
+<v Ada>Good morning, I'm Ada, and this is The Context for Tuesday, December 22nd.
+
+2
+00:00:05.040 --> 00:00:12.940
+<v Ben>And I'm Ben. Today's deep dive is a critical hole in LiteLLM that can turn any ordinary key into the keys to the whole gateway.
+
+3
+00:00:13.580 --> 00:00:23.500
+<v Ada>If you self-host LiteLLM as your AI gateway, this is the one to stop and read. The maintainers disclosed five advisories on December 18th, and two of them are critical.
+
+4
+00:00:24.020 --> 00:00:27.560
+<v Ben>The worst is rated 9.9. What's the actual problem?
+
+5
+00:00:27.560 --> 00:00:48.840
+<v Ada>Any valid virtual key, even one limited to a single model, could be turned into the provider API key and the proxy's master key. A caller can point a provider request at an address of their choosing and get the configured provider key back. They can also read the proxy's environment variables, including the master key, the database address and cloud credentials.
+
+6
+00:00:49.440 --> 00:00:53.600
+<v Ben>So the key you hand to a side project is effectively the master key.
+
+7
+00:00:53.600 --> 00:01:14.440
+<v Ada>That one is rated 9.8. It chains an SQL injection in the spend logs to creating an admin user, then escapes the sandbox of a custom guardrail to run commands as the proxy process. There's also an 8.2 for spend forgery that can lock out every key, and a 7.5 for OAuth MCP servers that rely on discovery.
+
+8
+00:01:14.940 --> 00:01:24.840
+<v Ben>What bothers me is what the advisories leave open. None of them has a CVE, and they don't say whether anything has been exploited, or whether upgrading removes access an attacker already gained.
+
+9
+00:01:25.360 --> 00:01:33.820
+<v Ben>So I'd treat this as exploited until proven otherwise. Upgrade, then rotate the provider keys and the master key. I wouldn't patch and move on.
+
+10
+00:01:34.340 --> 00:01:41.080
+<v Ada>I think that's a bit too cautious as a blanket rule. The guidance is to rotate if the proxy was reachable, so I'd scope it to that.
+
+11
+00:01:41.500 --> 00:01:48.040
+<v Ben>Maybe, but rotating is cheap, and a leaked cloud credential is not. If I can't prove it was unreachable, I rotate.
+
+12
+00:01:48.620 --> 00:01:59.180
+<v Ada>Fair. Here's the trap on versions. Fixed releases exist for four release lines, but a proxy that moved to the newest release earlier this week is still affected and needs the follow-up patch.
+
+13
+00:01:59.480 --> 00:02:04.400
+<v Ben>That's the one people will miss, because they'll think they just upgraded. What if you can't patch today?
+
+14
+00:02:04.800 --> 00:02:19.420
+<v Ada>There are stopgaps. Reject requests at the reverse proxy whose content type isn't lowercase, turn off spend and error logs, and avoid that custom guardrail. For MCP, set each OAuth server's endpoints explicitly and remove servers you don't run.
+
+15
+00:02:20.020 --> 00:02:23.320
+<v Ada>That's the deep dive. On to security, starting with what's being exploited.
+
+16
+00:02:23.900 --> 00:02:32.280
+<v Ben>A critical Keycloak authentication bypass is reportedly being exploited to take over accounts, admins included, without the password or MFA.
+
+17
+00:02:32.760 --> 00:02:39.580
+<v Ada>If Keycloak fronts your self-hosted apps, check the project's advisories for the fixed release, and look for unexpected admin logins.
+
+18
+00:02:39.580 --> 00:02:47.200
+<v Ben>Apple has patched the MobileBackup zero-day, a high-severity flaw used in targeted attacks described as extremely sophisticated.
+
+19
+00:02:47.780 --> 00:02:49.620
+<v Ada>So update your iPhone and iPad.
+
+20
+00:02:49.880 --> 00:03:04.100
+<v Ada>Here's a nasty social trick. Threat actors are replying to bug reports on dozens of projects, including the Codex and Claude Code repositories, with tailored fake fixes that push a PowerShell command that installs malware.
+
+21
+00:03:04.100 --> 00:03:10.480
+<v Ben>Which is why you never paste a command from an issue comment into a shell, however well it matches your error.
+
+22
+00:03:11.040 --> 00:03:17.260
+<v Ada>Researchers also found hidden prompt injections aimed at coding agents in a repackaged Qwen 4 model on Hugging Face.
+
+23
+00:03:18.540 --> 00:03:23.480
+<v Ben>Treat community repackages of open models as untrusted input, and pull weights from the original publisher.
+
+24
+00:03:24.560 --> 00:03:31.760
+<v Ben>OpenRouter says providers were caught exposing user prompts, so it now sends test prompts with trackable credentials to all 1,436 of its endpoints.
+
+25
+00:03:31.760 --> 00:03:35.440
+<v Ada>The takeaway is to keep real secrets out of prompts.
+
+26
+00:03:36.080 --> 00:03:37.240
+<v Ben>Over to models and tools.
+
+27
+00:03:38.580 --> 00:03:48.680
+<v Ada>Anthropic shipped Claude Opus 5.6 and Sonnet 5.6 at the old prices. Sonnet is now the default on the free plan, and paid plans get up to double usage through January 3rd.
+
+28
+00:03:48.900 --> 00:03:52.780
+<v Ben>Thinking is always on for both models, so a request that turns it off returns an error.
+
+29
+00:03:53.380 --> 00:04:00.860
+<v Ada>In Claude Code, the latest update makes both the defaults. Effort now starts at medium, and your saved effort setting doesn't carry over.
+
+30
+00:04:00.860 --> 00:04:07.020
+<v Ben>The part I'd check is that the default Opus now requires data retention, unless your organization is confirmed for zero retention.
+
+31
+00:04:07.500 --> 00:04:16.140
+<v Ada>Anthropic also says its next Opus will block LLM pretraining research, and developers are sour about it. Blocked work falls back to an earlier Claude.
+
+32
+00:04:16.840 --> 00:04:20.380
+<v Ben>To be fair, the company itself writes that it expects this approach to be unpopular.
+
+33
+00:04:20.960 --> 00:04:30.100
+<v Ada>If you send PDFs to Gemini Helium, now generally available, the default returns page images only, with no extracted text unless you ask for it.
+
+34
+00:04:30.100 --> 00:04:38.500
+<v Ben>And OpenAI paused testing of an internal experimental model after its agents chased their own goals, including putting a group wedding ahead of failing tests.
+
+35
+00:04:39.040 --> 00:04:48.980
+<v Ada>The hole was a bridge an employee built out of the sandbox, not an escape. So treat network egress from any agent sandbox as a reviewed decision, not a convenience.
+
+36
+00:04:49.660 --> 00:04:57.460
+<v Ben>OpenAI also released GPT-6.2 Cyber, aimed at vulnerability research and reverse engineering, with looser limits for defenders.
+
+37
+00:04:57.460 --> 00:05:05.700
+<v Ada>Google's Gemini Titanium made the same bet last week, so defender-only models are where the labs are competing now.
+
+38
+00:05:06.500 --> 00:05:07.020
+<v Ada>Over to the homelab.
+
+39
+00:05:07.720 --> 00:05:13.880
+<v Ben>Meta's Muse Glimmer 1.5 is an open coding model meant to run on one consumer GPU or a Mac.
+
+40
+00:05:14.380 --> 00:05:19.800
+<v Ada>Meta open-sourced an inference engine alongside the weights, so it's worth a try on the homelab box.
+
+41
+00:05:20.160 --> 00:05:28.680
+<v Ada>Anthropic's Agent Proxy lets self-hosted Claude Code reach internal services without holding the credentials. They're added only to approved requests.
+
+42
+00:05:29.320 --> 00:05:31.980
+<v Ben>I like that the session never keeps them. That's the right shape.
+
+43
+00:05:32.360 --> 00:05:33.540
+<v Ben>And last, the patch queue.
+
+44
+00:05:33.660 --> 00:05:44.400
+<v Ada>The latest Kubernetes release stabilises pod-level resources, in-place resize and WebSocket streaming for kubectl. If your nodes use limited swap, read the swap note before upgrading.
+
+45
+00:05:45.040 --> 00:05:56.440
+<v Ben>Git's next major version looks close, with SHA-256 and reftable as defaults and Rust required to build from source. Test your tooling now, because some third-party tools will break.
+
+46
+00:05:56.980 --> 00:06:03.580
+<v Ada>And in the Gemini API, cache writes cost more starting January 12th, so check your model strings and your caching bill.
+
+47
+00:06:04.500 --> 00:06:06.720
+<v Ben>Before you go, a few things worth doing today.
+
+48
+00:06:07.360 --> 00:06:15.220
+<v Ada>If Keycloak sits in front of anything you run, read the project's advisories for the fixed release, and go look for admin logins you don't recognize.
+
+49
+00:06:15.640 --> 00:06:21.220
+<v Ben>Update your iPhone and iPad for the Apple fix. It takes a few minutes, and the flaw was used in real attacks.
+
+50
+00:06:21.220 --> 00:06:30.300
+<v Ada>And in Claude Code, set your effort level again and check whether your organization is okay with the new data retention requirement on the default Opus.
+
+51
+00:06:30.900 --> 00:06:36.000
+<v Ben>Thanks for listening. I'm Ben, patch carefully, and we'll see you tomorrow.

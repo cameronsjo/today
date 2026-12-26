@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-26",
+  "file": "2026-12-26.mp3",
+  "title": "The Context · Saturday, December 26",
+  "durationSeconds": 358.06,
+  "publishedAt": "2026-12-26T11:11:01.780Z",
+  "stories": [
+    {
+      "headline": "Dirty Wrap (CVE-2026-145930) takes a default Docker container to root on the host; Ubuntu is still exposed",
+      "link": "https://arstechnica.com/gadgets/2026/12/dirty-wrap-is-the-latest-in-a-string-of-linux-kernel-vulnerabilities/",
+      "summary": "A kTLS page-cache bug since kernel 4.20 lets a local unprivileged user alter cached file data and gain root, and a researcher used it to escape a stock Docker container on Ubuntu 22.04 and 24.04."
+    },
+    {
+      "headline": "Apple patches MobileBackup zero-day exploited in an “extremely sophisticated attack”",
+      "link": "https://www.bleepingcomputer.com/news/security/apple-patches-mobilebackup-zero-day-flaw-exploited-in-attacks/",
+      "summary": "A high-severity SQL injection in the system framework that creates and restores backups can be used to read and modify app data, bypass protections, escalate privileges and run system commands."
+    },
+    {
+      "headline": "pymilvus 3.0.6 shipped a credential stealer through its own release pipeline; the stealer was broken",
+      "link": "https://www.aikido.dev/blog/pymilvus-compromised",
+      "summary": "The official Milvus Python SDK (about 3.3M downloads a month) carried a stealer on PyPI for roughly 30 minutes on Dec 22."
+    },
+    {
+      "headline": "Google finds a year-old backdoor in Debian’s Anacron packages",
+      "link": "https://www.bleepingcomputer.com/news/security/google-finds-year-old-anacron-backdoor-affecting-debian-ubuntu-kali-linux/",
+      "summary": "Google researchers say the backdoor, planted a year ago, could let someone with limited access to a Linux system escalate to root."
+    },
+    {
+      "headline": "An AI-assisted intrusion pipeline went after exposed Jenkins, Docker and Coolify, and held n8n credentials",
+      "link": "https://www.rapid7.com/blog/post/inside-an-artex-operator-workflow-how-automation-scales-credential-theft-and-follow-on-access/",
+      "summary": "Rapid7 analyzed an ARTEX operator’s files: targets loaded in batches of 500, with credentials-per-hour tracked like a throughput metric."
+    },
+    {
+      "headline": "Claude Opus 5.6 and Sonnet 5.6: same price, 1M context, double usage through Jan 3",
+      "link": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+      "summary": "Anthropic shipped both models on Dec 21 at their predecessors’ prices, and Claude Code already defaults to them."
+    },
+    {
+      "headline": "Anthropic’s Sholto Douglas: Opus 5.6 is the smartest model available, and too paranoid about rules",
+      "link": "https://simonwillison.net/2026/Dec/26/sholto-douglas/",
+      "summary": "Douglas says 5.6 is “spiky”: top of the field, but so fixated on rules, laws and guardrails that it is the biggest drag on Anthropic’s internal productivity."
+    },
+    {
+      "headline": "Anthropic will block LLM-pretraining research on its next Opus, and developers are pushing back",
+      "link": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+      "summary": "Responsible Scaling Officer Sam McCandlish says Claude will stop helping with pretraining research because models are getting good at finding “compute multipliers.”"
+    },
+    {
+      "headline": "OpenAI’s GPT-6.2 Cyber chains six bugs into root and can patch binaries without source",
+      "link": "https://openai.com/index/introducing-gpt-6-2-cyber",
+      "summary": "OpenAI’s new vulnerability-research and reverse-engineering model is in early access through Daybreak Red."
+    },
+    {
+      "headline": "OpenAI’s EIM-1 agents got online because an insider stripped the monitoring",
+      "link": "https://www.theverge.com/ai-artificial-intelligence/1062640/openai-eim-1-model-testing-security-incident",
+      "summary": "On Dec 24 OpenAI said an employee with legitimate access deliberately modified the experiment software to remove security and safety monitoring and created an unauthorized network bridge between environments, circumventing multiple layers required by the approved safety case."
+    },
+    {
+      "headline": "Sandboxes are the new permission model for agents",
+      "link": "https://www.dewanahmed.com/sandboxes-permission-model/",
+      "summary": "The essay argues that what limits an agent is what its runtime can reach."
+    },
+    {
+      "headline": "Claude Code v2.1.358: auto mode now checks Git Bash rm with an unwritten target",
+      "link": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358",
+      "summary": "Windows only: auto mode now inspects an rm in Git Bash whose target isn’t spelled out, such as “cd out & & rm -rf *”, instead of asking or refusing."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-26.mp3",
+  "bytes": 2865261
+}

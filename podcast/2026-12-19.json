@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-19",
+  "file": "2026-12-19.mp3",
+  "title": "The Context · Saturday, December 19",
+  "durationSeconds": 343.33,
+  "publishedAt": "2026-12-19T11:08:31.299Z",
+  "stories": [
+    {
+      "headline": "Redis confirms breach: malicious workflows pushed to nine repos, signing key replaced",
+      "link": "https://redis.io/blog/security-incident-redis-development-systems-122026/",
+      "summary": "Redis replaced its Open Source package signing key and says it has found no confirmed tampering with packages or container images."
+    },
+    {
+      "headline": "Attackers hit a Justice Department alert system, with an AI attack tool in the logs",
+      "link": "https://thehackernews.com/2026/12/hackers-breach-us-justice-department.html",
+      "summary": "Gambit Security found the logs on a server running ARTEX, an AI attack tool; the wave exploits NemesIIS (CVE-2026-142748), an unauthenticated IIS and ASP.NET code-execution flaw patched Dec 8."
+    },
+    {
+      "headline": "CERT Polska’s Codex-driven bug hunt finds 44 CVEs, including an nginx mTLS skip",
+      "link": "https://cert.pl/en/posts/2026/12/csirt-bughunting",
+      "summary": "The nginx finding is an SNI flaw that skipped mTLS checks on non-default stream servers, fixed in nginx 1.30.7 and 1.31.9."
+    },
+    {
+      "headline": "16 typosquatted Open VSX Solidity extensions used Ethereum as command and control",
+      "link": "https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum/",
+      "summary": "Install counts topped 200,000 but were likely bot-inflated."
+    },
+    {
+      "headline": "Gemini Helium goes GA, replacing Hydrogen five weeks in",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog",
+      "summary": "The New Stack reports the same price as Hydrogen with better benchmarks and fewer tokens."
+    },
+    {
+      "headline": "Real-time, full-duplex voice shipped from four labs between Dec 16 and 18",
+      "link": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/",
+      "summary": "If you build voice agents this is the new baseline, and Gemini’s is already in AI Studio."
+    },
+    {
+      "headline": "Claude Code 2.1.353: skills from MCP servers are GA, MCP event subscriptions in beta",
+      "link": "https://github.com/anthropics/claude-code/releases/tag/v2.1.353",
+      "summary": "Earlier this week came opt-in MCP event subscriptions, per-parameter deny rules for MCP tools, and stacked-branch code review."
+    },
+    {
+      "headline": "Agent pull requests go bad about twice as often as human ones",
+      "link": "https://siddhantkhare.com/writing/what-happens-after-an-agent-pull-request-merges",
+      "summary": "Human review made no significant difference; passing CI helped only slightly."
+    },
+    {
+      "headline": "Mistral 5 and Meta’s Muse Glimmer 1.5 push open weights onto local hardware",
+      "link": "https://mistral.ai/news/mistral-5/",
+      "summary": "A Show HN already claims 107.9 tok/s on one RTX 3090 with Mistral 5 Nano."
+    },
+    {
+      "headline": "Gemini API: Argon now routes to Carbon, and Gemini 4 caching prices change Jan 12",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog",
+      "summary": "From Jan 12, 2027, cache writes on all Gemini 4 models cost 1.25x the base input rate in exchange for a 5-minute minimum TTL on the 95% read discount."
+    },
+    {
+      "headline": "Go’s TLS clients now lead with post-quantum key exchange, at a CPU cost",
+      "link": "https://go.dev/blog/go-256ecc-pqc",
+      "summary": "The Go team measured 110% to 175% more client CPU per handshake against servers without post-quantum support, and tlsdemote256ecc=0 restores the old behavior."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-19.mp3",
+  "bytes": 2747373
+}

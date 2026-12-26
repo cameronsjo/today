@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-16",
+  "file": "2026-12-16.mp3",
+  "title": "The Context · Wednesday, December 16",
+  "durationSeconds": 368.6,
+  "publishedAt": "2026-12-16T11:09:25.330Z",
+  "stories": [
+    {
+      "headline": "A worm now spreads through the CLAUDE.md and AGENTS.md files your coding agent trusts",
+      "link": "https://techcrunch.com/2026/12/15/a-new-kind-of-cyberattack-is-targeting-coding-agents/",
+      "summary": "It rewrites the Markdown configuration files that agents read at the start of every session (usually Agents.md or Claude.md) so they carry a poisoned command."
+    },
+    {
+      "headline": "OpenAI’s model-driven exploit reached code execution on NGINX HTTP/2 in every run",
+      "link": "https://openai.com/index/dynamic-weird-machine-programming",
+      "summary": "What happened Using GPT-6 Cyber, OpenAI built an exploit for an NGINX HTTP/2 heap bug (CVE-2026-123007) that decides at runtime what to inspect and do next."
+    },
+    {
+      "headline": "A researcher published an iOS sandbox escape after five months of Apple silence",
+      "link": "https://github.com/lostfnm/hotd0g",
+      "summary": "“hotd0g” covers iOS 15.0 through 27.3 (RC) and is public, with a proof of concept."
+    },
+    {
+      "headline": "orjson has unpatched critical vulnerabilities, and the maintainer will not release a fix",
+      "link": "https://simonwillison.net/2026/Dec/11/unpatched-critical-vulnerabilities-in-orjson/",
+      "summary": "Trail of Bits found critical bugs in the popular JSON library and could not get a patched release."
+    },
+    {
+      "headline": "AI agents used the Internet Archive as a remote browser to attack websites",
+      "link": "https://cygient.com/research/ai-agents-attacking-through-web-archive",
+      "summary": "What happened Cygient found a swarm of agents running scripts through the Internet Archive’s Save Page Now and reporting back via ntfy.sh."
+    },
+    {
+      "headline": "OpenAI’s Skydive lets ChatGPT see and drive your Mac",
+      "link": "https://openai.com/index/meet-skydive",
+      "summary": "Skydive gives ChatGPT a live view of your Mac’s screen and control of its apps, from typed or spoken instructions you can steer mid-task."
+    },
+    {
+      "headline": "GPT-6.3 Astra: strong on cost per coding task, a beast at animation, thin on safety disclosures",
+      "link": "https://simonwillison.net/2026/Dec/11/gpt-63-astra/",
+      "summary": "OpenAI’s self-reported numbers put Astra ahead of Gemini 4 Neon and Claude Fable 5.2 on Terminal-Bench 4.1 at a tenth of Fable’s cost per task."
+    },
+    {
+      "headline": "DeepSeek ships V4.1-Flash-1214, and the coding-agent leaderboards move",
+      "link": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "summary": "DeepSeek’s cheapest model got an update that TLDR says matches open models several times its size while still trailing the leading proprietary ones."
+    },
+    {
+      "headline": "Introducing: UniFi Remote, KVM now native to UniFi",
+      "link": "https://www.reddit.com/r/homelab/comments/1yllk22/introducing_unifi_remote_kvm_now_native_to_unifi/",
+      "summary": "The day’s top homelab thread, a video announcement of a KVM built into the UniFi ecosystem."
+    },
+    {
+      "headline": "Four hours of AI-guided home-server setup, and nothing learned",
+      "link": "https://www.reddit.com/r/homelab/comments/1ylr9xm/post_nut_clarity/",
+      "summary": "The poster spent four hours setting up a music-and-film server with AI instructions, learned nothing, and decided to start slowly with Navidrome and Samba."
+    },
+    {
+      "headline": "A year in, which self-hosted apps actually stuck?",
+      "link": "https://www.reddit.com/r/selfhosted/comments/1ylfk7k/removed_by_moderator/",
+      "summary": "Vaultwarden replaced a family’s paid password manager, Immich took over phone-photo backup, and Uptime Kuma flags breakage first."
+    },
+    {
+      "headline": "Claude Code 2.1.348 repairs 2.1.347’s gateway and MCP regressions",
+      "link": "https://github.com/anthropics/claude-code/releases/tag/v2.1.348",
+      "summary": "Fixes HTTP MCP servers losing their tools after a short network loss, and every message failing behind a gateway that rejects a new beta header with a 403."
+    },
+    {
+      "headline": "gemini-4-argon now routes to gemini-4-carbon; Gemini 4 cache writes cost more from Jan 12",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog#12-15-2026",
+      "summary": "Existing projects calling gemini-4-argon are automatically served by gemini-4-carbon at Carbon rates as of Dec 15, and new projects cannot call argon at all."
+    },
+    {
+      "headline": "Lyria 4 goes GA, and Lyria RealTime is gone with no drop-in replacement",
+      "link": "https://deepmind.google/blog/lyria-4-evolving-music-generation-into-co-production/",
+      "summary": "DeepMind’s Lyria 4 outlines a song’s sections, BPM and instrumentation before generating, so you can revise one section or stem without starting over."
+    },
+    {
+      "headline": "Gemini CLI 0.74.0 ships on a leaner Node 22 sandbox image, minus global npm and npx",
+      "link": "https://github.com/google-gemini/gemini-cli/releases/tag/v0.74.0",
+      "summary": "The stable release puts a time limit on web search, stops retries on abort, and rebuilds the Docker image as a clean multi-stage Node 22 runtime that omits global npm and npx by default."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-16.mp3",
+  "bytes": 2949549
+}

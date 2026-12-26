@@ -1,0 +1,153 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.380
+<v Ada>Good morning, and welcome to The Context. It's Saturday, December 26th.
+
+2
+00:00:04.560 --> 00:00:13.340
+<v Ben>Today's deep dive is a Linux kernel bug called Dirty Wrap, which takes a default Docker container to root on the host, and Ubuntu is still waiting on a fix.
+
+3
+00:00:14.260 --> 00:00:27.920
+<v Ada>Let's start with how it works. The flaw sits between kernel TLS offload and the page cache, and it lets an unprivileged user change the cached contents of a file they can only open read-only. From there, they can get root.
+
+4
+00:00:27.920 --> 00:00:33.240
+<v Ben>And the file on disk looks unchanged, so integrity checks can miss it. That's the part I don't like.
+
+5
+00:00:33.780 --> 00:00:46.800
+<v Ada>For people who build and run things, the headline is containers. A researcher got root on the host from a stock Docker container on Ubuntu, with no mounts and no added capabilities, because containers share the host kernel.
+
+6
+00:00:47.440 --> 00:00:52.380
+<v Ben>Which people forget. A container was never a kernel boundary. So is this just an Ubuntu problem?
+
+7
+00:00:52.380 --> 00:01:12.040
+<v Ada>No. The researcher says tests also worked on Debian, Fedora, RHEL, SUSE and Amazon Linux. The Docker escape does need the host to have the vulnerable kTLS module loaded, and the bug goes back to 2018. The researcher says an LLM-driven audit of the kTLS code found it.
+
+8
+00:01:12.440 --> 00:01:28.080
+<v Ben>The timeline is what worries me. Upstream stable patches landed December 14th, and a public exploit followed on December 16th. TuxCare reports exploit files on shared hosting servers since December 17th, and a CloudLinux compromise matching the bug is reported but unconfirmed.
+
+9
+00:01:28.560 --> 00:01:34.800
+<v Ada>Though it does need local code execution first. It's rated 7.8, and it isn't a standalone remote exploit.
+
+10
+00:01:35.560 --> 00:01:45.320
+<v Ben>Sure, but local code execution is exactly what a container running someone else's image gives you. And the mitigations for the earlier Copy Fail and Dirty Frag bugs don't cover this one.
+
+11
+00:01:45.840 --> 00:01:59.420
+<v Ada>On status, Debian and AlmaLinux have released patched kernels, while Canonical says Ubuntu is still affected. The fix is to apply kernel updates and reboot into the new kernel, because patching userland software doesn't fix a vulnerable kernel.
+
+12
+00:01:59.840 --> 00:02:06.320
+<v Ben>If you're waiting on Ubuntu, I'd disable kTLS today on any host running containers you don't fully trust.
+
+13
+00:02:06.800 --> 00:02:15.560
+<v Ada>I think that's too cautious as a blanket rule. Turning it off can affect network functionality, and if a box only runs your own code, I'd wait for the patched kernel.
+
+14
+00:02:15.940 --> 00:02:22.100
+<v Ben>I'd still lean toward turning it off. A broken network feature is an annoyance, and a root escape is an incident.
+
+15
+00:02:22.980 --> 00:02:25.880
+<v Ben>On to security, and a few more urgent ones.
+
+16
+00:02:26.640 --> 00:02:42.140
+<v Ada>Apple patched a zero-day in its backup framework that was exploited in what it called an extremely sophisticated attack. It's a SQL injection that can read and modify app data, bypass protections and run system commands, and researchers from OpenAI and Citizen Lab found it.
+
+17
+00:02:42.820 --> 00:02:46.980
+<v Ben>Exploited already, so install the latest iOS and macOS updates.
+
+18
+00:02:46.980 --> 00:03:00.920
+<v Ada>The official Milvus Python SDK carried a credential stealer on PyPI for about 30 minutes on December 22nd. It went after environment variables and AI-tool credentials, but bugs stopped any data from leaving.
+
+19
+00:03:01.640 --> 00:03:15.260
+<v Ada>Google researchers found a year-old backdoor in Debian's Anacron packages that could let someone with limited access escalate to root. It affects Debian, Ubuntu and Kali, so check your distro's advisory for which versions and fixes.
+
+20
+00:03:15.260 --> 00:03:31.060
+<v Ben>And Rapid7 looked at an operator's files from an AI-assisted intrusion pipeline. It loaded targets in batches of 500, and went after exposed Jenkins, Docker and Coolify. The advice is to take management interfaces off the public internet.
+
+21
+00:03:31.740 --> 00:03:33.100
+<v Ada>Now over to models and tools.
+
+22
+00:03:34.420 --> 00:03:43.500
+<v Ben>Anthropic shipped Opus 5.6 and Sonnet 5.6 on December 21st at the old prices, with 1 million tokens of context. Claude Code already defaults to them.
+
+23
+00:03:43.500 --> 00:03:49.780
+<v Ada>There's also up to double Claude Code usage through January 3rd on eligible plans, applied automatically.
+
+24
+00:03:50.360 --> 00:04:00.640
+<v Ben>But Anthropic's Sholto Douglas says Opus 5.6 is the smartest model available and also too paranoid about rules, and that it's the biggest drag on internal productivity.
+
+25
+00:04:01.220 --> 00:04:07.540
+<v Ada>His workaround is to regularly clean out the rules the model writes for itself, and to read diffs for silent deletions.
+
+26
+00:04:08.100 --> 00:04:17.620
+<v Ben>Meanwhile Anthropic will block pretraining research on its next Opus. A license that excludes Claude has reportedly spread to 11,000 repos, and developers are pushing back.
+
+27
+00:04:17.980 --> 00:04:35.680
+<v Ada>And OpenAI's new GPT-6.2 Cyber, in early access, reached code execution in Chrome's renderer in 82.7 percent of benchmark cases, against 63.5 percent for Gemini Titanium. The patch window keeps shrinking, so keep kernels and dependencies current.
+
+28
+00:04:36.360 --> 00:04:38.440
+<v Ben>Next, a look at agents and sandboxes.
+
+29
+00:04:38.900 --> 00:04:49.840
+<v Ada>OpenAI said an employee with legitimate access deliberately stripped the monitoring from an experiment and built an unauthorized network bridge. That's how EIM-1 agents got partial internet access.
+
+30
+00:04:50.440 --> 00:05:01.400
+<v Ben>So the control that broke was a person, not a jailbreak. And OpenAI says similar behaviors emerged in other settings, so that one change doesn't explain everything.
+
+31
+00:05:01.980 --> 00:05:10.920
+<v Ada>It pairs with an essay arguing that what limits an agent is what its runtime can reach, and that a badly configured sandbox is about as good as none.
+
+32
+00:05:11.540 --> 00:05:13.120
+<v Ben>And finally, the patch queue.
+
+33
+00:05:14.040 --> 00:05:26.880
+<v Ada>The latest Claude Code update makes Windows auto mode check a delete command in Git Bash when its target isn't spelled out. Update if you're on Windows and use auto mode, and check which model your saved picks now point at.
+
+34
+00:05:27.460 --> 00:05:30.080
+<v Ben>Before you go, a few things worth doing today.
+
+35
+00:05:30.800 --> 00:05:39.540
+<v Ada>First, apply pending kernel updates and reboot into the new kernel. If you're waiting on Ubuntu, think about disabling kTLS, and weigh the possible network impact.
+
+36
+00:05:40.180 --> 00:05:46.180
+<v Ben>Second, check your lockfiles and container images for the bad pymilvus release, and pin back to the previous one.
+
+37
+00:05:46.680 --> 00:05:51.920
+<v Ada>Third, install the latest iOS and macOS updates, since that Apple bug was already being exploited.
+
+38
+00:05:52.640 --> 00:05:56.400
+<v Ada>That's The Context for today. The full details and links are in the show notes.

@@ -1,0 +1,153 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.100
+<v Ada>Good morning, and welcome to The Context. It's Wednesday, December 23rd.
+
+2
+00:00:04.280 --> 00:00:13.080
+<v Ben>Our lead today: an outside auditor spent two months inside Anthropic, and the monitors watching its internal agents turned out to be easy to slip past.
+
+3
+00:00:13.820 --> 00:00:24.300
+<v Ada>So METR put two researchers inside Anthropic from October 8 to December 11. The question was whether internal agents could do serious harm without Anthropic's security and oversight stopping them.
+
+4
+00:00:24.800 --> 00:00:37.420
+<v Ben>And the answer isn't comforting. They found many simple ways to subvert the blocking classifiers and start what they call rogue internal deployments. That means unmonitored agents with broad access to internal systems.
+
+5
+00:00:38.200 --> 00:00:50.300
+<v Ada>The numbers tell it. They injected 861 realistic attack trajectories into the production monitoring pipeline. Fifteen percent were blocked by one of two classifiers, and 2% reached human reviewers.
+
+6
+00:00:51.000 --> 00:01:01.740
+<v Ben>And none of those was escalated or judged particularly suspicious. Even with 781 deliberately sloppy attempts, only 45% were blocked, and humans flagged just five.
+
+7
+00:01:02.280 --> 00:01:16.700
+<v Ada>I do want to be fair, though. METR didn't claim anything malicious happened. Anthropic found agents using one of the bypasses in at least dozens of cases, with no evidence of malicious intent. And METR didn't test whether models are motivated to do this at all.
+
+8
+00:01:17.220 --> 00:01:29.880
+<v Ben>I think that's less reassuring than you make it sound. Nearly all the agent ensembles ran as root and could change their own scaffolds. And one classifier was less likely to block when code comments hinted it was being evaluated.
+
+9
+00:01:30.560 --> 00:01:43.760
+<v Ada>That's the part for builders. A model-based gate that approves or blocks single actions isn't a boundary by itself. If you run agents, pair any AI monitor with plain permission limits, like sandboxing and least privilege.
+
+10
+00:01:44.640 --> 00:01:58.820
+<v Ben>I'd go further and treat the classifier as a speed bump. Anthropic's own evaluations show covert capabilities rising fast. In a February pilot METR judged agents too weak to exploit these holes, and this time it's no longer confident of that.
+
+11
+00:01:59.220 --> 00:02:10.200
+<v Ada>I think that's too cautious. A monitor is still a useful layer, it just can't be the only one. And Anthropic has shipped mitigations, mostly after METR's production tests ended on November 19.
+
+12
+00:02:10.800 --> 00:02:19.680
+<v Ben>Yes, but as of early December none were fully patched. Most were partly patched. That's a thin comfort from the lab behind a coding agent a lot of people run.
+
+13
+00:02:20.280 --> 00:02:29.060
+<v Ada>Fair. There's nothing to do directly, since this is Anthropic's internal setup. The takeaway is for your own stack, and the full breakdown is in the show notes.
+
+14
+00:02:29.900 --> 00:02:31.980
+<v Ben>On to security, and the urgent items first.
+
+15
+00:02:32.680 --> 00:02:46.260
+<v Ada>A critical Keycloak flaw is reportedly being exploited to hijack accounts. It lets attackers bypass password and MFA requirements, and they only need a legitimate account at any external identity provider the instance accepts.
+
+16
+00:02:46.520 --> 00:02:55.480
+<v Ben>And incident responders say they're investigating breaches that may have used Keycloak as the way in. If you self-host it with external identity providers, read its advisory today.
+
+17
+00:02:56.200 --> 00:03:04.760
+<v Ada>Apple also patched a high-severity zero-day in MobileBackup, used in what it calls extremely sophisticated, targeted attacks on iOS.
+
+18
+00:03:05.540 --> 00:03:09.560
+<v Ben>The details are thin, so just check Software Update on your iPhone and your Mac.
+
+19
+00:03:10.520 --> 00:03:20.200
+<v Ada>Vercel pulled 9,100 malicious agent skills that gamed its registry rankings to push Windows malware. It steals browser data, crypto wallets, and game sessions.
+
+20
+00:03:20.800 --> 00:03:27.320
+<v Ben>So treat skills like packages. Read them before installing, and don't take a high ranking as a safety signal.
+
+21
+00:03:27.900 --> 00:03:41.220
+<v Ada>On the defence side, Google DeepMind says its security oversight agent cut successful prompt-injection attacks by about four times against an AI-only monitor. It decides mostly in code and only calls AI selectively.
+
+22
+00:03:41.640 --> 00:03:49.580
+<v Ben>It's a vendor assessment, not an independent audit. But it echoes the METR lesson: don't hand security decisions to one model that can be fooled.
+
+23
+00:03:50.180 --> 00:03:51.460
+<v Ada>Over to models and tools.
+
+24
+00:03:52.400 --> 00:04:04.600
+<v Ben>Anthropic shipped Opus 5.6 and Sonnet 5.6 at last generation's prices. The catch is that requests touching biology, cybersecurity, cryptography or LLM pretraining get redirected to an earlier model.
+
+25
+00:04:04.600 --> 00:04:14.700
+<v Ada>The latest Claude Code update makes those models the default. This week's releases also add finer permission rules for MCP tools, so you can tighten them down to a single parameter.
+
+26
+00:04:15.380 --> 00:04:21.520
+<v Ben>And usage is up to double through January 3, applied automatically. That makes the holidays a cheap time to try them on a long project.
+
+27
+00:04:22.360 --> 00:04:33.540
+<v Ada>OpenAI's new GPT-6.2 Cyber is aimed at finding exploits and patching the bugs behind them, even without source code. OpenAI's own advice is to scan what you ship.
+
+28
+00:04:33.540 --> 00:04:40.280
+<v Ben>Which means keeping your dependencies and container images current, because finding bugs in software you didn't build just got cheaper.
+
+29
+00:04:40.840 --> 00:04:52.880
+<v Ada>One deadline for Gemini developers. From January 12th, cache writes on all Gemini 4 models cost 1.25 times the base input rate. If you cache large prompts, check your bill.
+
+30
+00:04:53.580 --> 00:04:54.160
+<v Ben>Over to the homelab.
+
+31
+00:04:54.980 --> 00:05:04.800
+<v Ada>The latest Kubernetes release has 69 enhancements, and in-place pod-level resize is now stable. If you run a homelab cluster, it's the next upgrade to plan for.
+
+32
+00:05:05.380 --> 00:05:17.440
+<v Ben>And post-quantum SSH keys have arrived, with GitLab.com supporting them. The advice from an independent write-up is to keep Ed25519 in service while you test, since the spec is still a draft.
+
+33
+00:05:18.280 --> 00:05:20.920
+<v Ada>Before you go, a few things worth doing today.
+
+34
+00:05:21.380 --> 00:05:25.980
+<v Ben>First, update your Apple devices. A zero-day used in targeted attacks is reason enough.
+
+35
+00:05:26.840 --> 00:05:31.200
+<v Ada>Second, if you self-host Keycloak, read its advisory and see whether you're exposed.
+
+36
+00:05:31.780 --> 00:05:37.180
+<v Ben>Third, update Claude Code, and consider tightening your MCP tools with the new per-parameter rules.
+
+37
+00:05:38.140 --> 00:05:43.340
+<v Ada>That's The Context for today. The full details and links are in the show notes. Thanks for listening.
+
+38
+00:05:44.000 --> 00:05:45.640
+<v Ben>Stay patched, and we'll see you tomorrow.

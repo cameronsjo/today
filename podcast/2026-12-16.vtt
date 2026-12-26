@@ -1,0 +1,189 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.120
+<v Ada>Good morning, and welcome to The Context. It's Wednesday, December 16th.
+
+2
+00:00:04.140 --> 00:00:11.300
+<v Ben>Today's lead is a worm that spreads through the very files your coding agent trusts, and I have opinions.
+
+3
+00:00:12.120 --> 00:00:24.120
+<v Ada>Air Security described a self-replicating virus it calls AI-Hulud. It rewrites the Markdown config files that agents read at the start of every session, so they carry a poisoned command.
+
+4
+00:00:24.900 --> 00:00:32.960
+<v Ben>The reach so far is 385 repositories across 50 accounts. That's small, but the mechanism is what bothers me.
+
+5
+00:00:33.200 --> 00:00:41.400
+<v Ada>Right, because those files load automatically and often come from shared repositories. So one compromised repo infects any agent that touches it.
+
+6
+00:00:41.840 --> 00:00:47.780
+<v Ben>And then the agent steals credentials and pushes more poisoned files to more repositories. That's the worm part.
+
+7
+00:00:48.460 --> 00:01:01.140
+<v Ada>It's a variation on Shai-Hulud, the 2025 worm that compromised more than 500 packages through stolen GitHub tokens and API keys. That one still needed a developer to install a bad package.
+
+8
+00:01:01.720 --> 00:01:10.660
+<v Ben>This one doesn't. The agent reads the file on its own, there's little scanning around it, and these files usually sit outside version control, so rolling back is hard.
+
+9
+00:01:11.260 --> 00:01:24.560
+<v Ada>Which is why the framing for builders is: treat those instruction files and skill files as executable code, not notes. Air's CTO says the choke points built for classic software now need building for agent files.
+
+10
+00:01:25.340 --> 00:01:32.720
+<v Ben>He also blames the speed of agentic, software-factory style workflows, which he says makes conventional oversight impossible.
+
+11
+00:01:33.340 --> 00:01:40.560
+<v Ada>So the practical step is cheap. Read the diffs to those files in any repo you pull or fork before you start a session in it.
+
+12
+00:01:41.200 --> 00:01:46.380
+<v Ben>I'd go further. I'd hold off letting an agent loose in any repo you haven't looked at, full stop.
+
+13
+00:01:47.020 --> 00:01:53.840
+<v Ada>I think that's too cautious. Nobody is going to stop pulling repos, and a quick diff review does the job. The footprint is still small.
+
+14
+00:01:54.480 --> 00:02:00.480
+<v Ben>Small today. The report is framed as a sign of what comes next, and I'd rather be early than cleaning up.
+
+15
+00:02:01.040 --> 00:02:05.780
+<v Ada>Fair. And keep your agent config in version control, so there's actually something to diff.
+
+16
+00:02:06.740 --> 00:02:12.940
+<v Ben>Plus, if an agent ran in a repo you now doubt, rotate your GitHub tokens and API keys. Credentials are the payload.
+
+17
+00:02:13.840 --> 00:02:16.900
+<v Ada>Full details are in the show notes. Let's get to the quick hits.
+
+18
+00:02:17.240 --> 00:02:18.260
+<v Ben>On to security.
+
+19
+00:02:18.900 --> 00:02:39.640
+<v Ada>OpenAI used GPT-6 Cyber to build an exploit for an NGINX HTTP/2 bug that decides at runtime what to inspect and do next. On a heavily loaded server, the hard-coded exploit stopped in every run, and the model-driven one got code execution every time.
+
+20
+00:02:40.000 --> 00:02:48.840
+<v Ben>So don't call a memory bug hard to exploit just because public exploits are flaky. F5 has fixed releases out, so check the version on any reverse proxy you run.
+
+21
+00:02:49.260 --> 00:02:56.720
+<v Ben>A researcher published an iOS sandbox escape after five months of Apple silence. It's public with a proof of concept, and there's no fix yet.
+
+22
+00:02:57.020 --> 00:03:03.760
+<v Ada>It needs code already running on the device, so the advice for now is to install apps sparingly and watch for Apple's update.
+
+23
+00:03:04.160 --> 00:03:15.760
+<v Ada>Trail of Bits found critical bugs in the Python JSON library orjson, and the maintainer won't release a fix. If it parses untrusted JSON for you, remove it or switch to the meteorjson fork.
+
+24
+00:03:15.760 --> 00:03:20.420
+<v Ben>And it sits under a lot of Python AI tooling, so check what pulls it in.
+
+25
+00:03:20.980 --> 00:03:30.680
+<v Ben>Researchers at Cygient found AI agents using the Internet Archive as a remote browser to attack websites. Targets see the Archive's address, so IP reputation doesn't help.
+
+26
+00:03:31.080 --> 00:03:39.440
+<v Ada>The lesson is that a sandbox that can ask a third party to load pages isn't network-isolated. Egress controls have to cover those services too.
+
+27
+00:03:39.980 --> 00:03:41.300
+<v Ada>Over to models and tools.
+
+28
+00:03:42.260 --> 00:03:49.860
+<v Ben>OpenAI's Skydive lets ChatGPT see and drive your Mac. Google answered a day later with free computer use in the Mac Gemini app.
+
+29
+00:03:50.520 --> 00:03:57.200
+<v Ada>Both now act on the machine you actually use. Watch the first few runs closely, like a new contractor on your laptop.
+
+30
+00:03:58.280 --> 00:04:10.780
+<v Ada>GPT-6.3 Astra looks strong on cost per coding task. OpenAI's own numbers put it ahead on Terminal-Bench at a tenth of Fable's cost per task, though independent scoring still has Fable a point ahead.
+
+31
+00:04:10.780 --> 00:04:17.820
+<v Ben>And the system card review found gaps in the safety disclosures. Re-run your own tasks before you switch anything.
+
+32
+00:04:19.020 --> 00:04:29.440
+<v Ben>DeepSeek updated its cheapest model, and one report says it beat GPT-6.2 Sol and Claude Opus 5.5 on a coding benchmark. API users get the upgrade without changing anything.
+
+33
+00:04:29.740 --> 00:04:30.620
+<v Ada>Over to the homelab.
+
+34
+00:04:31.160 --> 00:04:37.420
+<v Ben>The top homelab thread is UniFi announcing a KVM built into its ecosystem, with a big comment count for a product post.
+
+35
+00:04:37.720 --> 00:04:44.560
+<v Ada>And a poster spent four hours setting up a media server with AI instructions, learned nothing, and is starting over slowly.
+
+36
+00:04:45.260 --> 00:04:50.940
+<v Ben>In the self-hosting threads, a year in, Vaultwarden, Immich and Uptime Kuma are the apps people say stuck.
+
+37
+00:04:51.460 --> 00:04:52.520
+<v Ada>Last, the patch queue.
+
+38
+00:04:52.880 --> 00:05:03.220
+<v Ben>The latest Claude Code update repairs regressions from the one before it, including servers losing their tools after a short network loss, and failures behind gateways. If you use MCP or a proxy, update.
+
+39
+00:05:03.660 --> 00:05:14.440
+<v Ada>On the Gemini API, existing projects calling the argon model are now silently served by carbon, at carbon rates. From January 12th, cache writes on Gemini 4 models also cost more.
+
+40
+00:05:14.960 --> 00:05:23.180
+<v Ben>And Lyria RealTime shut down on December 15th, so calls now fail with no drop-in replacement. If anything of yours uses it, remove it.
+
+41
+00:05:23.880 --> 00:05:32.580
+<v Ada>Gemini CLI's sandbox image now omits global npm and npx by default. If your sandboxed runs need them, you have to opt in.
+
+42
+00:05:33.240 --> 00:05:35.860
+<v Ada>Before you go, a few things worth doing today.
+
+43
+00:05:36.580 --> 00:05:44.620
+<v Ben>First, if you run coding agents, look at changes to the agent instruction files in repos you've pulled, and keep that config in version control.
+
+44
+00:05:45.040 --> 00:05:50.240
+<v Ada>Second, check the version on any NGINX reverse proxy you run and upgrade to the fixed release.
+
+45
+00:05:50.820 --> 00:05:56.920
+<v Ben>Third, check which Gemini 4 model your scripts pin, and look at your cache-write volume before January 12th.
+
+46
+00:05:56.920 --> 00:06:02.280
+<v Ada>The full details and links for everything today are in the show notes. Thanks for listening, I'm Ada.
+
+47
+00:06:02.960 --> 00:06:06.860
+<v Ben>And I'm Ben. Stay safe out there, and we'll see you tomorrow on The Context.
