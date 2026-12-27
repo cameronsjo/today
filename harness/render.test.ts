@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseHTML } from "linkedom";
 import { parseEdition, storySummary } from "./podcast/edition";
-import { renderSite } from "./render";
+import { decodeCharacterEscapes, renderSite } from "./render";
 import { THEME_BOOT } from "./theme";
 
 const COMPONENT = `import React from 'react';
@@ -33,6 +33,26 @@ test("server-renders the component and bundles a self-contained hydration script
   // Bundled, not imported from a CDN at view time.
   expect(script).not.toMatch(/from\s*["']react["']/);
   expect(script).toContain("Hacker News!");
+});
+
+test("character escapes the agent types in JSX text show as the characters", async () => {
+  const source = String.raw`import React from 'react';
+export default function Page() {
+  const title = 'Apple\u2019s fix';
+  return <main><h2>{title}</h2><p>Researcher\u2019s advisory \u00b7 caf\u00e9 \ud83d\ude80 \u{1f512}</p></main>;
+}`;
+  const { html, script } = await renderSite(source, new Date("2026-12-27T11:00:00Z"));
+  const root = parseHTML(html).document.querySelector("#root")!;
+  expect(root.querySelector("h2")!.textContent).toBe("Apple’s fix");
+  expect(root.querySelector("p")!.textContent).toBe("Researcher’s advisory · café 🚀 🔒");
+  // The hydration script comes from the same text, or React would put the escapes back.
+  expect(script).not.toContain(String.raw`\\u2019`);
+});
+
+test("escapes that could change the code stay as they are", () => {
+  for (const kept of ["'it\\u0027s'", "'\\u005c'", "'\\u000a'", "'\\u2028'", "'\\\\u2019'", "'\\ud83d'", "'\\u{110000}'"]) {
+    expect(decodeCharacterEscapes(kept)).toBe(kept);
+  }
 });
 
 // A small page in the older markup: masthead (date line with its own theme toggle, title), then a rail and the stories.
