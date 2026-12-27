@@ -11,6 +11,26 @@ import { THEME_BOOT } from "./theme";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+/**
+ * Write character escapes such as \u2019 as the characters they stand for. JSX
+ * text has no escapes, so an apostrophe the agent types as \u2019 between tags
+ * would show on the page as those six characters. In a string the two mean the
+ * same, so the whole file can be decoded. ASCII, control characters and the two
+ * line separators stay escaped, because written out they could end a string.
+ */
+export function decodeCharacterEscapes(tsx: string): string {
+  return tsx.replace(
+    /(\\\\)|\\u(d[89ab][0-9a-f]{2})\\u(d[c-f][0-9a-f]{2})|\\u([0-9a-f]{4})|\\u\{([0-9a-f]{1,6})\}/gi,
+    (match, backslashPair, high, low, four, braced) => {
+      if (backslashPair) return match;
+      if (high) return String.fromCharCode(parseInt(high, 16), parseInt(low, 16));
+      const code = parseInt(four ?? braced, 16);
+      const keep = code < 0xa0 || code === 0x2028 || code === 0x2029 || (code >= 0xd800 && code <= 0xdfff) || code > 0x10ffff;
+      return keep ? match : String.fromCodePoint(code);
+    },
+  );
+}
+
 /** Evaluate the component with React as its only import, as the contract allows. */
 export function loadComponent(tsx: string): React.ComponentType {
   const js = transform(tsx, { transforms: ["typescript", "jsx", "imports"], jsxRuntime: "classic", production: true }).code;
@@ -213,10 +233,11 @@ load();document.addEventListener("visibilitychange",function(){if(document.visib
 
 /** index.html (server-rendered) plus homepage.js, which hydrates it. */
 export async function renderSite(
-  tsx: string,
+  source: string,
   builtAt: Date,
   options: { vapidPublicKey?: string } = { vapidPublicKey: process.env.VAPID_PUBLIC_KEY },
 ): Promise<{ html: string; script: string }> {
+  const tsx = decodeCharacterEscapes(source);
   const vapid = options.vapidPublicKey?.trim();
   const markup = renderToString(React.createElement(loadComponent(tsx)));
   const lead = leadHeadline(markup);

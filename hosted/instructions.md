@@ -69,6 +69,7 @@ Write exactly this structure. `{…}` is what you fill in, and a comment says wh
 ```
 
 How to fill it:
+- **Characters:** type ’ “ ” · and é as themselves. An escape such as `\u2019` in JSX text shows on the page as typed.
 - **The lead** is the most important item today, usually from AI Security. Its headline keeps `data-lead`; the archive lists each edition by it. It counts toward its own section's number.
 - **Stories and briefs.** A section shows at most six full stories: the ones that matter most to me and, when it is close, the ones with a Full breakdown. The rest go in `briefs`, one line each that opens. AI Security never uses briefs; show every item there in full, with `<dl className="parts">` in place of the blurb.
 - **`data-story`** goes on the outermost element of every story, the lead and the briefs included, and the story's first link is its source. The shell marks stories that are new since my last visit by it, and the podcast is checked against it.
