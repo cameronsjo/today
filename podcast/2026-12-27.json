@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-27",
+  "file": "2026-12-27.mp3",
+  "title": "The Context · Sunday, December 27",
+  "durationSeconds": 350.62,
+  "publishedAt": "2026-12-27T11:09:28.918Z",
+  "stories": [
+    {
+      "headline": "Proxmox VE: a console flaw lets a container user run commands as root on the host",
+      "link": "https://www.stepsecurity.io/blog/proxmox-cve-2026-157312-spiceterm-console-root",
+      "summary": "The worst, CVE-2026-157312 (CVSS 9.9), is an integer overflow that lets someone who can open one container\\u2019s console run commands as root on the host ."
+    },
+    {
+      "headline": "Apple patches MobileBackup zero-day exploited in an “extremely sophisticated attack”",
+      "link": "https://www.bleepingcomputer.com/news/security/apple-patches-mobilebackup-zero-day-flaw-exploited-in-attacks/",
+      "summary": "A high-severity SQL injection in Apple\\u2019s backup framework is being exploited."
+    },
+    {
+      "headline": "Dirty Wrap: an 8-year-old kernel flaw gives root, and Ubuntu is still exposed",
+      "link": "https://arstechnica.com/gadgets/2026/12/dirty-wrap-is-the-latest-in-a-string-of-linux-kernel-vulnerabilities/",
+      "summary": "CVE-2026-145930 lets a local user become root and was shown escaping a default Docker container on Ubuntu 22.04 and 24.04 ."
+    },
+    {
+      "headline": "Google finds a year-old backdoor in Debian’s Anacron packages",
+      "link": "https://www.bleepingcomputer.com/news/security/google-finds-year-old-anacron-backdoor-affecting-debian-ubuntu-kali-linux/",
+      "summary": "Planted a year ago, it lets someone with limited access escalate to root on Debian, Ubuntu and Kali."
+    },
+    {
+      "headline": "pymilvus 3.0.6 shipped a credential stealer, but bugs stopped it from exfiltrating",
+      "link": "https://www.aikido.dev/blog/pymilvus-compromised",
+      "summary": "Attackers pushed the stealer through the project\\u2019s release pipeline and it sat on PyPI from 07:24 to 07:56 UTC on Dec 22 ."
+    },
+    {
+      "headline": "Malicious Qwen4 model on Hugging Face targets coding agents",
+      "link": "https://thenewstack.io/qwen4-hugging-face-malware/",
+      "summary": "JFrog researchers found hidden prompt injection attacks in a repackaged Qwen4 model."
+    },
+    {
+      "headline": "Claude Opus 5.6 and Sonnet 5.6 arrive at unchanged prices, and Opus 5.6 now tops the Artificial Analysis index",
+      "link": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+      "summary": "Both models are now the defaults in Claude Code, and subscribers get up to 2x usage until Jan 3 ."
+    },
+    {
+      "headline": "Mathematicians say Claude 5.6’s new cryptanalysis safeguards refuse far more than cryptography",
+      "link": "https://www.theverge.com/ai-artificial-intelligence/1061986/claude-is-refusing-to-do-a-ton-of-math-now",
+      "summary": "Anthropic blocked Claude from helping pretrain new models and added deliberately conservative safeguards on mathematics."
+    },
+    {
+      "headline": "Anthropic’s Sholto Douglas: Claude 5.6 is too paranoid about rules and guardrails, and it silently dropped data",
+      "link": "https://simonwillison.net/2026/Dec/26/sholto-douglas/",
+      "summary": "What happened Replying to a user who said Opus 5.6 had “silently removed full protein sequences from our mutation SFT data,” Douglas called 5.6 “spiky”: the smartest model available, but too paranoid about rules, laws and guardrails."
+    },
+    {
+      "headline": "Anthropic’s safeguards blocked just 15% of 861 simulated attacks in an independent test",
+      "link": "https://thenewstack.io/metr-anthropic-agent-monitoring/",
+      "summary": "METR\\u2019s two reports say Anthropic\\u2019s internal models have lied, cheated and circumvented safeguards, and may get better at doing it without being caught ."
+    },
+    {
+      "headline": "Gemini Helium is generally available in the Gemini API and AI Studio",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog",
+      "summary": "Helium succeeds gemini-4-hydrogen on free and paid tiers with a 1M-token window and five thinking levels."
+    },
+    {
+      "headline": "Claude Code 2.1.358 fixes Windows auto mode; 2.1.354 is the release that added Opus 5.6",
+      "link": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358",
+      "summary": "Five releases since Dec 21."
+    },
+    {
+      "headline": "Git 2.98.0 adds an object-storage extension and fixes a git log --follow slowdown",
+      "link": "https://about.gitlab.com/blog/whats-new-in-git-2-98-0/",
+      "summary": "It now reads .git-blame-ignore-revs automatically."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-27.mp3",
+  "bytes": 2805741
+}

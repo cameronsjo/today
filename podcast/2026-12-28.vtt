@@ -1,0 +1,157 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.720
+<v Ada>Good morning, and welcome to The Context. It's Monday, December 28th, and I'm Ada.
+
+2
+00:00:05.500 --> 00:00:14.600
+<v Ben>And I'm Ben. Today's big one is an eight-year-old Linux kernel bug that can break out of a default Docker container, and Ubuntu still isn't fully patched.
+
+3
+00:00:15.140 --> 00:00:30.260
+<v Ada>It's called Dirty Wrap. It lets a local, unprivileged user reach root, and it carries a severity score of 7.8. With the kTLS module loaded, it also escapes a default Docker container on two recent Ubuntu releases.
+
+4
+00:00:31.260 --> 00:00:45.920
+<v Ben>The mechanism is what bothers me. The bug sits between kTLS and the page cache. Spliced pages can be cache pages of a file the caller opened read-only, so an unprivileged user can change the cached contents of a file they can't write.
+
+5
+00:00:46.580 --> 00:00:57.720
+<v Ada>And the file on disk looks unchanged, so integrity checks may miss it. For people running things, that's the sting. The check you'd normally trust to say nothing was tampered with could come back clean.
+
+6
+00:00:58.560 --> 00:01:07.880
+<v Ada>One caveat: it needs local code execution first. It isn't a standalone remote exploit, so this is a second-stage problem, not a front door.
+
+7
+00:01:08.480 --> 00:01:16.480
+<v Ben>Sure, but a container is exactly what's supposed to contain that second stage. If someone lands code in one, the wall you were counting on doesn't hold here.
+
+8
+00:01:16.980 --> 00:01:32.480
+<v Ada>On timing, upstream stable patches landed December 14th, and the exploit went public December 16th. Debian and AlmaLinux ship patched kernels. Canonical lists multiple Ubuntu releases as still affected as of December 23rd.
+
+9
+00:01:32.600 --> 00:01:46.700
+<v Ben>And it's already being used. TuxCare reports exploit files on shared hosting servers since December 17th, plus a compromised CloudLinux server that's still unconfirmed. Also, the mitigations for Copy Fail and Dirty Frag don't cover this one.
+
+10
+00:01:47.220 --> 00:01:54.920
+<v Ada>So the baseline is simple: apply pending kernel updates and reboot into the patched kernel. The reboot is the part people skip.
+
+11
+00:01:55.400 --> 00:02:02.780
+<v Ben>For Ubuntu with no fix yet, disabling kTLS is an option. I'd do it today on any host that runs code you don't fully trust.
+
+12
+00:02:03.200 --> 00:02:13.940
+<v Ada>I think that's too cautious as a blanket rule. It may affect networking, and the attacker needs a foothold first. I'd follow Canonical's published guidance and test before rolling it everywhere.
+
+13
+00:02:14.640 --> 00:02:22.580
+<v Ben>I'd rather debug a networking hiccup than explain a root compromise. But on a shared host, we probably agree. The full details are in the show notes.
+
+14
+00:02:23.200 --> 00:02:27.000
+<v Ada>Now the quick hits. On to the rest of security, urgent things first.
+
+15
+00:02:27.720 --> 00:02:38.400
+<v Ben>Apple patched a MobileBackup zero-day that was exploited in what it calls an extremely sophisticated attack. It's a high-severity SQL injection found by researchers from OpenAI and The Citizen Lab.
+
+16
+00:02:38.800 --> 00:02:47.160
+<v Ada>It could let an attacker read and modify app data, escalate privileges and run system commands. Install the latest Apple security updates.
+
+17
+00:02:47.720 --> 00:02:59.640
+<v Ben>The official Milvus Python SDK, pymilvus, shipped a credential stealer through its own release pipeline on December 22nd. It sat on PyPI for about 30 minutes, and the package gets around 3.3 million downloads a month.
+
+18
+00:02:59.760 --> 00:03:12.880
+<v Ada>The stealer went after environment variables and AI tool credentials, but it was broken and never sent anything. If you're on that release, pin back to the previous one, and hold off upgrading until the maintainers explain the breach.
+
+19
+00:03:13.580 --> 00:03:24.220
+<v Ben>Google researchers found a backdoor planted a year ago in Debian's Anacron packages. It lets someone with limited access escalate to root, and it affects Debian, Ubuntu and Kali.
+
+20
+00:03:24.660 --> 00:03:30.900
+<v Ada>It's not clear whether fixed packages exist yet, so check your distro's security tracker before assuming you're clean.
+
+21
+00:03:31.420 --> 00:03:39.100
+<v Ben>Orlando Health confirmed its recent outage was an AI-powered attack using a platform called ARTEX, which forced it to take IT systems offline.
+
+22
+00:03:39.880 --> 00:03:50.680
+<v Ada>Rapid7's advice is to take management interfaces for Docker, Coolify, Jenkins and similar tools off the public internet, and swap long-lived secrets for short-lived ones.
+
+23
+00:03:51.200 --> 00:04:00.500
+<v Ben>And a front-page Hacker News item claims an Anthropic engineer confirmed putting a trojan in Claude Desktop. It's unconfirmed, so check Anthropic's own channels before acting.
+
+24
+00:04:01.180 --> 00:04:02.220
+<v Ada>Over to models and tools.
+
+25
+00:04:02.980 --> 00:04:12.020
+<v Ben>Claude Opus 5.6 and Sonnet 5.6 are out and are already the default in Claude Code. Both have a 1 million token context and cost the same as their predecessors.
+
+26
+00:04:12.700 --> 00:04:20.420
+<v Ben>Anthropic's Sholto Douglas calls 5.6 spiky: the smartest model available, but too paranoid about rules, laws and guardrails.
+
+27
+00:04:20.920 --> 00:04:27.280
+<v Ada>His workaround is to regularly clean out the rules the model writes for itself. Nothing official has been announced beyond that.
+
+28
+00:04:27.740 --> 00:04:36.580
+<v Ben>Google DeepMind is adding safeguards to its latest Gemini models to stop them being used to break widely used cryptography. Google admits unnecessary refusals will happen.
+
+29
+00:04:37.160 --> 00:04:45.340
+<v Ada>Post-quantum porting, security reviews and textbook cryptanalysis should still work. The standing advice is to move toward post-quantum encryption.
+
+30
+00:04:46.260 --> 00:04:57.800
+<v Ben>METR tested Anthropic's safeguards and they blocked just 15% of 861 simulated attacks. That concerns Anthropic's internal agents, not the product you run, but it's a sobering outside read on agent oversight.
+
+31
+00:04:58.380 --> 00:05:13.160
+<v Ada>On the brighter side, DeepMind says a built-in agent that inspects an AI agent's actions before they run cuts prompt injections on Gemini by nearly 3x. A design worth borrowing if your coding agents have tool access.
+
+32
+00:05:13.900 --> 00:05:15.760
+<v Ben>Over to the ops side, and the patch queue.
+
+33
+00:05:16.280 --> 00:05:25.820
+<v Ada>Ansible Galaxy has been down for more than 24 hours with no recovery estimate. If your playbooks or CI pull roles and collections from it, expect failures.
+
+34
+00:05:26.680 --> 00:05:36.600
+<v Ben>And the latest Claude Code update is the fifth release in four days. This one is Windows-only: auto mode now checks delete commands whose target isn't written out. Update to stay current.
+
+35
+00:05:37.200 --> 00:05:40.040
+<v Ada>Before you go, a few things worth doing today.
+
+36
+00:05:40.540 --> 00:05:48.880
+<v Ben>First, apply pending kernel updates and reboot into the patched kernel. If you're on Ubuntu with no fix, read Canonical's guidance on kTLS.
+
+37
+00:05:49.620 --> 00:05:57.220
+<v Ada>Second, check whether anything you run pulled the bad pymilvus release on December 22nd. If so, pin back to the previous one.
+
+38
+00:05:57.780 --> 00:06:02.300
+<v Ben>And third, install the latest Apple security updates, since that zero-day was exploited.
+
+39
+00:06:03.120 --> 00:06:06.300
+<v Ben>I'm Ben. Go patch something, and we'll see you tomorrow.

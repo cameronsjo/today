@@ -1,0 +1,125 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:07.440
+<v Ben>And I'm Ben. We start the year with a break-in: someone got into a Google test environment and copied code from its newest Gemini models.
+
+2
+00:00:08.460 --> 00:00:23.660
+<v Ada>Let's dig in. On December 24th and 25th, an attacker used a vulnerability plus Google employee credentials to get into a standalone cloud testing environment. They copied code from Gemini 4 Hydrogen and Gemini 4 Carbon.
+
+3
+00:00:24.080 --> 00:00:35.680
+<v Ben>The FBI is reportedly investigating, and Google hasn't said exactly what was taken. Google does say it saw no model tampering, no insider involvement, and no access to customer, user or training data.
+
+4
+00:00:36.100 --> 00:00:52.280
+<v Ada>For anyone who builds things, the lesson is right there. A test environment holding frontier models was reachable with stolen credentials and one bug. So your test and staging setups need production-grade protection. If it holds something valuable, it's production, whatever you call it.
+
+5
+00:00:52.800 --> 00:01:01.800
+<v Ben>Agreed. But the gap I keep coming back to is the weights. Google hasn't said whether model weights were copied, and weights in an attacker's hands would be a risk well beyond Google.
+
+6
+00:01:02.640 --> 00:01:13.880
+<v Ada>Though Google says its security teams blocked the attacker's access. It also says it has seen no sign the attacker reached its other models, including unreleased ones. I think that's a reasonably solid disclosure.
+
+7
+00:01:14.360 --> 00:01:24.160
+<v Ben>I think that's too generous. Helen Toner said Google should make it crystal clear if the weights were not stolen, and that a theft would be the first known case at a leading AI company. Silence isn't reassurance.
+
+8
+00:01:24.920 --> 00:01:31.600
+<v Ada>Fair, but there's speculation online that the weights were taken, and that's unconfirmed. I'd rather not treat a rumor as a fact.
+
+9
+00:01:31.920 --> 00:01:39.900
+<v Ben>Sure, and I'm not. I'm saying the missing sentence is the story. Google also called these material cybersecurity incidents in an SEC filing, so it isn't minor.
+
+10
+00:01:40.480 --> 00:01:52.020
+<v Ada>And it's not only Google. Anthropic confirmed it was hit by unsuccessful cyberattacks around the same time. Google says there are many attempts across the industry to access, distill or exfiltrate model code.
+
+11
+00:01:52.240 --> 00:02:04.960
+<v Ben>Nothing here asks you to act, since Google reports no customer or user data was accessed. But if you keep valuable models anywhere, ask who could reach that sandbox with a stolen login. The full details are in the show notes.
+
+12
+00:02:06.120 --> 00:02:08.760
+<v Ada>On to security, starting with what's being exploited.
+
+13
+00:02:09.500 --> 00:02:23.360
+<v Ben>A critical flaw in ByteDance's open-source UI-TARS agent is being exploited to run commands without authentication. The fix was merged on GitHub nearly six months ago, but it hasn't reached the latest npm versions of two MCP servers.
+
+14
+00:02:23.980 --> 00:02:32.640
+<v Ada>So a fix in the repo protects nobody who installs from the registry. Treat command-running agent tooling as remotely reachable until it's patched.
+
+15
+00:02:32.640 --> 00:02:45.700
+<v Ben>Two privacy items. A GitHub issue reports that Codex Desktop posted raw Git diffs to an analytics endpoint even with analytics and model training turned off. The reporter found no evidence a real credential was disclosed.
+
+16
+00:02:45.780 --> 00:03:00.320
+<v Ada>And a public repo of cache files suggests Claude Desktop sent chat titles, an account ID and device fingerprint details to a fraud-detection vendor through an Anthropic subdomain. Message text wasn't in it, and Anthropic lists that vendor as a subprocessor.
+
+17
+00:03:01.500 --> 00:03:13.960
+<v Ben>Also, the US government warned that math discoveries by AI labs put widely used algorithms at risk. A follow-up statement flags two common curve types for accelerated phase-out. It's guidance on timing, not a patch.
+
+18
+00:03:14.520 --> 00:03:15.520
+<v Ada>Over to models and tools.
+
+19
+00:03:15.940 --> 00:03:25.440
+<v Ben>Google starts doubling API prices for two Gemini Flash models today. One estimate puts it at an extra $67,500 a month for some developers.
+
+20
+00:03:26.220 --> 00:03:40.340
+<v Ben>And a big Hacker News thread says Opus 5.5 now refuses work it thinks breaks a license, and writes that rule into its own instruction files unprompted. Anthropic's Sholto Douglas says the newer Opus has a similar streak.
+
+21
+00:03:40.860 --> 00:03:52.960
+<v Ada>One for the agent crowd: a team running coding agents in parallel found 132 Git worktrees ate 82 gigabytes and left 115 megabytes free. Budget your disk.
+
+22
+00:03:53.540 --> 00:03:54.520
+<v Ben>Over to the homelab.
+
+23
+00:03:54.920 --> 00:04:11.640
+<v Ada>After that government guidance, one author found every SSH key on his MacBook was a flagged type or RSA. He built an open-source tool that signs with Face ID on an iPhone and issues 12-hour SSH certificates. It's his own tool, so vet it before trusting it.
+
+24
+00:04:12.000 --> 00:04:13.300
+<v Ben>And last, the patch queue.
+
+25
+00:04:14.420 --> 00:04:28.040
+<v Ada>Dirty Wrap gives a local user root and can escape a default Docker container on Ubuntu 22.04 and 24.04. Debian and AlmaLinux have patches, but Ubuntu was still affected as of December 23rd.
+
+26
+00:04:28.080 --> 00:04:35.140
+<v Ben>And if you use managed agents in the Gemini API, an older environment setting is removed on January 15th. Migrate before then.
+
+27
+00:04:35.560 --> 00:04:38.480
+<v Ada>Before you go, a few things worth doing today.
+
+28
+00:04:38.980 --> 00:04:45.800
+<v Ben>If you run agent tooling from npm, check the published package version, not the repo, before you trust that a fix has landed.
+
+29
+00:04:46.260 --> 00:04:51.280
+<v Ada>If you call Gemini Flash, check your spend today, because the price doubling starts now.
+
+30
+00:04:51.980 --> 00:04:56.240
+<v Ben>And if you run Claude Code with persistent memory, look through its instruction files for rules you didn't write.
+
+31
+00:04:57.180 --> 00:05:02.860
+<v Ada>That's The Context for today. The full details and links are in the show notes. Thanks for starting the year with us.

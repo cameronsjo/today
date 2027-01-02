@@ -1,0 +1,185 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.220
+<v Ada>Good morning, and welcome to The Context. I'm Ada, and it's Sunday, December 20th.
+
+2
+00:00:05.220 --> 00:00:06.980
+<v Ben>And I'm Ben. Let's get into it.
+
+3
+00:00:07.360 --> 00:00:13.460
+<v Ada>Today's big one: fake bug fixes on Codex and Claude Code issues that want you to run malware.
+
+4
+00:00:14.320 --> 00:00:24.340
+<v Ada>Here's the one that stuck with me. Threat actors are replying to GitHub bug reports with fake fixes tailored to the report, and the fix is a PowerShell command that installs malware.
+
+5
+00:00:24.880 --> 00:00:34.080
+<v Ben>And it's not some obscure corner. These replies have turned up on issues in OpenAI's Codex and Anthropic's Claude Code repositories, among dozens of other projects.
+
+6
+00:00:34.560 --> 00:00:43.380
+<v Ada>Which is clever, because those are the two coding agents you're most likely to hit a bug in. And the issue tracker is exactly where you go looking for a workaround.
+
+7
+00:00:43.740 --> 00:00:51.660
+<v Ben>So you show up annoyed, with a real error, and someone has written a reply that matches your exact report. That's the bait. It looks like help.
+
+8
+00:00:52.340 --> 00:01:00.420
+<v Ada>What I find notable for people who build things is that there's nothing to patch. The attack is a comment, not a flaw in the software.
+
+9
+00:01:00.900 --> 00:01:07.060
+<v Ben>Right, so no update saves you. The only thing standing between that comment and your machine is you actually reading it.
+
+10
+00:01:07.480 --> 00:01:14.080
+<v Ada>So the rule is simple. Treat any command pasted into an issue thread as untrusted input, however well it fits your error.
+
+11
+00:01:14.540 --> 00:01:18.000
+<v Ben>And read it before it touches a shell. Not skim it. Read it.
+
+12
+00:01:18.500 --> 00:01:27.240
+<v Ada>I'd say this is a habit problem, not a reason to panic. People will keep going to issue threads for workarounds, and that's fine if they're careful about what they run.
+
+13
+00:01:27.840 --> 00:01:35.740
+<v Ben>I think that's too relaxed. The whole trick is that the reply is written to match your exact report, so it doesn't feel random. That's what lowers your guard.
+
+14
+00:01:36.380 --> 00:01:43.280
+<v Ada>Fair. Then I'd flip it: a reply that fits your error perfectly is a reason to look harder, not a reason to relax.
+
+15
+00:01:43.940 --> 00:01:51.780
+<v Ben>I can live with that. And I'd go further on teams. I'd want a fix from a thread checked by a second person before anyone runs it on a machine that matters.
+
+16
+00:01:51.780 --> 00:02:01.660
+<v Ada>That might be heavier than I'd do solo, but I see the logic. The lesson isn't really about Codex or Claude Code. It's about where you copy commands from.
+
+17
+00:02:02.300 --> 00:02:09.220
+<v Ben>And it's a PowerShell command that installs something. If you can't say what it does, it doesn't run. Full details are in the show notes.
+
+18
+00:02:09.700 --> 00:02:12.440
+<v Ada>On to security, because there's plenty more.
+
+19
+00:02:12.860 --> 00:02:26.340
+<v Ben>Redis says attackers got into its development and release infrastructure. Stolen GitHub tokens let them push malicious workflows into nine repositories, and they took 8.4 megabytes of backups from 26 customer databases.
+
+20
+00:02:26.820 --> 00:02:37.020
+<v Ada>Redis says it's found no package or image tampering so far, but it did replace its open-source package signing key. So expect a new key when you verify Redis packages.
+
+21
+00:02:37.540 --> 00:02:49.960
+<v Ben>On the fix-available side, CERT Polska used an agent plugin to audit several projects and found 44 CVEs. One is an nginx bug where some stream servers skip client certificate checks.
+
+22
+00:02:49.960 --> 00:02:56.460
+<v Ada>If you terminate mutual TLS in nginx stream blocks, update. The fixed versions are in the show notes.
+
+23
+00:02:57.020 --> 00:03:09.760
+<v Ben>Unit 42 tied 16 typosquatted Open VSX Solidity extensions to one campaign. They worked as real linters while setting up persistence, and on Windows they used an Ethereum contract to find their server.
+
+24
+00:03:10.160 --> 00:03:15.840
+<v Ada>So if you installed a Solidity extension from Open VSX, check it against the Unit 42 list.
+
+25
+00:03:16.300 --> 00:03:17.840
+<v Ada>Over to models and tools.
+
+26
+00:03:18.440 --> 00:03:24.960
+<v Ben>Gemini Helium is generally available, replacing Hydrogen as the mid-tier model for high-volume work and coding agents.
+
+27
+00:03:25.520 --> 00:03:32.360
+<v Ada>The catch is that PDFs now default to page images only. If your pipeline relied on text extraction, check it.
+
+28
+00:03:32.860 --> 00:03:43.220
+<v Ben>Perplexity launched a coding agent that works across local machines, remote servers and the cloud. It claims to beat Claude Code and Antigravity on a coding benchmark, and I'd wait for independent runs.
+
+29
+00:03:43.760 --> 00:03:55.180
+<v Ada>An analysis of merged pull requests found 13.7 percent of agent PRs needed a follow-up fix, against 7 percent for human ones. Size explains most of the gap.
+
+30
+00:03:55.600 --> 00:04:02.260
+<v Ben>And review didn't help much, while passing CI checks helped a little. So cap agent PR size and keep CI as a hard gate.
+
+31
+00:04:02.920 --> 00:04:15.980
+<v Ada>Claude Code shipped six releases in five days. The ones to know: skills from MCP servers are generally available, there's stacked-branch code review, and you can set allow and deny rules on a single parameter of an MCP tool.
+
+32
+00:04:16.500 --> 00:04:26.280
+<v Ben>Google DeepMind introduced Gemini Titanium, a cybersecurity model. Five researchers or groups reportedly found more than 100 zero-days in 48 hours of early access.
+
+33
+00:04:26.860 --> 00:04:27.700
+<v Ada>Now over to the homelab.
+
+34
+00:04:28.540 --> 00:04:39.360
+<v Ben>Mistral previewed two open-weight models, Nano and Flash, and Meta's Glimmer 1.5 is billed as a Haiku-level coding model you can run on a Mac. Check the model cards for hardware needs before you download.
+
+35
+00:04:39.840 --> 00:04:47.420
+<v Ada>Mitmora is a Rust debugging proxy with a read-only, token-gated MCP server, so an assistant can inspect captured traffic.
+
+36
+00:04:48.680 --> 00:04:54.800
+<v Ada>And Cilium has a new release that fixes DNS policy stalls and a startup issue that could briefly disrupt service traffic.
+
+37
+00:04:55.340 --> 00:04:57.080
+<v Ben>Last, the patch queue, quickly.
+
+38
+00:04:57.660 --> 00:05:01.800
+<v Ada>Gemini CLI patched its stable line. If you run stable, update.
+
+39
+00:05:02.340 --> 00:05:11.620
+<v Ben>In the Gemini API, requests to Argon now route to Carbon, Lyria RealTime was shut down, and cache writes get costlier from January 12th.
+
+40
+00:05:11.620 --> 00:05:25.460
+<v Ada>And Go's latest releases change TLS defaults for post-quantum. Against servers without support, client CPU per handshake rose 110 to 175 percent, so watch your CPU after upgrading.
+
+41
+00:05:26.340 --> 00:05:28.680
+<v Ben>Before you go, a few things worth doing today.
+
+42
+00:05:29.640 --> 00:05:37.700
+<v Ada>First, if you hit a bug this week and find a fix in an issue thread, read the command line by line before it goes anywhere near a shell.
+
+43
+00:05:38.360 --> 00:05:44.640
+<v Ben>Second, if you terminate mutual TLS in nginx stream blocks, get the nginx update in today.
+
+44
+00:05:45.240 --> 00:05:53.280
+<v Ada>Third, if you send PDFs to Gemini and relied on text extraction, set the content layers explicitly before moving to Helium.
+
+45
+00:05:53.940 --> 00:05:56.600
+<v Ben>Good list. Short, and none of it needs a meeting.
+
+46
+00:05:57.240 --> 00:06:00.260
+<v Ben>Thanks for listening, have a good Sunday, and be careful what you paste.

@@ -1,0 +1,185 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.120
+<v Ada>Good morning, and welcome to The Context. It's Thursday, December 31st.
+
+2
+00:00:04.520 --> 00:00:20.240
+<v Ada>Here's what happened. On December 24th and 25th, an attacker got into a standalone cloud testing environment hosting Gemini models, and copied code from Gemini 4 Hydrogen and Gemini 4 Carbon. Google says they used a vulnerability together with employee credentials.
+
+3
+00:00:20.920 --> 00:00:30.780
+<v Ben>Google's SEC filing calls these material cybersecurity incidents, and the FBI is reportedly involved. What bothers me is that Google hasn't said whether model weights were taken.
+
+4
+00:00:31.260 --> 00:00:42.720
+<v Ada>Right, and Helen Toner says the wording makes it sound like they might have been. To be fair, Google reports no model tampering, no insider involvement, and no access to customer, user or training data.
+
+5
+00:00:43.100 --> 00:00:51.620
+<v Ben>That's a list of what didn't happen. Toner's point is that if the weights weren't stolen, Google should make that crystal clear immediately. I think the silence is the story.
+
+6
+00:00:52.040 --> 00:01:04.000
+<v Ada>I'd put it a bit differently. For people building on the Gemini API, nothing in the coverage tells you to act, and the API changelog shows no change tied to the incident. I don't think this is a drop-everything day.
+
+7
+00:01:04.560 --> 00:01:15.480
+<v Ben>I think that's too relaxed. Not being told to act isn't the same as being safe. The extent of what was taken from Hydrogen and Carbon is still unconfirmed, so I'd hold off on assuming it's all contained.
+
+8
+00:01:16.080 --> 00:01:33.420
+<v Ada>Fair. But Google says its security teams blocked the attacker, and it has seen no sign they reached its other models, including unreleased next-generation ones. Still, these two aren't minor. Hydrogen is the workhorse for Search and everyday tasks, and Carbon is Google's strongest cybersecurity model to date.
+
+9
+00:01:33.880 --> 00:01:42.300
+<v Ben>Which makes Carbon a very tempting target. And the way in is the part that should make everyone uncomfortable: an employee credential on a standalone test environment.
+
+10
+00:01:42.840 --> 00:01:51.640
+<v Ada>That's the lesson for anyone who builds or runs things. Treat test environments that host models like production. The label on the environment means nothing to an attacker.
+
+11
+00:01:52.140 --> 00:02:04.980
+<v Ben>And Google says this isn't a one-off. It has seen several attempts to access, distill or exfiltrate model code, at its own labs and at others. If you host models anywhere, I'd assume someone is trying.
+
+12
+00:02:06.340 --> 00:02:08.240
+<v Ben>On to security, starting with what's being exploited.
+
+13
+00:02:08.860 --> 00:02:18.580
+<v Ada>A critical flaw in ByteDance's open-source UI-TARS agent is being exploited to run commands without authentication. ByteDance merged a fix on GitHub nearly six months ago.
+
+14
+00:02:19.180 --> 00:02:28.920
+<v Ben>But the latest npm versions of two MCP servers bundled with the project still lack it. A merged fix is not a published release, so an npm install doesn't protect you.
+
+15
+00:02:29.640 --> 00:02:40.860
+<v Ada>Apple patched a MobileBackup zero-day that was exploited in what it calls an extremely sophisticated attack. It's a high-severity SQL injection, found by researchers from OpenAI and The Citizen Lab.
+
+16
+00:02:41.380 --> 00:02:45.420
+<v Ben>So go to Software Update on each iPhone and Mac and install the security updates.
+
+17
+00:02:45.580 --> 00:02:59.340
+<v Ada>Anthropic removed a module from Claude Desktop that silently scanned users' devices. It ran 153 native system queries and built a report of 136 data fields, and backlash called it spyware.
+
+18
+00:02:59.760 --> 00:03:14.300
+<v Ben>Anthropic calls it a fraud prevention test that ran from December 15th to the 27th on under 10 percent of accounts. It says it didn't read chats or documents, but admits the code was broader than the test required. Update to the latest Claude Desktop.
+
+19
+00:03:15.080 --> 00:03:25.340
+<v Ada>Rapid7 reports an AI-assisted attack pipeline going after exposed Jenkins, Docker and Coolify services, with an operator loading targets in batches of 500.
+
+20
+00:03:26.120 --> 00:03:35.280
+<v Ada>A pymilvus release on PyPI carried a credential stealer for about half an hour on December 22nd. It was broken, though, so exfiltration failed.
+
+21
+00:03:35.800 --> 00:03:39.680
+<v Ben>I'd still rotate. If you installed it in that window, rotate those credentials anyway.
+
+22
+00:03:40.360 --> 00:03:51.120
+<v Ada>The US government, through the NSA, is warning that mathematical discoveries made by AI labs put some widely used encryption at risk, including elliptic curve cryptography.
+
+23
+00:03:51.520 --> 00:03:55.920
+<v Ben>So note which of your services depend on those algorithms, and watch for guidance.
+
+24
+00:03:56.620 --> 00:03:58.100
+<v Ada>Over to models and tools.
+
+25
+00:03:58.900 --> 00:04:07.220
+<v Ben>Two Gemini API dates to put on the calendar. Move any managed agent off the old base environment setting before January 15th, because it's being removed.
+
+26
+00:04:07.840 --> 00:04:17.480
+<v Ada>And from January 12th, cache writes on all Gemini 4 models cost 1.25 times base input, in exchange for a steadier five-minute cache.
+
+27
+00:04:18.120 --> 00:04:28.440
+<v Ben>Anthropic's Sholto Douglas says the latest Claude is the smartest model available, but too paranoid about rules, laws and guardrails. He calls that the biggest drag on internal productivity.
+
+28
+00:04:29.280 --> 00:04:36.080
+<v Ada>His workaround is to regularly clear out the rules the model writes for itself, which is worth doing in your own Claude Code setup.
+
+29
+00:04:36.640 --> 00:04:47.720
+<v Ada>Boris Cherny endorsed a prompt for big existing codebases: have Claude look at every past bug and write the CI checks that would have caught it, preferring simple ones like types and lint rules.
+
+30
+00:04:48.530 --> 00:04:53.380
+<v Ben>I like that. Turning old pain into automated checks beats hoping people remember it.
+
+31
+00:04:53.760 --> 00:05:01.800
+<v Ada>One developer gave coding agents their own GitHub account and SSH key, so teammates can tell who pushed a branch or opened a pull request.
+
+32
+00:05:02.480 --> 00:05:07.180
+<v Ben>Good idea. If an agent has its own identity, you can actually trace what it did.
+
+33
+00:05:07.860 --> 00:05:09.100
+<v Ben>Over to the homelab.
+
+34
+00:05:09.100 --> 00:05:19.440
+<v Ada>The Moore Threads S180 is a Chinese GPU with 96 gigabytes of VRAM, pitched at local AI, with RTX 5080-class performance claimed.
+
+35
+00:05:19.960 --> 00:05:29.160
+<v Ben>And Gemma 4 gets faster on desktop, with new LiteRT accelerators through NVIDIA, Apple and OpenVINO. The models are on Hugging Face.
+
+36
+00:05:29.640 --> 00:05:30.700
+<v Ada>Finally, the patch queue.
+
+37
+00:05:31.180 --> 00:05:43.100
+<v Ben>Dirty Wrap is a kernel flaw that lets local users reach root and escape a default Docker container on Ubuntu. As of December 23rd, Debian and AlmaLinux had patches and Ubuntu didn't, so recheck your hosts.
+
+38
+00:05:43.300 --> 00:05:55.520
+<v Ada>A 26-year-old glibc flaw gives unprivileged users root on default installs of major Linux distributions. It needs local access, so it matters most where untrusted users already have a shell.
+
+39
+00:05:57.160 --> 00:06:03.600
+<v Ben>BunkerBuster, a 12-year-old kernel bug, bypasses host IPv6 firewall rules, so remote attackers can reach services like SSH.
+
+40
+00:06:04.240 --> 00:06:10.160
+<v Ada>And a Vim flaw lets a crafted text file run commands when you open it. Check for a Vim update.
+
+41
+00:06:11.100 --> 00:06:13.760
+<v Ben>Before you go, a few things worth doing today.
+
+42
+00:06:14.480 --> 00:06:22.060
+<v Ada>First, if UI-TARS or its MCP servers are in your agent setup, check the version on the registry, not the repository.
+
+43
+00:06:22.840 --> 00:06:28.160
+<v Ben>Second, open Software Update on every iPhone and Mac you own and install the Apple security fix.
+
+44
+00:06:28.860 --> 00:06:36.900
+<v Ada>And third, if you run managed Gemini agents, move off the old base environment setting before January 15th.
+
+45
+00:06:36.900 --> 00:06:42.080
+<v Ada>That's The Context for today. The full details and links are in the show notes. Thanks for listening.
+
+46
+00:06:42.660 --> 00:06:46.080
+<v Ben>Stay patched, stay a little skeptical, and we'll see you tomorrow.

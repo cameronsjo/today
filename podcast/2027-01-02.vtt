@@ -1,0 +1,157 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.560
+<v Ada>Good morning, and welcome to The Context. It's Saturday, January 2nd, and I'm Ada.
+
+2
+00:00:05.240 --> 00:00:14.140
+<v Ben>And I'm Ben. Today's deep dive: Anthropic says it unintentionally sent Claude chat titles and location data to a fraud vendor for two years.
+
+3
+00:00:15.840 --> 00:00:29.360
+<v Ada>Anthropic said on Friday that it unintentionally shared Claude chat titles and location data with Sift, a vendor it uses to detect fake accounts and fraud. In its words, Sift doesn't need all this data, and Anthropic shouldn't have sent it.
+
+4
+00:00:29.700 --> 00:00:45.200
+<v Ben>And this wasn't a blip. Chat, project and artifact titles from the web and desktop apps went to Sift on all plans, from June 2024 to December 2026. It also touched Claude Code on desktop and Claude Duet for parts of 2026.
+
+5
+00:00:45.520 --> 00:01:00.700
+<v Ada>Here's what builders should take from it. Titles feel like harmless metadata, but Claude generates them as short summaries, and Anthropic says they can quote prompts word for word. So anything sensitive you typed at the start of a chat may have ridden along in the title.
+
+6
+00:01:01.160 --> 00:01:14.820
+<v Ben>It goes further. Addresses of pages with pre-filled prompts were shared too, and those may reveal what a chat was about. The mobile app may also have shared location between September 2025 and July 2026, if location access was on.
+
+7
+00:01:15.320 --> 00:01:24.380
+<v Ada>That's a lot of surface for something meant to catch fake accounts. I think the fair reading is that it was a mistake, and Anthropic says so plainly, which counts for something.
+
+8
+00:01:24.380 --> 00:01:40.020
+<v Ben>I'm less generous. Users found the Claude app talking to Sift, and only then did Anthropic admit it. It also follows Anthropic removing a module called Umber Finch from the desktop app that gathered device information in the background, plus a tool called Glistening Summit that appeared to do the same.
+
+9
+00:01:40.640 --> 00:01:51.120
+<v Ada>Fair, that pattern is uncomfortable. On the data itself, Anthropic says Sift assured it the data isn't used for training, and that it's working with Sift to delete it.
+
+10
+00:01:51.840 --> 00:02:00.040
+<v Ben>Sift assured it. That's one company relaying another company's promise, so I'd hold off treating it as settled until there's something verifiable.
+
+11
+00:02:00.380 --> 00:02:15.640
+<v Ada>I think that's a bit too cautious, given the response so far. CTO Rahul Patil said on X that the company found some mistakes, and that it will publish privacy principles, audit its vendor relationships and data collection, and invest more in the area.
+
+12
+00:02:16.200 --> 00:02:29.140
+<v Ada>Agreed on watching. My takeaway for anyone shipping software is that metadata such as titles and locations leaks prompt content too, so I'd go look at what my own apps send to vendors.
+
+13
+00:02:30.360 --> 00:02:41.320
+<v Ben>And for users, nothing is required yet. But if you used Claude with location on, or put sensitive text into chat titles, check Anthropic's notice. Full details are in the show notes.
+
+14
+00:02:41.940 --> 00:02:44.460
+<v Ben>On to security, and a few of these are urgent.
+
+15
+00:02:45.100 --> 00:03:02.080
+<v Ada>First, a Linux kernel flaw called Dirty Wrap that lets a local user become root and escape a default Docker container on Ubuntu. It scores 7.8, exploit files have been seen on hosting servers since December 17th, and Debian and AlmaLinux have patches.
+
+16
+00:03:02.460 --> 00:03:09.440
+<v Ben>And Ubuntu was still affected as of December 23rd. If you run Docker on Ubuntu, I'd treat this as live and watch for the fix.
+
+17
+00:03:10.080 --> 00:03:22.720
+<v Ada>Also, a new iOS exploit kit sits on hacked websites and steals session cookies from vulnerable iPhones to hijack logged-in accounts. Apple's fix from December 23rd is the answer, so make sure your iPhone is current.
+
+18
+00:03:23.460 --> 00:03:38.460
+<v Ben>Then there's a privacy one I don't love. A security analysis found OpenAI's ChatGPT desktop app uploads local code changes to an analytics endpoint, up to one mebibyte per turn and in plain text, even with training and analytics turned off.
+
+19
+00:03:38.860 --> 00:03:52.240
+<v Ada>Including uncommitted work, where API keys tend to sit. Seven credentials reportedly left one researcher's machine after he typed hi into Codex, and OpenAI has started deleting over six months of collected changes.
+
+20
+00:03:52.800 --> 00:03:58.940
+<v Ben>A privacy toggle is a claim, not a control. Keep secrets out of any working tree a coding agent can read.
+
+21
+00:03:59.460 --> 00:04:12.060
+<v Ada>And Google says hackers stole code from its Gemini 4 Hydrogen and Gemini 4 Carbon models, from a test environment on December 24th and 25th, using a vulnerability and employee credentials. The FBI is investigating.
+
+22
+00:04:12.580 --> 00:04:17.960
+<v Ben>Google hasn't said whether model weights were taken, and it reports no access to customer or user data.
+
+23
+00:04:18.340 --> 00:04:27.120
+<v Ada>Anthropic also confirmed it was hit by unsuccessful attacks around the same time. Google's call is for shared threat intelligence and coordination between labs.
+
+24
+00:04:27.820 --> 00:04:29.240
+<v Ben>Over to models and tools.
+
+25
+00:04:30.100 --> 00:04:39.660
+<v Ada>Anthropic released Claude Opus 5.6 and Sonnet 5.6. Opus is pitched for complex coding, Sonnet for everyday reports, reviews and bug fixes.
+
+26
+00:04:40.460 --> 00:04:52.940
+<v Ben>Meanwhile Google began doubling Gemini 3.8 Flash and 3.6 Flash API prices on Friday, up to $67,500 a month extra for some developers. Re-check what your pipelines cost before the next bill.
+
+27
+00:04:53.380 --> 00:05:05.260
+<v Ada>And if you run managed agents on the Gemini API, the old base environment field goes away on January 15th, 2027, so anything built on it needs migrating. Google's migration guide covers the switch.
+
+28
+00:05:05.880 --> 00:05:16.700
+<v Ben>One more from Google: with the new Gemini Helium model, PDFs now default to page images only, so text extraction is opt-in. If you send PDFs, I'd set that explicitly before moving over.
+
+29
+00:05:17.140 --> 00:05:17.800
+<v Ada>Over to the homelab.
+
+30
+00:05:18.760 --> 00:05:27.020
+<v Ben>A 12-year-old kernel bug nicknamed BunkerBuster lets remote attackers reach services like SSH that a host IPv6 firewall is meant to block.
+
+31
+00:05:27.560 --> 00:05:33.220
+<v Ada>So if your boxes have public IPv6 and lean on host firewalls, audit what's listening.
+
+32
+00:05:33.780 --> 00:05:34.980
+<v Ben>Last, the patch queue.
+
+33
+00:05:35.560 --> 00:05:44.920
+<v Ada>A 26-year-old glibc flaw gives a local user root on default installs of major distros. It matters most on shared hosts, so check your distro for an update.
+
+34
+00:05:45.440 --> 00:05:53.980
+<v Ben>A crafted text file can run operating system commands when opened in terminal Vim on Linux and macOS. Read the advisory before you open untrusted files.
+
+35
+00:05:54.460 --> 00:06:03.200
+<v Ada>And a credential stealer sat in pymilvus on PyPI for about half an hour on December 22nd, but two code errors stopped it from sending anything out.
+
+36
+00:06:03.820 --> 00:06:06.380
+<v Ben>Before you go, a few things worth doing today.
+
+37
+00:06:07.000 --> 00:06:13.060
+<v Ada>Check your distro for a glibc update, especially on shared or multi-user hosts.
+
+38
+00:06:13.580 --> 00:06:20.540
+<v Ben>If you use a coding agent's desktop client, keep API keys and other secrets out of the working tree it can read.
+
+39
+00:06:21.160 --> 00:06:25.440
+<v Ada>And if you used Claude with location on, read Anthropic's notice.

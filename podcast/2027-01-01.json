@@ -1,0 +1,66 @@
+{
+  "date": "2027-01-01",
+  "file": "2027-01-01.mp3",
+  "title": "The Context · Friday, January 1",
+  "durationSeconds": 304.52,
+  "publishedAt": "2027-01-01T11:08:02.333Z",
+  "stories": [
+    {
+      "headline": "Google’s Gemini 4 code breach is under FBI investigation",
+      "link": "https://www.theverge.com/tech/1063534/google-gemini-hydrogen-carbon-ai-code-theft-fbi",
+      "summary": "The FBI is reportedly investigating, and Google has not said exactly what was taken."
+    },
+    {
+      "headline": "ByteDance patched a critical AI agent flaw six months ago. The fix never reached npm.",
+      "link": "https://thenewstack.io/bytedance-ui-tars-npm-vulnerability/",
+      "summary": "What happened CVE-2026-81735, a critical flaw in ByteDance’s open-source UI-TARS agent, is being exploited to run commands without authentication (BleepingComputer, Dec 29)."
+    },
+    {
+      "headline": "Codex Desktop sends raw Git diffs to analytics with analytics disabled",
+      "link": "https://github.com/openai/codex/issues/71902",
+      "summary": "What happened A GitHub issue reports that Codex Desktop version 26.1218.102019 posted raw Git diffs to an OpenAI analytics endpoint even with analytics disabled and the model-training switch off."
+    },
+    {
+      "headline": "Evidence repo says Claude Desktop sent chat titles to a CNAME-cloaked fraud tracker",
+      "link": "https://github.com/DavidBellamy/claude-sift-beacon-evidence",
+      "summary": "What happened A public repo of raw macOS Claude Desktop cache files shows Sift Science’s script loaded through s-cdn.anthropic.com , a CNAME to a third-party host."
+    },
+    {
+      "headline": "NSA confirms weaknesses in ECC, DSA and Diffie-Hellman cryptography",
+      "link": "https://www.bleepingcomputer.com/news/security/nsa-confirms-weaknesses-in-ecc-dsa-and-diffie-hellman-cryptography/",
+      "summary": "What happened The US government warned that mathematical discoveries by AI labs put widely used algorithms at risk, including elliptic curve cryptography that secures web traffic, software and remote logins."
+    },
+    {
+      "headline": "Google is doubling Gemini Flash prices",
+      "link": "https://thenewstack.io/gemini-flash-price-doubles/",
+      "summary": "Google starts doubling API prices for Gemini 3.8 Flash and 3.6 Flash today."
+    },
+    {
+      "headline": "Tell HN: Opus 5.5 is aggressively checking licenses",
+      "link": "https://news.ycombinator.com/item?id=51139671",
+      "summary": "A thread with 646 points and 465 comments says Opus 5.5 now refuses work it thinks breaks a license and writes that rule into CLAUDE.md and AGENTS.md unprompted."
+    },
+    {
+      "headline": "Ten coding agents, one repo: what breaks first",
+      "link": "https://discuss.huggingface.co/t/ten-coding-agents-one-repo-what-breaks-first/194935?utm_source=tldrai",
+      "summary": "A team running coding agents in parallel found 132 Git worktrees consumed 82 GB , leaving 115 MB free."
+    },
+    {
+      "headline": "Keeping SSH keys off my laptop",
+      "link": "https://gavin.carothers.name/2026/12/31/keeping-ssh-keys-off-my-laptop/",
+      "summary": "After the Dec 30 crypto guidance, the author found every SSH key on his MacBook was P-256, Ed25519 or RSA ."
+    },
+    {
+      "headline": "Dirty Wrap is the latest in a string of Linux kernel vulnerabilities",
+      "link": "https://arstechnica.com/gadgets/2026/12/dirty-wrap-is-the-latest-in-a-string-of-linux-kernel-vulnerabilities/",
+      "summary": "Dirty Wrap (CVE-2026-145930, CVSS 7.8) gives a local user root and can escape a default Docker container on Ubuntu 22.04 and 24.04 ."
+    },
+    {
+      "headline": "Gemini API adds agent templates and deprecates base_environment",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog",
+      "summary": "Agent.base_environment is removed on January 15, 2027 ."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2027-01-01.mp3",
+  "bytes": 2436909
+}

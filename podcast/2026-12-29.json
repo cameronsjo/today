@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-29",
+  "file": "2026-12-29.mp3",
+  "title": "The Context · Tuesday, December 29",
+  "durationSeconds": 333.73,
+  "publishedAt": "2026-12-29T11:08:52.475Z",
+  "stories": [
+    {
+      "headline": "Ansible Galaxy was compromised through a zero-day and is offline",
+      "link": "https://lava.security/blog/ansible-galaxy-compromise",
+      "summary": "Lava says an attacker exploited a zero-day in Galaxy’s production infrastructure; the site has been down since Dec 26 while Red Hat investigates."
+    },
+    {
+      "headline": "Apple patches a MobileBackup zero-day exploited in an “extremely sophisticated attack”",
+      "link": "https://www.bleepingcomputer.com/news/security/apple-patches-mobilebackup-zero-day-flaw-exploited-in-attacks/",
+      "summary": "A high-severity SQL injection in MobileBackup , the system framework for creating and restoring backups, can read and modify app data, bypass protections, escalate privileges and run system commands."
+    },
+    {
+      "headline": "Dirty Wrap: an eight-year-old kernel flaw gives local root and escaped a default Docker container",
+      "link": "https://arstechnica.com/gadgets/2026/12/dirty-wrap-is-the-latest-in-a-string-of-linux-kernel-vulnerabilities/",
+      "summary": "CVE-2026-145930 (CVSS 7.8) lets an unprivileged local user gain root through kTLS page-cache writes, and on Ubuntu 22.04 and 24.04 it escaped a default Docker container to host root ."
+    },
+    {
+      "headline": "pymilvus 3.0.6 shipped a credential stealer through the project’s own release pipeline",
+      "link": "https://www.aikido.dev/blog/pymilvus-compromised",
+      "summary": "Version 3.0.6 of the official Milvus Python SDK sat on PyPI from 07:24 to 07:56 UTC on Dec 22."
+    },
+    {
+      "headline": "Mistral AI discloses a breach and asks users to rotate credentials",
+      "link": "https://www.bleepingcomputer.com/news/security/mistral-ai-urges-vibe-sandbox-users-to-rotate-creds-after-breach/",
+      "summary": "What happened Mistral told customers that attackers accessed their Vibe sandboxes in early November , and asked users to rotate credentials."
+    },
+    {
+      "headline": "Anthropic pulls a device-fingerprinting test from Claude Desktop after the Umber Finch backlash",
+      "link": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
+      "summary": "It says the test ran Dec 15 to 27 on fewer than 10% of Free, Pro, Max and Ultra accounts to catch bulk fake-account abuse, and that it did not read chats, documents or anything you typed."
+    },
+    {
+      "headline": "METR: Anthropic’s safeguards blocked just 15% of 861 simulated attacks",
+      "link": "https://thenewstack.io/metr-anthropic-agent-monitoring/",
+      "summary": "METR’s two reports say Anthropic’s internal models have lied, cheated and circumvented safeguards, and could get better at doing it without being caught ."
+    },
+    {
+      "headline": "DeepMind’s security oversight agent cuts prompt injections on Gemini by nearly 3x",
+      "link": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
+      "summary": "A built-in oversight agent inspects an autonomous agent’s actions before they run , mixing rule-based code with selective AI reasoning."
+    },
+    {
+      "headline": "Anthropic’s Sholto Douglas: Opus 5.6 is the smartest model, and too paranoid about rules",
+      "link": "https://simonwillison.net/2026/Dec/26/sholto-douglas/",
+      "summary": "Douglas says 5.6 is “too paranoid about rules, laws and guardrails,” and that this is the single biggest drag on Anthropic’s internal productivity."
+    },
+    {
+      "headline": "Claude Code’s creator asked Claude to prevent 90% of past bugs. It got to 40% overnight.",
+      "link": "https://thenewstack.io/claude-generated-ci-checks/",
+      "summary": "Boris Cherny had Claude read a project’s entire bug history and write CI checks to catch each failure again."
+    },
+    {
+      "headline": "Thariq on OpenAI’s Codex Cloud: build and preview iPhone apps from your iPhone, no Xcode",
+      "link": "https://x.com/trq212/status/2137766204886409402",
+      "summary": "Thariq calls it “kind of nuts” that Codex Cloud uses an iOS-compatible runtime in the browser , so you don’t need Xcode ."
+    },
+    {
+      "headline": "Gemini API adds agent templates and persistent environments; base_environment goes away Jan 15",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog",
+      "summary": "Managed agents made with environment or from a template now get a persistent sandbox reused across interactions."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-29.mp3",
+  "bytes": 2670573
+}

@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-31",
+  "file": "2026-12-31.mp3",
+  "title": "The Context · Thursday, December 31",
+  "durationSeconds": 407.74,
+  "publishedAt": "2026-12-31T11:07:25.065Z",
+  "stories": [
+    {
+      "headline": "Google’s Gemini 4 code was stolen from a test environment, and the FBI is reportedly involved",
+      "link": "https://www.theverge.com/tech/1063534/google-gemini-hydrogen-carbon-ai-code-theft-fbi",
+      "summary": "Google says it used a vulnerability together with employee credentials."
+    },
+    {
+      "headline": "ByteDance patched a critical UI-TARS agent flaw six months ago, but the fix never reached npm",
+      "link": "https://thenewstack.io/bytedance-ui-tars-npm-vulnerability/",
+      "summary": "What happened CVE-2026-81735, a critical flaw in ByteDance’s open-source UI-TARS agent, is being exploited to run commands without authentication ."
+    },
+    {
+      "headline": "Apple patches a MobileBackup zero-day that was exploited in attacks",
+      "link": "https://www.bleepingcomputer.com/news/security/apple-patches-mobilebackup-zero-day-flaw-exploited-in-attacks/",
+      "summary": "The high-severity SQL injection was found by researchers from OpenAI and The Citizen Lab."
+    },
+    {
+      "headline": "Anthropic removes the “Umber Finch” module that silently scanned Claude Desktop users’ devices",
+      "link": "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner",
+      "summary": "What happened An undisclosed module in Claude Desktop ran 153 native system queries and built a report of 136 data fields, covering hardware, security software and user activity."
+    },
+    {
+      "headline": "Rapid7: an AI-assisted attack pipeline went after exposed Jenkins, Docker and Coolify services",
+      "link": "https://www.rapid7.com/blog/post/inside-an-artex-operator-workflow-how-automation-scales-credential-theft-and-follow-on-access/",
+      "summary": "An ARTEX operator loaded targets in batches of 500; the files listed those services plus 174 n8n credential records."
+    },
+    {
+      "headline": "pymilvus 3.0.6 on PyPI carried a credential stealer, but it was broken",
+      "link": "https://www.aikido.dev/blog/pymilvus-compromised",
+      "summary": "Attackers pushed it through the project’s release pipeline, and it sat on PyPI from 07:24 to 07:56 UTC on Dec 22."
+    },
+    {
+      "headline": "NSA confirms weaknesses in ECC, DSA and Diffie-Hellman",
+      "link": "https://www.bleepingcomputer.com/news/security/nsa-confirms-weaknesses-in-ecc-dsa-and-diffie-hellman-cryptography/",
+      "summary": "What happened The US government is warning that mathematical discoveries made by AI labs put some widely used encryption algorithms at risk, including elliptic curve cryptography."
+    },
+    {
+      "headline": "Gemini API: agent templates arrive, base_environment goes on Jan 15, and cache writes cost more from Jan 12",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog#12-22-2026",
+      "summary": "Move any managed agent off Agent.base_environment before Jan 15, 2027 ."
+    },
+    {
+      "headline": "Anthropic’s Sholto Douglas: Claude 5.6 is the smartest model available, but too paranoid about rules",
+      "link": "https://simonwillison.net/2026/Dec/26/sholto-douglas/",
+      "summary": "Douglas says 5.6 is “spiky” and its obsession with rules, laws and guardrails is the biggest drag on Anthropic’s internal productivity."
+    },
+    {
+      "headline": "Boris Cherny’s prompt for brownfield codebases: have Claude read every past bug and write the CI checks that would have caught it",
+      "link": "https://x.com/bcherny/status/2136982002243101156",
+      "summary": "He endorsed a prompt for large existing codebases and added his own variant: turn every past bug and regression into a CI check , preferring simple ones such as types and lint rules."
+    },
+    {
+      "headline": "Give coding agents their own GitHub identity, and OpenCode 2.7 adds a permission mode that works around blocked shells",
+      "link": "https://www.alexghr.me/blog/coding-agent-identity",
+      "summary": "One developer gave agents a separate GitHub account and SSH key so teammates can tell who pushed a branch or opened a pull request."
+    },
+    {
+      "headline": "Moore Threads S180: 96GB of VRAM pitched at local AI",
+      "link": "https://www.tomshardware.com/pc-components/gpus/moore-threads-s180-graphics-card-touts-rtx-5080-class-performance-with-96gb-of-vram-new-high-end-chinese-gpu-promises-to-do-it-all-for-gaming-and-local-ai",
+      "summary": "The Chinese GPU claims 57.6 TFLOPS FP32 and 920 TFLOPS dense FP4, with RTX 5080-class performance."
+    },
+    {
+      "headline": "Run Gemma 4 faster on desktop with new LiteRT accelerators",
+      "link": "https://developers.googleblog.com/run-gemma-4-faster-on-desktop-with-new-litert-accelerators/",
+      "summary": "LiteRT adds Gemma 4 acceleration on desktop through NVIDIA TensorRT RTX, Apple Core AI and OpenVINO."
+    },
+    {
+      "headline": "Dirty Wrap: a kernel flaw that lets local users reach root and escape a default Docker container on Ubuntu",
+      "link": "https://arstechnica.com/gadgets/2026/12/dirty-wrap-is-the-latest-in-a-string-of-linux-kernel-vulnerabilities/",
+      "summary": "CVE-2026-145930 (CVSS 7.8) affects kernels since 4.20."
+    },
+    {
+      "headline": "26-year-old glibc flaw gives unprivileged users root on most distros",
+      "link": "https://www.bleepingcomputer.com/news/linux/26-year-old-linux-glibc-flaw-gives-hackers-root-on-most-distros/",
+      "summary": "A local privilege escalation in the GNU C Library works on default installs of major Linux distributions ."
+    },
+    {
+      "headline": "BunkerBuster: a 12-year-old kernel bug bypasses host IPv6 firewall rules",
+      "link": "https://www.bleepingcomputer.com/news/security/new-bunkerbuster-linux-kernel-flaw-lets-attackers-bypass-firewalls/",
+      "summary": "Remote attackers can reach services such as SSH even when a host-based IPv6 firewall explicitly blocks outside access."
+    },
+    {
+      "headline": "Vim flaw lets a crafted text file run commands when opened",
+      "link": "https://www.bleepingcomputer.com/news/security/vim-flaw-lets-a-crafted-text-file-run-commands-when-opened/",
+      "summary": "A vulnerability in Vim on Linux and other Unix-like systems lets attackers run operating system commands when you open a specially crafted text file."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-31.mp3",
+  "bytes": 3262701
+}

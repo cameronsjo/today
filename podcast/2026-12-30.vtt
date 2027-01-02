@@ -1,0 +1,197 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:03.560
+<v Ada>Good morning, and welcome to The Context. It's Wednesday, December 30th.
+
+2
+00:00:03.760 --> 00:00:11.460
+<v Ben>Today's deep dive is a Linux kernel bug that can crash a default server from across the internet, and for some kernels there's still no stable patch.
+
+3
+00:00:12.020 --> 00:00:21.560
+<v Ada>It's called ConfusedTCP, and the name fits. The kernel's IPv4 error handler finds a socket without checking whether it's actually an IPv6 one.
+
+4
+00:00:22.080 --> 00:00:23.680
+<v Ben>So what does an attacker do with that?
+
+5
+00:00:24.160 --> 00:00:39.880
+<v Ada>They send a forged "fragmentation needed" error. That saves an IPv4 route inside an IPv6 socket, and the next send reads a pointer out of bounds. A remote, unauthenticated attacker can panic a dual-stack server, and in the lab, get code execution.
+
+6
+00:00:40.620 --> 00:00:47.420
+<v Ben>And this is on a default Linux setup. The bug dates to 2005, and remote memory corruption has been possible since 2012.
+
+7
+00:00:48.000 --> 00:00:57.560
+<v Ada>Here's the part that hits people who run fleets. The fixes are only in the newest kernel branches, and several older stable branches still had no patch as of December 29th.
+
+8
+00:00:57.560 --> 00:00:59.620
+<v Ben>So you can't just update your way out of it.
+
+9
+00:01:00.120 --> 00:01:10.600
+<v Ada>Not on those branches, no. The researcher's mitigation is a firewall rule that drops the forged messages. It has to be applied inside each container's network namespace too, and it doesn't survive a reboot.
+
+10
+00:01:11.240 --> 00:01:15.260
+<v Ben>Which is exactly the kind of fix that quietly disappears the next time a box restarts.
+
+11
+00:01:15.880 --> 00:01:27.820
+<v Ada>True. In fairness, the attack isn't trivial. The attacker has to guess a SYN cookie, which takes about 40 gigabytes of traffic, or find a hash collision, which takes about 1.2 terabytes. That's loud.
+
+12
+00:01:28.320 --> 00:01:35.700
+<v Ben>Loud, but not slow. On a four-vCPU Ubuntu virtual machine running nginx, the cookie route panicked the kernel in 48 minutes.
+
+13
+00:01:36.340 --> 00:01:44.780
+<v Ada>Fair. Still, I'd call this urgent but not panic. There's no public exploit yet, and code execution was only shown in a lab with address randomization turned off.
+
+14
+00:01:45.280 --> 00:01:53.220
+<v Ben>I think that's too relaxed. There's no public exploit only because the stable branches are unpatched. And a remote panic on a production server is already an outage.
+
+15
+00:01:53.540 --> 00:01:59.380
+<v Ada>Okay, I'll give you that an outage is bad enough. I'd still apply the mitigation rather than pull servers offline.
+
+16
+00:01:59.920 --> 00:02:01.340
+<v Ben>Does the mitigation cost anything?
+
+17
+00:02:01.880 --> 00:02:17.220
+<v Ada>A little. If you use L2TP over UDP and IPv6 created without a peer port, there's a second setting that turns off IPv4 path MTU discovery. That can slow or hang some paths. The exact rules are in the show notes.
+
+18
+00:02:17.680 --> 00:02:20.920
+<v Ada>That's the deep dive. Now the quick hits, and we'll start with the urgent ones.
+
+19
+00:02:21.590 --> 00:02:22.400
+<v Ben>On to security.
+
+20
+00:02:23.040 --> 00:02:30.200
+<v Ben>Attackers are exploiting a critical remote code execution flaw in ByteDance's UI-TARS agent. They can run commands with no authentication.
+
+21
+00:02:30.740 --> 00:02:34.680
+<v Ada>If you run it anywhere, keep it off the network until you've read the project's advisory.
+
+22
+00:02:35.260 --> 00:02:43.880
+<v Ben>Apple patched a MobileBackup zero-day that was exploited in what it called an extremely sophisticated attack. It's a high-severity SQL injection in the backup framework.
+
+23
+00:02:44.480 --> 00:02:46.580
+<v Ada>So install Apple's latest security updates.
+
+24
+00:02:46.780 --> 00:02:53.800
+<v Ada>Dirty Wrap is also being exploited. It gives local users root and escapes a default Docker container on Ubuntu.
+
+25
+00:02:54.240 --> 00:03:02.740
+<v Ben>Debian and AlmaLinux have patches, but Ubuntu was still affected in the December 23rd report, so recheck before you assume you're covered.
+
+26
+00:03:03.200 --> 00:03:12.960
+<v Ada>A 26-year-old glibc bug gives local root through the su program on most major distributions. The fix was released December 8th.
+
+27
+00:03:12.960 --> 00:03:17.800
+<v Ben>Most container images are fine, but the official postgres and postgis images are not.
+
+28
+00:03:18.860 --> 00:03:26.260
+<v Ben>BunkerBuster is a 12-year-old kernel flaw that lets remote attackers bypass host IPv6 firewall rules and reach services like SSH.
+
+29
+00:03:26.740 --> 00:03:32.600
+<v Ada>Check your distro, and look first at any homelab box that has IPv6 and a host firewall.
+
+30
+00:03:33.120 --> 00:03:41.040
+<v Ada>Mistral disclosed that an intruder reached some Vibe sandboxes in early November. If you used Vibe, rotate any credentials that were in those sessions.
+
+31
+00:03:41.500 --> 00:03:45.420
+<v Ben>And assume anything you put into a hosted agent sandbox can be stored there.
+
+32
+00:03:45.420 --> 00:03:54.460
+<v Ada>Red Hat took Ansible Galaxy offline after a breach. Installs won't work while it's down, so hold off on updating until Red Hat says what was touched.
+
+33
+00:03:55.020 --> 00:04:07.700
+<v Ben>Anthropic pulled a Claude Desktop module that ran 153 system queries and built a report of 136 data fields about a user's PC. It calls it a fraud prevention test that ran on fewer than 10 percent of accounts.
+
+34
+00:04:08.260 --> 00:04:13.400
+<v Ada>Anthropic says it didn't read chats or documents, but admits the code was broader than the test required.
+
+35
+00:04:13.780 --> 00:04:18.520
+<v Ben>My takeaway is to treat any vendor desktop client as software that can inspect your machine.
+
+36
+00:04:19.020 --> 00:04:20.340
+<v Ada>Over to models and tools.
+
+37
+00:04:21.240 --> 00:04:29.860
+<v Ada>Opus 5.6 is called the smartest model available, but Anthropic's Sholto Douglas says it's too paranoid about rules, laws and guardrails.
+
+38
+00:04:30.260 --> 00:04:35.640
+<v Ben>His advice is to regularly clean out the rules it writes for itself, and to read diffs for changes you didn't ask for.
+
+39
+00:04:36.060 --> 00:04:44.260
+<v Ben>Also, an independent test by METR found Anthropic's monitoring of its own agents blocked just 15 percent of 861 simulated attacks.
+
+40
+00:04:44.880 --> 00:04:50.920
+<v Ada>METR said it's no longer confident that internally deployed agents can't exploit those vulnerabilities undetected.
+
+41
+00:04:51.460 --> 00:04:59.440
+<v Ada>Codex Cloud can now preview iPhone and iPad apps without Xcode, for ChatGPT Plus, Pro and Business users.
+
+42
+00:05:00.140 --> 00:05:08.200
+<v Ben>Google AI Studio lets you publish up to 10 apps at no cost, and deploying from your coding agent is coming soon, in early-access testing now.
+
+43
+00:05:08.760 --> 00:05:10.140
+<v Ada>And last, the patch queue.
+
+44
+00:05:10.900 --> 00:05:18.080
+<v Ben>Gemini Helium is generally available. If you build managed agents, the base environment option goes away on January 15th.
+
+45
+00:05:18.080 --> 00:05:26.080
+<v Ada>And from January 12th, cache writes on Gemini 4 models cost one and a quarter times the base input rate, so check your costs.
+
+46
+00:05:26.760 --> 00:05:29.420
+<v Ben>Before you go, a few things worth doing today.
+
+47
+00:05:29.760 --> 00:05:41.520
+<v Ada>First, check your Linux servers for ConfusedTCP. Update the kernel if a fixed one exists for you, otherwise apply the researcher's firewall mitigation, inside each container's namespace too.
+
+48
+00:05:41.860 --> 00:05:47.560
+<v Ben>Second, install your distribution's glibc update, and look twice at any official postgres container you run.
+
+49
+00:05:48.220 --> 00:05:51.860
+<v Ada>Third, update Claude Desktop so the inactive code is gone.

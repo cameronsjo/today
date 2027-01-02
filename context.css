@@ -1,0 +1,178 @@
+/* The Context: the page's own styles, on top of artificer/artificer.css.
+   Tokens only. The agent writes these class names each morning (see
+   hosted/instructions.md), so renaming one here means renaming it there, and
+   dropping one breaks archived editions, which load this same file. */
+
+/* Names used by editions built before December 2026 instructions, in case one is rendered again. */
+:root { --raised: var(--bg-raised); --fg2: var(--fg-secondary); --purple: var(--brand-purple-bright); --good: var(--success); }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.edition { font-size: var(--t-body-lg-size); line-height: var(--t-body-md-lh); overflow-wrap: break-word; }
+.edition p, .edition h1, .edition h2, .edition h3, .edition dl, .edition dd { margin: 0; }
+.edition p { text-wrap: pretty; }
+
+/* ─── Title ─────────────────────────────────────────────────────────── */
+.edition-head { padding-block: var(--s-xl) var(--s-lg); }
+.edition-head h1 {
+  font-weight: 400; font-size: clamp(2.75rem, 9vw, 5rem); /* tuned: the one hero title */
+  line-height: 1; letter-spacing: -0.035em; color: var(--fg);
+}
+.edition-head .eyebrow { margin-top: var(--s-md); }
+
+/* ─── Sections row: stays at the top, marks where you are ───────────── */
+.edition-nav { position: sticky; top: 0; z-index: var(--z-raised); background: var(--bg); }
+.edition-nav .tabs { gap: var(--s-lg); scrollbar-width: none; }
+.edition-nav .tabs::-webkit-scrollbar { display: none; }
+.edition-nav .tabs a { gap: var(--s-sm); font-size: var(--t-body-md-size); white-space: nowrap; }
+.edition-nav .tabs a[aria-current] { color: var(--fg); border-bottom-color: var(--accent); }
+.count { font-family: var(--font-interface); font-size: var(--t-label-md-size); font-weight: 400; letter-spacing: 0; color: var(--fg-secondary); font-variant-numeric: tabular-nums; }
+
+/* ─── Front: the lead beside what needs doing ───────────────────────── */
+.front { display: grid; gap: var(--s-xl) var(--s-2xl); padding-top: var(--s-xl); }
+.front > * { min-width: 0; }
+@media (min-width: 960px) {
+  .front { grid-template: auto 1fr / minmax(0, 1fr) 320px; align-items: start; }
+  .patches { grid-column: 2; grid-row: 1 / 3; }
+}
+
+.lead h2 {
+  font-weight: 500; font-size: clamp(1.75rem, 4.6vw, 2.75rem); /* tuned */
+  line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance;
+}
+.lead .eyebrow { margin-bottom: var(--s-sm); }
+.lead .source { margin-top: var(--s-md); }
+.lead .parts { margin-top: var(--s-lg); }
+.parts dd + dt { margin-top: 12px; }
+@media (min-width: 640px) {
+  .lead .parts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s-md) var(--s-lg); }
+  .edition .lead .parts dt { margin: 0; padding-top: 3px; }
+}
+
+/* The one raised thing on the page: updates to install. */
+.patches { background: var(--bg-plate); box-shadow: var(--shadow-lift); border-radius: var(--radius-md); padding: var(--s-md) var(--s-md) var(--s-xs); }
+.edition .patches h2, .edition .dates h2 { font-weight: 500; font-size: var(--t-headline-md-size); line-height: var(--t-headline-md-lh); letter-spacing: -0.01em; margin-bottom: var(--s-sm); }
+.patches ul, .dates ul { list-style: none; margin: 0; padding: 0; }
+.patches li, .dates li { border-top: 1px solid var(--border); padding-block: 10px; font-size: var(--t-body-md-size); color: var(--fg-secondary); }
+.patches li > p:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s-sm); }
+.patches b { font-weight: 600; font-size: var(--t-body-lg-size); color: var(--fg); }
+.patches .badge { align-self: center; }
+@media (min-width: 640px) { .dates ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 var(--s-lg); } }
+.dates time { display: block; font-family: var(--font-interface); font-size: var(--t-label-md-size); font-weight: 500; color: var(--fg); font-variant-numeric: tabular-nums; }
+
+/* ─── Sections ──────────────────────────────────────────────────────── */
+.edition section[id] { padding-top: var(--s-2xl); scroll-margin-top: var(--s-lg); }
+.section-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: var(--s-md); }
+.section-head h2 { font-weight: 500; font-size: var(--t-headline-lg-size); line-height: var(--t-headline-lg-lh); letter-spacing: var(--t-headline-lg-ls); }
+.section-note { color: var(--fg-secondary); max-width: 66ch; }
+.section-note + .stories { margin-top: var(--s-md); }
+
+.stories { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 0 var(--s-xl); }
+/* Three-part stories are long, so they get two wide columns instead of three. */
+.stories:has(.parts) { grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); column-gap: var(--s-2xl); }
+.story { min-width: 0; border-top: 1px solid var(--border); padding-block: var(--s-md) var(--s-xl); }
+.story > .eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-xs) var(--s-sm); margin-bottom: var(--s-xs); }
+.story h3 { font-weight: 600; font-size: 1.1875rem; /* tuned: between body and headline */ line-height: 1.32; letter-spacing: -0.005em; text-wrap: balance; }
+.story > p:not(.eyebrow, .source) { margin-top: var(--s-sm); color: var(--fg-secondary); }
+
+/* A headline is a link the size of its own text. */
+.lead h2 a, .story h3 a { color: var(--fg); text-decoration: none; }
+.lead h2 a:hover, .story h3 a:hover { text-decoration: underline var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+.source { font-family: var(--font-interface); font-size: var(--t-label-md-size); line-height: 1.6; color: var(--fg-secondary); font-variant-numeric: tabular-nums; }
+.story > .source { margin-top: 12px; }
+
+.parts dt { font-family: var(--font-interface); font-size: var(--t-label-md-size); font-weight: 500; color: var(--accent); }
+.parts dd { color: var(--fg-secondary); }
+.story .parts { margin-top: var(--s-sm); }
+
+.version { font-family: var(--font-mono); font-size: var(--t-label-md-size); color: var(--fg-secondary); }
+
+/* ─── Full breakdown: opens in place ────────────────────────────────── */
+.more { margin-top: var(--s-xs); }
+.more > summary {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 32px; cursor: pointer; list-style: none;
+  font-family: var(--font-interface); font-size: var(--t-label-md-size); font-weight: 500; color: var(--accent);
+}
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::after {
+  content: ""; width: 6px; height: 6px; margin-top: -3px;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg); transition: transform var(--dur-fast) var(--ease);
+}
+.more[open] > summary::after { transform: translateY(3px) rotate(-135deg); }
+.more > summary:hover { color: var(--accent-bright); text-decoration: underline; text-underline-offset: 3px; }
+.more > summary:focus-visible { outline: var(--focus-width) solid var(--accent); outline-offset: var(--focus-offset); }
+.more-body { padding-top: var(--s-sm); max-width: 66ch; }
+.more-body p + p { margin-top: 12px; }
+
+/* ─── Briefs: one line each, the whole row opens ────────────────────── */
+.briefs { margin-top: var(--s-sm); }
+.briefs > .eyebrow { padding-bottom: var(--s-sm); }
+.accordion .brief > summary { padding-block: 12px; font-family: var(--font-body); }
+.brief h3 { flex: 1; min-width: 0; font-weight: 500; font-size: var(--t-body-lg-size); line-height: 1.4; }
+.brief > summary > .source { flex: none; }
+.accordion .brief[open] > summary { color: var(--fg); }
+.brief .accordion__body { max-width: 66ch; }
+.brief .accordion__body .source { margin-top: var(--s-sm); }
+@media (max-width: 640px) {
+  .accordion .brief > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s-md); }
+  .brief > summary > .source { grid-column: 1; grid-row: 2; }
+  .accordion .brief > summary::after { grid-column: 2; grid-row: 1 / 3; }
+}
+
+/* New since the last visit: a word before the headline (before the label, on the lead), set by the page script. */
+[data-story][data-new] h3::before { content: "New"; margin-right: .5em; font-family: var(--font-interface); font-size: var(--t-label-md-size); font-weight: 600; letter-spacing: 0; color: var(--accent); vertical-align: .12em; }
+.lead[data-new] > .eyebrow::before { content: "New · "; color: var(--accent); }
+
+/* ─── Foot ──────────────────────────────────────────────────────────── */
+.edition-foot { margin-top: var(--s-3xl); }
+.edition-foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-sm); }
+.edition-foot .count { white-space: nowrap; }
+.edition-foot .grid-foot { display: grid; gap: var(--s-xl) var(--s-2xl); font-size: var(--t-body-md-size); }
+@media (min-width: 800px) { .edition-foot .grid-foot { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
+.shell-foot { display: flex; justify-content: center; padding-block: 0 var(--s-xl); }
+/* The shell owns the theme words, so a control the agent writes stays hidden. */
+#root [data-theme-toggle], #root [data-theme-switch] { display: none !important; }
+
+/* ─── Podcast bar ───────────────────────────────────────────────────── */
+[data-podcast] { font-family: var(--font-interface); font-size: var(--t-label-md-size); color: var(--fg-secondary); }
+.pod-in { display: flex; align-items: center; gap: var(--s-md); padding-block: var(--s-md); border-top: 1px solid var(--border); }
+.pod-play {
+  flex: none; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--accent); border-radius: 50%; background: transparent; color: var(--accent);
+  transition: background var(--dur-instant) var(--ease), transform var(--dur-instant) var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.pod-play[data-on] { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+.pod-play:active { transform: translateY(1px); }
+.pod-play:focus-visible { outline: var(--focus-width) solid var(--accent); outline-offset: var(--focus-offset); }
+@media (hover: hover) { .pod-play:not([data-on]):hover { background: color-mix(in oklch, var(--accent) 14%, transparent); } }
+.pod-play svg { display: block; width: 14px; height: 14px; fill: currentColor; }
+.pod-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pod-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pod-top > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pod-top b { font-weight: 600; color: var(--fg); }
+.pod-feed { flex: none; }
+.pod-row { display: flex; align-items: center; gap: 12px; }
+.pod-time { flex: none; font-variant-numeric: tabular-nums; }
+.pod-seek {
+  --p: 0%; flex: 1; min-width: 0; height: 24px; margin: 0; padding: 0; cursor: pointer; -webkit-appearance: none; appearance: none;
+  background: linear-gradient(var(--accent) 0 0) 0 50% / var(--p) 2px no-repeat, linear-gradient(var(--border-control) 0 0) 0 50% / 100% 1px no-repeat;
+}
+.pod-seek::-webkit-slider-runnable-track { background: none; height: 24px; }
+.pod-seek::-moz-range-track { background: none; }
+.pod-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: 6px; border: 0; border-radius: 50%; background: var(--accent); }
+.pod-seek::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--accent); }
+.pod-seek:focus { outline: none; }
+.pod-seek:focus-visible { outline: var(--focus-width) solid var(--accent); outline-offset: var(--focus-offset); }
+
+/* ─── Archive: one line a day ───────────────────────────────────────── */
+.archive-list { list-style: none; margin: calc(-1 * var(--s-md)) 0 0; padding: 0; }
+.archive-list li + li { border-top: 1px solid var(--border); }
+.archive-list a { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 2px var(--s-lg); align-items: baseline; padding-block: 14px; color: var(--fg); text-decoration: none; }
+.archive-list time { font-family: var(--font-interface); font-size: var(--t-label-md-size); color: var(--fg-secondary); font-variant-numeric: tabular-nums; }
+.archive-list span { font-weight: 500; font-size: var(--t-body-lg-size); line-height: 1.4; }
+@media (hover: hover) { .archive-list a:hover span { text-decoration: underline var(--accent); text-underline-offset: 4px; } }
+@media (max-width: 640px) { .archive-list a { grid-template-columns: 1fr; } }

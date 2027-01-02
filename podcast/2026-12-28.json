@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-28",
+  "file": "2026-12-28.mp3",
+  "title": "The Context · Monday, December 28",
+  "durationSeconds": 367.94,
+  "publishedAt": "2026-12-28T11:11:04.907Z",
+  "stories": [
+    {
+      "headline": "Dirty Wrap: an 8-year-old kernel bug gives local root and escapes a default Docker container",
+      "link": "https://arstechnica.com/gadgets/2026/12/dirty-wrap-is-the-latest-in-a-string-of-linux-kernel-vulnerabilities/",
+      "summary": "CVE-2026-145930 (CVSS 7.8) lets a local unprivileged user reach root, and with the kTLS module loaded it escapes a default Docker container on Ubuntu 22.04 and 24.04 ."
+    },
+    {
+      "headline": "Apple patches a MobileBackup zero-day exploited in an “extremely sophisticated attack”",
+      "link": "https://www.bleepingcomputer.com/news/security/apple-patches-mobilebackup-zero-day-flaw-exploited-in-attacks/",
+      "summary": "Apple fixed a high-severity SQL injection in the MobileBackup framework, found by researchers from OpenAI and The Citizen Lab."
+    },
+    {
+      "headline": "pymilvus 3.0.6 shipped a credential stealer through its own release pipeline, and the stealer was broken",
+      "link": "https://www.aikido.dev/blog/pymilvus-compromised",
+      "summary": "The official Milvus Python SDK (about 3.3M downloads a month) carried a stealer on PyPI for about 30 minutes on Dec 22 ."
+    },
+    {
+      "headline": "Google finds a year-old backdoor in Debian’s Anacron packages",
+      "link": "https://www.bleepingcomputer.com/news/security/google-finds-year-old-anacron-backdoor-affecting-debian-ubuntu-kali-linux/",
+      "summary": "Google researchers found a backdoor planted a year ago in Debian’s Anacron packages that lets someone with limited access escalate to root ."
+    },
+    {
+      "headline": "Orlando Health says its outage was an AI-powered ARTEX attack",
+      "link": "https://www.bleepingcomputer.com/news/security/orlando-health-confirms-ai-powered-artex-cyberattack/",
+      "summary": "What happened Orlando Health confirmed that its recent disruption was caused by an ARTEX AI-powered cyberattack , which forced it to take IT systems offline."
+    },
+    {
+      "headline": "Hacker News: “Anthropic engineer confirms putting a trojan in Claude Desktop”",
+      "link": "https://twitter.com/addyosmani/status/2137276318526148657",
+      "summary": "A front-page Hacker News item links an X post making this claim."
+    },
+    {
+      "headline": "Claude Opus 5.6 and Sonnet 5.6 are out and already the Claude Code default",
+      "link": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+      "summary": "Both models have a 1M-token context and cost the same as their predecessors ($4/$20 per Mtok for Opus, $2/$10 for Sonnet)."
+    },
+    {
+      "headline": "Anthropic’s Sholto Douglas: 5.6 is the smartest model available and too paranoid about its own rules",
+      "link": "https://simonwillison.net/2026/Dec/26/sholto-douglas/",
+      "summary": "Douglas calls Claude 5.6 “spiky” and says its obsession with rules, laws and guardrails is the biggest drag on Anthropic’s internal productivity."
+    },
+    {
+      "headline": "Gemini gets cryptanalysis guardrails, and Google admits they will over-block",
+      "link": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
+      "summary": "It is also tightening its Prohibited Use Policy to say so explicitly."
+    },
+    {
+      "headline": "METR: Anthropic’s safeguards stopped just 15% of 861 simulated attacks",
+      "link": "https://thenewstack.io/metr-anthropic-agent-monitoring/",
+      "summary": "In an independent test the safeguards blocked 15% of 861 simulated attacks , and METR wrote that it is “no longer confident that internally deployed agents aren’t capable of exploiting these vulnerabilities undetected.”"
+    },
+    {
+      "headline": "DeepMind’s security oversight agent cuts prompt injections on Gemini by nearly 3x",
+      "link": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
+      "summary": "DeepMind published an early assessment of a built-in agent that inspects an AI agent’s actions before they run , combining rule-based code with selective AI reasoning."
+    },
+    {
+      "headline": "Ansible Galaxy down for over 24 hours, no ETA",
+      "link": "https://status.ansible.community/",
+      "summary": "The Hacker News listing points to Ansible’s status page with the outage at more than 24 hours and no recovery estimate."
+    },
+    {
+      "headline": "Claude Code v2.1.358, the fifth release since Opus 5.6 and Sonnet 5.6 landed",
+      "link": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358",
+      "summary": "Five releases in four days (v2.1.354 to v2.1.358)."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-28.mp3",
+  "bytes": 2944173
+}

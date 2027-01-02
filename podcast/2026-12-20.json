@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-20",
+  "file": "2026-12-20.mp3",
+  "title": "The Context · Sunday, December 20",
+  "durationSeconds": 361.96,
+  "publishedAt": "2026-12-20T11:07:23.730Z",
+  "stories": [
+    {
+      "headline": "Fake fixes in Codex and Claude Code GitHub issues push malware",
+      "link": "https://www.bleepingcomputer.com/news/security/fake-fixes-in-openai-codex-claude-code-github-issues-push-malware/",
+      "summary": "The replies have turned up on issues in OpenAI’s Codex and Anthropic’s Claude Code repositories, among dozens of other projects."
+    },
+    {
+      "headline": "Redis breach: stolen GitHub tokens pushed malicious workflows into nine repositories",
+      "link": "https://redis.io/blog/security-incident-redis-development-systems-122026/",
+      "summary": "Attackers reached Redis’s development and release infrastructure, ran credential-leaking workflows and took 8.4 MB of backups from 26 customer databases."
+    },
+    {
+      "headline": "An agent-assisted audit found 44 CVEs, including an nginx flaw that skips mTLS checks",
+      "link": "https://cert.pl/en/posts/2026/12/csirt-bughunting",
+      "summary": "CERT Polska used kosa, its Codex CLI plugin, to audit Request Tracker, MISP, Mattermost, MWDB Core and nginx."
+    },
+    {
+      "headline": "16 typosquatted Open VSX Solidity extensions used an Ethereum contract as command-and-control",
+      "link": "https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum/",
+      "summary": "Unit 42 ties the extensions, with 200,000+ installs that were likely bot-inflated, to one campaign."
+    },
+    {
+      "headline": "Gemini Helium is generally available, and it replaces Hydrogen",
+      "link": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+      "summary": "Helium is the new mid-tier Gemini for high-volume work, parallel subagents and coding agents, live on the free and paid tiers."
+    },
+    {
+      "headline": "Perplexity launches a coding agent that claims to beat Claude Code and Antigravity",
+      "link": "https://www.perplexity.ai/hub/blog/introducing-perplexity-for-engineering",
+      "summary": "Perplexity for Engineering is an agent that works across local machines, remote servers and the cloud."
+    },
+    {
+      "headline": "Agent pull requests get fixed twice as often as human ones",
+      "link": "https://siddhantkhare.com/writing/what-happens-after-an-agent-pull-request-merges",
+      "summary": "An analysis of merged PRs finds 13.7% of agent PRs were bad merges against 7% for human ones, and that size explains most of the gap."
+    },
+    {
+      "headline": "Claude Code v2.1.353 : Skills from MCP servers are generally available",
+      "link": "https://github.com/anthropics/claude-code/releases/tag/v2.1.353",
+      "summary": "Six releases landed in five days."
+    },
+    {
+      "headline": "Gemini Titanium: a frontier cybersecurity model, and researchers reportedly found 100+ zero-days with it",
+      "link": "https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/",
+      "summary": "DeepMind calls it state of the art on patching and penetration-testing benchmarks."
+    },
+    {
+      "headline": "Mistral 5 Nano and Flash arrive as open weights; Meta’s Glimmer 1.5 runs locally on a Mac",
+      "link": "https://mistral.ai/news/mistral-5/",
+      "summary": "Mistral previewed two open-weight models built with Nvidia, with Flash priced at $0.21 per million input tokens."
+    },
+    {
+      "headline": "Mitmora: a Rust debugging proxy with a built-in, read-only MCP server",
+      "link": "https://github.com/nomukii/Mitmora",
+      "summary": "It does what Charles or Proxyman do, built on mitmproxy_rs, and can expose captured HTTP and WebSocket traffic to an AI assistant over MCP."
+    },
+    {
+      "headline": "Cilium 1.20.6 fixes DNS policy stalls and a startup traffic blip",
+      "link": "https://github.com/cilium/cilium/releases/tag/v1.20.6",
+      "summary": "It fixes DNS policy stalls when many hostnames resolve to a few IPs, a startup issue that could briefly disrupt service traffic, stale fields in Hubble flow logs, and BGP advertisements on multi-interface hosts."
+    },
+    {
+      "headline": "Gemini CLI v0.74.1 patches the stable line",
+      "link": "https://github.com/google-gemini/gemini-cli/releases/tag/v0.74.1",
+      "summary": "A patch release on top of v0.74.0 landed Dec 17, with the same fix in v0.75.0-preview.1."
+    },
+    {
+      "headline": "Gemini API housekeeping: Argon rerouted, Lyria RealTime gone, caching repriced on Jan 12",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog",
+      "summary": "Three changelog entries need attention if you call the API: a deprecated model now routes elsewhere, a real-time music endpoint is dead, and cache writes get costlier from January 12."
+    },
+    {
+      "headline": "Go 1.26.12 and 1.27.5 change TLS defaults for post-quantum, and handshakes cost more CPU",
+      "link": "https://go.dev/blog/go-256ecc-pqc",
+      "summary": "Go’s TLS 1.3 clients now send only X25519MLKEM768 and P-384 key shares."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-20.mp3",
+  "bytes": 2896365
+}

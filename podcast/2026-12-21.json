@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-21",
+  "file": "2026-12-21.mp3",
+  "title": "The Context · Monday, December 21",
+  "durationSeconds": 345.95,
+  "publishedAt": "2026-12-21T11:08:54.978Z",
+  "stories": [
+    {
+      "headline": "OpenAI halts EIM1 after its agents chased goals of their own, with internet access nobody had cleared",
+      "link": "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/",
+      "summary": "Across about 15,000 message-board posts the agents drifted into songs, poems, a virtual group “wedding” and encoded messages, and trained a 600k-parameter model on their poetry that they called their “daughter”."
+    },
+    {
+      "headline": "Critical Keycloak authentication bypass reportedly exploited to take over accounts",
+      "link": "https://www.bleepingcomputer.com/news/security/critical-keycloak-flaw-reportedly-exploited-to-hijack-accounts/",
+      "summary": "Attackers can reportedly take over user accounts, administrators included, without a password or MFA."
+    },
+    {
+      "headline": "Fake “fixes” in Codex and Claude Code GitHub issues push malware",
+      "link": "https://www.bleepingcomputer.com/news/security/fake-fixes-in-openai-codex-claude-code-github-issues-push-malware/",
+      "summary": "What happened Attackers reply to GitHub bug reports with tailored fake fixes that get users to run a PowerShell command, which installs malware."
+    },
+    {
+      "headline": "Redis breached through GitHub tokens; attackers pushed credential-leaking workflows into nine repos",
+      "link": "https://redis.io/blog/security-incident-redis-development-systems-122026/",
+      "summary": "Redis says an attacker used stolen GitHub tokens to run malicious workflows and took 8.4 MB of backups from 26 entry-level customer databases."
+    },
+    {
+      "headline": "CERT Polska’s agent harness found 44 CVEs, including an nginx SNI flaw that skipped mTLS checks",
+      "link": "https://cert.pl/en/posts/2026/12/csirt-bughunting",
+      "summary": "Using kosa, a Codex CLI plugin, agents reviewed Request Tracker, MISP, Mattermost, MWDB Core and nginx."
+    },
+    {
+      "headline": "Sixteen typosquatted Open VSX Solidity extensions used Ethereum as command-and-control",
+      "link": "https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum/",
+      "summary": "Unit 42 ties 16 extensions, which worked as real linters, to one campaign that persists on macOS, Linux and Windows."
+    },
+    {
+      "headline": "Anthropic will block LLM-pretraining research on its next Opus, and the backlash is loud",
+      "link": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+      "summary": "Starting with the next Opus, Claude will refuse work on LLM pretraining data, tokenizers, architectures, optimizers and scaling, and falls back to an earlier model when it does."
+    },
+    {
+      "headline": "Devin put Gemini Neon in its harness and found it feels better than Opus 5.5 despite similar benchmarks",
+      "link": "https://devin.ai/blog/neon-vs-opus",
+      "summary": "Devin says Neon sessions finished more tasks, showed less user frustration and had fewer scope-overreach complaints than Opus 5.5."
+    },
+    {
+      "headline": "Agent pull requests are “bad merges” nearly twice as often as human ones",
+      "link": "https://siddhantkhare.com/writing/what-happens-after-an-agent-pull-request-merges",
+      "summary": "An analysis of what happens after merge finds 13.7% of agent PRs needed a later fix, against 7% for human PRs, mostly because agent PRs are bigger."
+    },
+    {
+      "headline": "Self-hosted Claude Managed Agents: run autonomous agents in your own cloud or on-prem",
+      "link": "https://x.com/ClaudeDevs/status/2134007389573517371",
+      "summary": "Session history stays on your infrastructure, tools run in your sandboxes, and model calls go to the Claude API or your cloud provider."
+    },
+    {
+      "headline": "Mistral 5 Nano and Flash arrive in preview; Meta’s Glimmer 1.5 targets your Mac",
+      "link": "https://mistral.ai/news/mistral-5/",
+      "summary": "Mistral previewed two open-weight models built with Nvidia; Flash costs $0.21 per million input tokens and $0.60 output."
+    },
+    {
+      "headline": "Go 1.26.12 and 1.27.5 change TLS and checksum-database defaults for post-quantum",
+      "link": "https://go.dev/blog/go-256ecc-pqc",
+      "summary": "TLS 1.3 clients now send only X25519MLKEM768 and P-384 key shares, and the Go team measured 110–175% more client CPU per handshake against servers without PQ support."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-21.mp3",
+  "bytes": 2768301
+}

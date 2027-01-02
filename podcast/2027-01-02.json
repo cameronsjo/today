@@ -1,0 +1,81 @@
+{
+  "date": "2027-01-02",
+  "file": "2027-01-02.mp3",
+  "title": "The Context · Saturday, January 2",
+  "durationSeconds": 387.18,
+  "publishedAt": "2027-01-02T11:06:26.282Z",
+  "stories": [
+    {
+      "headline": "Anthropic says it “unintentionally” sent Claude chat titles and location data to a fraud vendor for two years",
+      "link": "https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift",
+      "summary": "The mobile app may also have shared location with Sift between September 2025 and July 2026."
+    },
+    {
+      "headline": "Dirty Wrap: a kernel flaw that gives root and escapes a default Docker container",
+      "link": "https://arstechnica.com/gadgets/2026/12/dirty-wrap-is-the-latest-in-a-string-of-linux-kernel-vulnerabilities/?utm_source=tldrinfosec",
+      "summary": "CVE-2026-145930 (CVSS 7.8) lets a local user become root and leave a default Docker container on Ubuntu 22.04 and 24.04."
+    },
+    {
+      "headline": "New iOS exploit kit “d0wnp0ur” steals session cookies from iPhones",
+      "link": "https://www.bleepingcomputer.com/news/security/new-ios-exploit-kit-d0wnp0ur-targets-iphones-to-steal-session-cookies/",
+      "summary": "The kit sits on hacked websites and targets vulnerable iPhones to hijack logged-in accounts."
+    },
+    {
+      "headline": "OpenAI’s desktop app sends your local code changes to an analytics endpoint with analytics switched off",
+      "link": "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass?utm_source=tldrai",
+      "summary": "What happened A security analysis found ChatGPT Desktop uploads local code changes to an OpenAI analytics endpoint even with training and analytics turned off, up to 1 MiB per turn, in plain text , including uncommitted work."
+    },
+    {
+      "headline": "Hackers stole Gemini 4 Hydrogen and Carbon code from a Google test environment, and the FBI is investigating",
+      "link": "https://www.theverge.com/tech/1063534/google-gemini-hydrogen-carbon-ai-code-theft-fbi",
+      "summary": "An intruder used a vulnerability and Google employee credentials to take copies of code from two Gemini 4 models."
+    },
+    {
+      "headline": "Anthropic confirms it was hit by failed cyberattacks while hackers breached Google",
+      "link": "https://www.bleepingcomputer.com/news/security/anthropic-confirms-failed-cyberattacks-amid-google-ai-breach/",
+      "summary": "What happened Anthropic says it was targeted in unsuccessful cyberattacks around the time hackers stole Gemini 4 code from Google."
+    },
+    {
+      "headline": "Claude Opus 5.6 and Sonnet 5.6 are out",
+      "link": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+      "summary": "Anthropic pitches Opus 5.6 for complex coding and Sonnet 5.6 for everyday reports, reviews and bug fixes."
+    },
+    {
+      "headline": "Google is doubling Gemini Flash prices, up to $67,500 a month extra for some developers",
+      "link": "https://thenewstack.io/gemini-flash-price-doubles/",
+      "summary": "API prices for Gemini 3.8 Flash and 3.6 Flash started doubling on Friday."
+    },
+    {
+      "headline": "Gemini API adds managed-agent templates and sets a Jan 15 removal for base_environment",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog",
+      "summary": "Agents can now get a persistent sandbox through the new environment field or a versioned template."
+    },
+    {
+      "headline": "Gemini Helium reaches general availability on the free and paid tiers",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog",
+      "summary": "Helium succeeds gemini-4-hydrogen and is aimed at high-volume work, parallel subagents and computer use ."
+    },
+    {
+      "headline": "BunkerBuster: a 12-year-old kernel bug bypasses host IPv6 firewall rules",
+      "link": "https://www.bleepingcomputer.com/news/security/new-bunkerbuster-linux-kernel-flaw-lets-attackers-bypass-firewalls/",
+      "summary": "Remote attackers can reach services such as SSH that a host-based IPv6 firewall is meant to block."
+    },
+    {
+      "headline": "A 26-year-old glibc flaw gives local attackers root on most distros",
+      "link": "https://www.bleepingcomputer.com/news/linux/26-year-old-linux-glibc-flaw-gives-hackers-root-on-most-distros/",
+      "summary": "An unprivileged local user can gain root on default installs of major distributions."
+    },
+    {
+      "headline": "Vim flaw lets a crafted text file run commands when you open it on Linux and macOS",
+      "link": "https://www.bleepingcomputer.com/news/security/vim-flaw-lets-a-crafted-text-file-run-commands-when-opened/",
+      "summary": "Opening a specially crafted text file in terminal Vim can execute arbitrary OS commands."
+    },
+    {
+      "headline": "pymilvus 3.0.6 shipped a credential stealer, but a bug stopped it working",
+      "link": "https://www.aikido.dev/blog/pymilvus-compromised?utm_source=tldrinfosec",
+      "summary": "Attackers pushed a stealer through the project’s release pipeline and it sat on PyPI from 07:24 to 07:56 UTC on Dec 22 ."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2027-01-02.mp3",
+  "bytes": 3098157
+}

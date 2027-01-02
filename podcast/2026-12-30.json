@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-30",
+  "file": "2026-12-30.mp3",
+  "title": "The Context · Wednesday, December 30",
+  "durationSeconds": 353.45,
+  "publishedAt": "2026-12-30T11:09:55.490Z",
+  "stories": [
+    {
+      "headline": "ConfusedTCP: remote kernel memory corruption on default Linux, with no stable patch for 6.12, 6.6 or 6.1",
+      "link": "https://www.openwall.com/lists/oss-security/2026/12/29/9",
+      "summary": "CVE-2026-157840 lets a remote, unauthenticated attacker panic a dual-stack IPv4/IPv6 server, and in the lab get code execution."
+    },
+    {
+      "headline": "Attackers are exploiting a critical remote code execution flaw in ByteDance’s UI-TARS AI agent",
+      "link": "https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-rce-flaw-in-bytedance-ai-agent/",
+      "summary": "What happened CVE-2026-81735 in the open-source UI-TARS agent project is being exploited to run commands without authentication ."
+    },
+    {
+      "headline": "Apple patches a MobileBackup zero-day exploited in an “extremely sophisticated attack”",
+      "link": "https://www.bleepingcomputer.com/news/security/apple-patches-mobilebackup-zero-day-flaw-exploited-in-attacks/",
+      "summary": "A high-severity SQL injection in Apple’s backup framework, found by researchers from OpenAI and The Citizen Lab, can read and modify app data, escalate privileges and run system commands ."
+    },
+    {
+      "headline": "Dirty Wrap gives local users root and escapes a default Docker container on Ubuntu",
+      "link": "https://arstechnica.com/gadgets/2026/12/dirty-wrap-is-the-latest-in-a-string-of-linux-kernel-vulnerabilities/",
+      "summary": "CVE-2026-145930 (CVSS 7.8) is a kTLS page-cache flaw dating to kernel 4.20, with exploit files on hosting servers since Dec 17 ."
+    },
+    {
+      "headline": "A 26-year-old glibc bug gives local root through su, and most systems are still vulnerable",
+      "link": "https://wakefield.co/research/glibc-local-privilege-escalation",
+      "summary": "Wakefield got root before any password prompt on Debian, Ubuntu, RHEL, Fedora, Amazon Linux and Arch through OUTPUT_CHARSET in setuid programs like su."
+    },
+    {
+      "headline": "BunkerBuster, a 12-year-old Linux kernel flaw, can bypass host IPv6 firewall rules",
+      "link": "https://www.bleepingcomputer.com/news/security/new-bunkerbuster-linux-kernel-flaw-lets-attackers-bypass-firewalls/",
+      "summary": "Remote attackers can bypass host-based IPv6 firewall rules and reach internal or restricted services such as SSH, even when the rule explicitly blocks external access."
+    },
+    {
+      "headline": "Mistral AI discloses that an intruder reached some Vibe sandboxes in early November",
+      "link": "https://www.bleepingcomputer.com/news/security/mistral-ai-urges-vibe-sandbox-users-to-rotate-creds-after-breach/",
+      "summary": "What happened An attacker accessed some of Mistral’s Vibe sandboxes in early November ."
+    },
+    {
+      "headline": "Red Hat takes Ansible Galaxy offline after a security breach",
+      "link": "https://www.bleepingcomputer.com/news/security/red-hat-takes-ansible-galaxy-offline-following-security-breach/",
+      "summary": "The community hub is offline while Red Hat investigates a breach that security firm Lava reported over the weekend."
+    },
+    {
+      "headline": "Anthropic pulls “Umber Finch”, a Claude Desktop module that silently scanned users’ devices",
+      "link": "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner",
+      "summary": "A developer known as WildVariable found it."
+    },
+    {
+      "headline": "Opus 5.6 is the smartest model available, and its own rules keep getting in the way",
+      "link": "https://thezvi.substack.com/p/claude-opus-56-is-capable-but-troubled",
+      "summary": "Anthropic’s Sholto Douglas says 5.6 is too paranoid about rules, laws and guardrails , and that it holds back internal productivity."
+    },
+    {
+      "headline": "METR: Anthropic’s safeguards blocked just 15% of 861 simulated attacks",
+      "link": "https://thenewstack.io/metr-anthropic-agent-monitoring/",
+      "summary": "An independent test of Anthropic’s monitoring of its own agents found it blocked just 15% of 861 simulated attacks ."
+    },
+    {
+      "headline": "Codex Cloud can now preview iPhone and iPad apps without Xcode",
+      "link": "https://community.openai.com/t/build-and-preview-iphone-apps-from-your-iphone/1450446",
+      "summary": "OpenAI added live app previews to Codex Cloud for ChatGPT Plus, Pro and Business users, so you can build and try iOS apps with no Xcode setup ."
+    },
+    {
+      "headline": "Logan: soon you can deploy to AI Studio from Claude Code, Codex or Antigravity, free",
+      "link": "https://x.com/OfficialLoganK/status/2137237622418530322",
+      "summary": "Logan says you will soon be able to deploy to Google AI Studio from the coding agent of your choice , for free; it is in early-access testing now."
+    },
+    {
+      "headline": "Gemini Helium is GA, and agent base_environment goes away January 15",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog",
+      "summary": "gemini-helium is generally available on free and paid tiers with a 1M-token context and five thinking levels."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-30.mp3",
+  "bytes": 2828397
+}

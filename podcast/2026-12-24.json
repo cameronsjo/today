@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-24",
+  "file": "2026-12-24.mp3",
+  "title": "The Context · Thursday, December 24",
+  "durationSeconds": 356.85,
+  "publishedAt": "2026-12-24T11:11:17.306Z",
+  "stories": [
+    {
+      "headline": "Dirty Wrap gives local root, and escapes a default Docker container on Ubuntu 22.04 and 24.04",
+      "link": "https://arstechnica.com/gadgets/2026/12/dirty-wrap-is-the-latest-in-a-string-of-linux-kernel-vulnerabilities/",
+      "summary": "CVE-2026-145930 (CVSS 7.8) is a kTLS page-cache bug dating to kernel 4.20, which means every container on a host shares it."
+    },
+    {
+      "headline": "Apple patches a MobileBackup zero-day it says is under “extremely sophisticated” attack",
+      "link": "https://www.bleepingcomputer.com/news/security/apple-patches-mobilebackup-zero-day-flaw-exploited-in-attacks/",
+      "summary": "A high-severity SQL injection in Apple’s MobileBackup system framework, found by researchers from OpenAI and Citizen Lab, can be used to read and modify app data, bypass protections, escalate privileges and run system commands."
+    },
+    {
+      "headline": "The official Milvus Python SDK shipped a credential stealer, but it was broken",
+      "link": "https://www.aikido.dev/blog/pymilvus-compromised",
+      "summary": "Happened pymilvus 3.0.6 (about 3.3M downloads a month) was published through the project’s own release pipeline with a credential stealer."
+    },
+    {
+      "headline": "Self-hosted eve, Vercel’s AI agent framework, allows unauthenticated remote code execution",
+      "link": "https://www.aikido.dev/blog/vercel-eve-rce-vulnerability",
+      "summary": "Happened Aikido reports self-hosted eve 0.7.0 to 0.82.0 lets unauthenticated attackers forge workflow messages that can lead to RCE."
+    },
+    {
+      "headline": "Vercel removes 9,100 malicious agent skills that were gaming the skills.sh rankings",
+      "link": "https://www.bleepingcomputer.com/news/security/vercel-removes-9-100-malicious-ai-skills-stealing-windows-credentials/",
+      "summary": "Happened Attackers flooded the top of Vercel’s skills.sh rankings with thousands of malicious AI agent skills built to deliver Windows malware."
+    },
+    {
+      "headline": "AI-run intrusions are targeting exposed Jenkins, Docker and Coolify, and AI infrastructure like LiteLLM",
+      "link": "https://www.rapid7.com/blog/post/inside-an-artex-operator-workflow-how-automation-scales-credential-theft-and-follow-on-access/",
+      "summary": "Rapid7 describes an operator loading targets 500 at a time into an AI-enabled offensive platform; the files listed exposed Jenkins, Docker and Coolify services and 174 n8n credential records."
+    },
+    {
+      "headline": "Outside auditors say Anthropic’s internal agents could plausibly sabotage oversight without getting caught",
+      "link": "https://metr.org/blog/2026-12-22-anthropic-control-assessment/",
+      "summary": "METR could inject attack trajectories into Anthropic’s production end-to-end monitoring pipeline."
+    },
+    {
+      "headline": "Claude Opus 5.6 and Sonnet 5.6 ship at unchanged prices, with new safeguards that redirect some requests",
+      "link": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+      "summary": "Opus 5.6 tops the Artificial Analysis Intelligence Index at 65 for under half of Fable 5.2’s cost per task, and Claude Code made both models its defaults."
+    },
+    {
+      "headline": "Opus 5.6 and Sonnet 5.6 become the defaults, with a few behavior changes to know about",
+      "link": "https://github.com/anthropics/claude-code/releases/tag/v2.1.354",
+      "summary": "Opus 5.6 is $4/$20 per Mtok and Sonnet 5.6 is $2/$10, both with 1M context."
+    },
+    {
+      "headline": "Up to 2x Claude Code usage until January 3",
+      "link": "https://x.com/bcherny/status/2135104183485501802",
+      "summary": "Boris Cherny says you get up to 2x usage in Claude Code until Jan 3, 4pm PT, automatically, if you are on an eligible Pro, Max, Ultra or Team plan and your account was created before Dec 21, 10am PT."
+    },
+    {
+      "headline": "OpenAI’s GPT-6.2 Cyber chains six bugs into a root exploit and can patch software without source",
+      "link": "https://openai.com/index/introducing-gpt-6-2-cyber",
+      "summary": "OpenAI’s new cybersecurity model is aimed at vulnerability research and binary reverse engineering, with early access through Daybreak Red."
+    },
+    {
+      "headline": "Gemini Helium is generally available, replacing Gemini 4 Hydrogen at the same price",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog#12-18-2026",
+      "summary": "Helium is on the free and paid tiers in AI Studio and the Gemini API with a 1M-token context and five thinking levels."
+    },
+    {
+      "headline": "Gemini API: Argon calls now reroute, Lyria RealTime is gone, and cache writes cost more from January 12",
+      "link": "https://ai.google.dev/gemini-api/docs/changelog#12-15-2026",
+      "summary": "Since Dec 15, requests to gemini-4-argon from existing projects route to gemini-4-carbon at Carbon rates, and the Live Music API (lyria-realtime-exp) has been shut down."
+    },
+    {
+      "headline": "Samsung moves SmartThings API access behind a paywall",
+      "link": "https://community.smartthings.com/t/changes-to-the-smartthings-integration-for-home-assistant-what-s-happening-and-what-you-need-to-do/311942",
+      "summary": "The linked SmartThings community thread is about changes to the Home Assistant integration and what users need to do."
+    },
+    {
+      "headline": "Warn HN: Vultr server down for 3 days, support unreachable",
+      "link": "https://news.ycombinator.com/item?id=51031812",
+      "summary": "A single report, but a reminder to check your offsite backups if a VPS carries your tunnel or DNS."
+    },
+    {
+      "headline": "Today’s release makes Windows auto mode check “rm” in Git Bash",
+      "link": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358",
+      "summary": "Auto mode now inspects an rm whose target is not spelled out, such as cd out & & rm -rf *, instead of asking or refusing."
+    }
+  ],
+  "url": "https://stthecontextpod.blob.core.windows.net/episodes/2026-12-24.mp3",
+  "bytes": 2855469
+}
